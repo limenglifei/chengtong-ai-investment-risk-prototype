@@ -1,0 +1,1875 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>诚通深改 · AI 投研风控工作台</title>
+  <style>:root{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:#18263a;background:#f3f6fb;font-size:16px;font-synthesis:none;--nav:#101e33;--blue:#1458e8;--blue-dark:#1245b6;--line:#e2e9f3;--muted:#5b6b82;--white:#fff;--ink:#18263a;--side:232px;--top:66px}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;min-width:320px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}a{color:var(--blue)}:focus-visible{outline:3px solid #6299ff;outline-offset:3px}h1,h2,h3,h4,p{margin:0}small{font-size:.78rem}button svg,span svg{vertical-align:middle}button{touch-action:manipulation}ul,ol{padding-inline-start:1.25rem}svg{flex:none}.skip{position:fixed;top:-100px;left:12px;z-index:100;background:white;padding:8px 16px}.skip:focus{top:8px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:12;background:linear-gradient(165deg,#152944 0%,#111f34 42%,#0d1a2c 100%);display:flex;flex-direction:column;color:#d9e5f5;overflow:auto;scrollbar-width:thin}.brand{height:91px;display:flex;flex:none;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid #ffffff12}.brand strong,.brand span{display:block}.brand strong{font-weight:800;font-size:1.12rem;color:#fff;letter-spacing:.09em}.brand span{font-size:.72rem;color:#a2b6d5;margin-top:5px;letter-spacing:.055em}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(150deg,#4a88ff,#205cdd);color:white;box-shadow:0 7px 16px #03132d60;flex:none}#navigation{flex:1;padding:15px 13px 10px}.nav-label{color:#a8b9d3;text-transform:uppercase;font-size:.73rem;padding:13px 12px 7px;letter-spacing:.085em}.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:1px solid transparent;background:transparent;color:#c9d7ed;text-align:left;min-height:44px;border-radius:8px;font-size:.9rem;margin:2px 0}.nav-item svg{color:#9eb5dd}.nav-item:hover{color:white;background:#ffffff15}.nav-item.active{color:white;background:#224b87;border-color:#42619c;box-shadow:inset 3px 0 0 #6b9eff;font-weight:700}.nav-item.active svg{color:#dce9ff}.nav-count{margin-left:auto;background:#d8e7ff25;border-radius:6px;min-width:22px;text-align:center;font-size:.73rem;padding:2px 4px;color:#dceaff}.side-foot{padding:12px 13px 14px;border-top:1px solid #ffffff12;margin-top:auto}.side-sample{font-size:.73rem;color:#bbcae0;padding:5px 11px 11px;display:flex;align-items:center;gap:7px}.side-sample i{display:inline-block;height:7px;width:7px;border-radius:50%;background:#41c5a7}.user-card{border:1px solid #ffffff1b;border-radius:10px;background:#ffffff08;color:#fff;width:100%;display:flex;align-items:center;gap:9px;padding:8px;text-align:left}.user-card:hover{background:#ffffff17}.user-card strong,.user-card small{display:block}.user-card strong{font-size:.82rem}.user-card small{color:#aec1dd;font-size:.68rem;margin-top:3px}.avatar{border-radius:8px;width:34px;height:34px;display:grid;place-items:center;background:#304970;color:#e6efff;font-size:.84rem;flex:none}#user-chevron{margin-left:auto;color:#a7bcdf}.nav-backdrop,#mobile-toggle{display:none}
+.topbar{height:var(--top);position:fixed;inset:0 0 auto var(--side);padding:0 28px;z-index:10;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}.top-location,.top-actions{display:flex;align-items:center;gap:12px}.top-location{min-width:0}#breadcrumb{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#5c6c83;white-space:nowrap}#breadcrumb strong{color:#23354d}#breadcrumb svg{color:#7d8faa}.top-search{background:#f3f6fb;border:1px solid #e7edf6;border-radius:8px;min-width:238px;min-height:36px;display:flex;align-items:center;gap:8px;color:#53657d;padding:0 8px 0 10px;font-size:.78rem;text-align:left}.top-search:hover{background:#e9f1ff}.top-search kbd{margin-left:auto;font:inherit;font-size:.68rem;border:1px solid #dce4f0;border-radius:4px;padding:2px 5px;background:white}.icon-button{background:transparent;border:0;color:#506784;border-radius:8px;display:inline-grid;place-items:center;width:36px;height:36px;flex:none;position:relative}.icon-button:hover{background:#eaf2ff;color:var(--blue)}.notify-button.has-unread::after{content:"";position:absolute;background:#e6585b;border:2px solid white;border-radius:50%;width:10px;height:10px;right:6px;top:5px}.top-divider{width:1px;height:22px;background:var(--line)}.top-date{color:#4c607b;font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#main{margin-left:var(--side);padding:calc(var(--top) + 24px) 28px 30px;min-height:100vh;max-width:1920px;outline:0}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}.page-heading h1{font-size:clamp(1.55rem,2.5vw,2rem);line-height:1.25;letter-spacing:.015em;font-weight:800}.page-heading p{color:var(--muted);font-size:.9rem;margin-top:8px;line-height:1.55}.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}.btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:37px;border:1px solid #dce5f2;background:#fff;color:#304765;border-radius:8px;padding:7px 13px;font-size:.83rem;font-weight:700;line-height:1.25;white-space:normal;text-decoration:none}.btn:hover{background:#f0f5ff;border-color:#b7cdf2;color:#1549a7}.btn.primary{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 3px 8px #1c59c624}.btn.primary:hover{background:var(--blue-dark);border-color:var(--blue-dark)}.btn.ghost{background:transparent;border-color:transparent;color:#1853bb;box-shadow:none}.btn.ghost:hover{background:#eaf2ff}.btn.danger{color:#ad323d}.btn.small{min-height:30px;font-size:.77rem;padding:4px 8px}.text-button{border:0;background:transparent;color:#1553c8;font-size:.83rem;font-weight:700;padding:5px 0;white-space:nowrap}.text-button:hover{text-decoration:underline}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;min-width:0;box-shadow:0 3px 10px #12275205;overflow:hidden}.panel-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #edf1f7}.panel-head h2,.panel-head h3,.section-title{font-size:1rem;font-weight:800;color:#243750}.panel-head p{margin-top:4px;color:var(--muted);font-size:.78rem;line-height:1.5}.panel-body{padding:17px}.muted{color:var(--muted)}.toolbar,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar{justify-content:space-between}.tabs{border-bottom:1px solid var(--line);gap:4px}.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 13px;color:#526784;font-size:.85rem;font-weight:700}.tab:hover,.tab.active{color:#174fb9;background:#eff5ff}.tab.active{border-bottom-color:#2362e6}.table-wrap{width:100%;overflow:auto}.data-table{border-collapse:collapse;width:100%;text-align:left;font-size:.82rem;line-height:1.5}.data-table th{background:#f6f8fc;color:#526782;font-weight:700;font-size:.77rem;white-space:nowrap}.data-table td,.data-table th{padding:11px 13px;border-bottom:1px solid #edf1f6;vertical-align:middle}.data-table tr:last-child td{border-bottom:none}.data-table tbody tr:hover{background:#fbfcff}.data-table td:first-child,.data-table th:first-child{padding-left:17px}.data-table td:last-child,.data-table th:last-child{padding-right:17px}.data-table td strong{color:#263e5e}.data-table td small{display:block;margin-top:3px;color:var(--muted)}.badge{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;font-size:.73rem;font-weight:700;line-height:1.35;background:#edf1f7;color:#536783;white-space:nowrap}.badge.red,.badge.danger,.badge.high{color:#a62a3b;background:#fce9ed}.badge.amber,.badge.warning,.badge.medium,.badge.orange,.badge.warn{color:#885212;background:#fff1d9}.badge.green,.badge.success,.badge.low{color:#16694f;background:#e1f5ee}.badge.blue,.badge.info,.badge.primary{color:#1c52aa;background:#e9f1ff}.badge.purple{background:#f0eaff;color:#644bb1}.badge.neutral{color:#546682;background:#eef2f7}.empty{text-align:center;padding:26px 13px;color:var(--muted);font-size:.88rem}.notice{padding:11px 13px;border:1px solid #dce9ff;background:#f1f6ff;color:#365780;border-radius:8px;font-size:.83rem;line-height:1.65}.notice.warn{border-color:#f6e5c2;background:#fff7e9;color:#87561d}.stack{display:flex;flex-direction:column;gap:14px}.grid-2,.grid-3,.form-grid,.detail-grid{display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-grid>div{padding:11px;background:#f5f8fc;border-radius:8px;overflow-wrap:anywhere}.field{display:flex;flex-direction:column;gap:6px;min-width:0;color:#314866;font-size:.83rem;font-weight:700}input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:37px;border:1px solid #d8e2f0;border-radius:7px;background:white;color:var(--ink);padding:7px 10px;min-width:0;max-width:100%}select{padding-right:22px}textarea{resize:vertical;line-height:1.6}input[type=file]{font-size:.8rem}fieldset{border:1px solid var(--line);border-radius:8px}.field :is(input,select,textarea){width:100%;font-weight:400}.form-grid .wide{grid-column:1/-1}
+dialog{border:1px solid #dbe5f4;border-radius:14px;color:var(--ink);background:#fff;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 30px);box-shadow:0 22px 80px #061d4e42;overflow:auto}dialog.wide{width:min(930px,calc(100% - 24px))}dialog::backdrop{background:#0a1d39aa}.dialog-head,.dialog-foot{display:flex;align-items:center;gap:8px;padding:13px 18px;background:white;position:sticky;z-index:2}.dialog-head{top:0;border-bottom:1px solid var(--line);justify-content:space-between}.dialog-head h2{font-size:1.15rem}.dialog-foot{bottom:0;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.dialog-foot[hidden]{display:none}.dialog-body{padding:17px;line-height:1.6}.dialog-body h3{font-size:1rem}.dialog-body :is(p,li){font-size:.86rem}.dialog-body pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fc;border:1px solid var(--line);border-radius:8px;padding:12px;color:#2b4768;font:inherit;font-size:.84rem}#toast{position:fixed;z-index:40;bottom:20px;right:22px;max-width:calc(100vw - 44px);background:#142c51;color:#fff;border:1px solid #486187;border-radius:9px;padding:11px 14px;box-shadow:0 9px 28px #0b1d4440;font-size:.86rem;opacity:0;transform:translateY(8px);transition:.16s;pointer-events:none}#toast.visible{opacity:1;transform:translateY(0)}
+@media(max-width:1040px){:root{--side:198px}.topbar{padding-inline:18px}#main{padding-inline:18px}.brand{padding-inline:15px}.top-search{min-width:198px}}
+@media(max-width:780px){:root{--top:56px}.topbar{left:0}.sidebar{transform:translateX(-100%);transition:transform .18s}.nav-open .sidebar{transform:translateX(0)}.nav-open .nav-backdrop{display:block;position:fixed;inset:0;border:0;z-index:11;background:#101f3880}.topbar{padding-inline:12px}.top-location,.top-actions{gap:4px}#mobile-toggle{display:inline-grid}#main{margin-left:0;padding:calc(var(--top) + 17px) 14px 22px}.top-search{width:35px;min-width:35px;justify-content:center;padding:0}.search-label,.top-search kbd,.top-divider,.top-date{display:none}.page-heading{align-items:flex-start;flex-direction:column;margin-bottom:15px}.header-actions{justify-content:flex-start}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.sidebar{visibility:hidden}.nav-open .sidebar{visibility:visible}}
+@media(max-width:480px){.grid-2,.grid-3,.form-grid,.detail-grid{grid-template-columns:minmax(0,1fr)}.panel-head,.panel-body{padding:13px}.dialog-body{padding:13px}.top-location{gap:1px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+.search-results{display:grid;gap:4px}.search-results button{border:1px solid transparent;background:#f7f9fd;color:#32527c;text-align:left;display:flex;align-items:center;gap:10px;border-radius:8px;padding:9px 11px;min-height:46px}.search-results button:hover{border-color:#c9daf6;background:#edf4ff}.search-results button>span{flex:1;min-width:0}.search-results strong,.search-results small{display:block}.search-results strong{font-size:.86rem}.search-results small{color:#596c86;font-size:.74rem;line-height:1.4;margin-top:3px}
+.overview-stack{display:flex;flex-direction:column;gap:16px}.work-hero{position:relative;isolation:isolate;min-height:192px;overflow:hidden;border-radius:14px;background:linear-gradient(110deg,#112c55 0%,#153973 53%,#2054a2 100%);color:#fff;display:grid;grid-template-columns:minmax(420px,1.12fr) minmax(0,1fr);box-shadow:0 9px 24px #14396b1c}.hero-content{z-index:2;padding:23px 24px;align-self:center}.hero-context{display:inline-flex;align-items:center;gap:7px;font-size:.75rem;color:#d7e7ff;background:#d4e3ff18;padding:5px 8px;border:1px solid #bbd5ff3e;border-radius:6px}.hero-content h2{font-size:clamp(1.16rem,2.25vw,1.62rem);letter-spacing:.02em;margin:10px 0 6px;line-height:1.35}.hero-content p{font-size:.83rem;color:#d0def6;line-height:1.6}.hero-button{background:#fff;border:1px solid white;border-radius:7px;padding:6px 11px;min-height:33px;color:#194e9d;font-size:.78rem;font-weight:800;margin-top:12px}.hero-button:hover{background:#dceaff}.hero-visual{min-width:0;position:relative;align-self:stretch}.hero-chart{position:absolute;right:0;bottom:0;width:111%;height:77%;opacity:.9;mask-image:linear-gradient(90deg,transparent,black 25%)}.hero-metric{position:absolute;z-index:1;right:25px;top:22px;display:grid;justify-items:end;color:#d4e3ff;gap:2px;text-shadow:0 2px 6px #153660}.hero-metric span,.hero-metric small{font-size:.73rem}.hero-metric strong{font-size:1.48rem;letter-spacing:.025em;color:white}
+.snapshot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.snapshot-card{display:flex;align-items:center;gap:11px;padding:14px 12px;text-align:left;min-width:0;min-height:89px;color:#223a59;transition:transform .15s,border-color .15s}.snapshot-card:hover{border-color:#a8c4f8;transform:translateY(-2px)}.snapshot-icon,.inbox-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:9px;flex:none;background:#e9f1ff;color:#2e61ca}.snapshot-icon.red,.inbox-icon.red{color:#af3f4d;background:#fcebf0}.snapshot-icon.teal{color:#187e75;background:#e6f7f4}.snapshot-icon.purple{color:#674cc7;background:#f0eaff}.inbox-icon.amber{color:#965f1f;background:#fff3e0}.inbox-icon.neutral{background:#edf1f7;color:#5b7294}.snapshot-content{display:grid;gap:3px;flex:1;min-width:0}.snapshot-content small{font-size:.73rem;color:#50647f}.snapshot-content strong{font-size:1.03rem;letter-spacing:.015em}.snapshot-content>span{font-size:.68rem;color:#596b84}.snapshot-card>svg,.inbox-item>svg{color:#8194b1}
+.overview-lower{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:15px}.overview-lower .panel-head{min-height:64px}.segment{display:inline-flex;gap:1px;background:#f2f5fa;border:1px solid #e8edf5;border-radius:7px;padding:2px;white-space:nowrap;margin:0}.segment button{border:0;background:transparent;color:#5a6b85;font-size:.73rem;font-weight:700;line-height:1.2;border-radius:5px;padding:5px 8px}.segment button:hover{color:#174eb8;background:#e6effe}.segment button.selected{background:#fff;color:#174eb8;box-shadow:0 1px 4px #12366514}.inbox-items{padding:0 16px}.inbox-item,.signal-item{display:flex;align-items:center;width:100%;gap:10px;background:transparent;border:0;border-bottom:1px solid #edf1f7;text-align:left;color:#263e5c;min-height:61px;padding:7px 0}.inbox-item:last-child,.signal-item:last-child{border-bottom:0}.inbox-item:hover,.signal-item:hover{background:#f8faff}.inbox-icon{width:33px;height:33px;border-radius:7px}.inbox-description{flex:1;min-width:0}.inbox-description :is(strong,small),.signal-item :is(strong,small){display:block}.inbox-description strong,.signal-item strong{font-size:.82rem;line-height:1.35}.inbox-description small,.signal-item small{font-size:.72rem;color:#596c85;margin-top:4px;line-height:1.3}.signal-controls{padding:10px 16px 0}.signal-items{padding:0 16px}.signal-item{justify-content:space-between;min-height:58px}.signal-item>span:first-child{display:grid;gap:2px}.signal-reading{text-align:right;flex:none}.signal-reading strong{font-size:.92rem}.signal-reading.red strong{color:#a62a3b}.signal-reading.amber strong{color:#875423}.signal-reading.blue strong{color:#245cc0}.source-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:13px 17px}.source-strip>span{display:flex;align-items:center;gap:8px;color:#416493}.source-strip :is(small,strong){display:block}.source-strip strong{font-size:.79rem;color:#2d476c}.source-strip small{color:#586b85;font-size:.72rem;margin-top:3px}
+@media(max-width:1130px){.inbox-panel .panel-head{align-items:flex-start;flex-wrap:wrap}.snapshot-card{gap:8px;padding:12px 9px}.snapshot-icon{width:33px;height:33px}.snapshot-card>svg{display:none}}
+@media(max-width:900px){.overview-lower{grid-template-columns:1fr}.snapshot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.work-hero{grid-template-columns:minmax(340px,1.5fr) minmax(0,1fr)}}
+@media(max-width:520px){.work-hero{grid-template-columns:1fr}.hero-content{padding:18px 16px}.hero-chart{top:-70px;width:100%;height:70px;opacity:.4}.hero-metric{display:none}.snapshot-grid{gap:8px}.snapshot-card{min-height:75px}.snapshot-icon{width:30px;height:30px}.snapshot-content strong{font-size:.87rem}.snapshot-content>span{font-size:.61rem}.inbox-items,.signal-items{padding:0 11px}.inbox-item{gap:6px}.inbox-item>svg{display:none}.source-strip{grid-template-columns:1fr}}
+@media(min-width:521px){.hero-chart{height:65%}}
+
+
+.case-selected td{background:#f3f7ff}.workflow-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.workflow-stages article{border:1px solid #e2eaf8;border-radius:10px;background:#f8faff;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.workflow-stages h3{font-size:.98rem}.workflow-stages p{font-size:.82rem;line-height:1.6;color:var(--muted);flex:1}.stage-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:#2159bd;background:#e6efff}.oa-log{margin:0;padding:8px 18px 8px 42px}.oa-log li{color:#395574;font-size:.84rem;padding:7px 0}.ops-body{padding:14px 17px}.ops-tabs{padding:0 8px}.ops-filter{justify-content:flex-start;padding:11px 16px;border-bottom:1px solid var(--line)}.ops-filter input[type=search]{width:min(310px,100%)}.ops-tabs .tab{white-space:nowrap}.detail-grid strong+span,.detail-grid small{display:block;margin-top:5px}.source-status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.source-stat{padding:13px 14px}.source-stat strong{display:block;font-size:1.3rem;color:#19498f}.source-stat small{color:var(--muted)}.underlying-note{font-size:.81rem;color:var(--muted);line-height:1.6}
+@media(max-width:675px){.workflow-stages{grid-template-columns:1fr}}
+.evidence-question{justify-content:flex-start}.evidence-question input{width:min(100%,390px)}
+
+
+.comp-page > .page-heading { margin-bottom: 0; }
+.comp-summary-card { position: relative; display: grid; gap: 7px; padding: 16px 19px; }
+.comp-summary-card > span:first-child { color: var(--muted); font-size: .84rem; font-weight: 700; }
+.comp-summary-card > strong { font-size: 1.8rem; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.comp-summary-card > small { color: var(--muted); font-size: .75rem; }
+.comp-summary-icon { position: absolute; top: 15px; right: 16px; display: grid; place-items: center; padding: 8px; color: var(--blue); background: #eef4ff; border-radius: 9px; }
+.comp-summary-risk .comp-summary-icon { color: #a62a3b; background: #fce9ed; }
+.comp-summary-risk > strong, .comp-label-risk { color: #a62a3b; }
+.comp-label-risk { display: block; font-size: .72rem; font-weight: 700; margin-top: 3px; }
+.comp-filter { color: var(--muted); display: flex; align-items: center; gap: 7px; flex: none; font-size: .78rem; font-weight: 700; }
+.comp-filter select { min-height: 33px; font-size: .8rem; }
+.comp-table { min-width: 600px; }
+.comp-table .btn { min-height: 29px; padding: 5px 7px; }
+.comp-policy { border: 1px solid var(--line); border-radius: 9px; padding: 15px; display: grid; gap: 7px; }
+.comp-policy header, .comp-finding header { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; }
+.comp-policy h3, .comp-finding h3, .comp-answer h3 { font-size: .98rem; line-height: 1.45; }
+.comp-policy > p { font-size: .82rem; }
+.comp-policy > .btn { justify-self: start; min-height: 29px; padding: 5px 7px; }
+.comp-knowledge { max-width: 850px; }
+.comp-question { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.comp-question-topics, .comp-mode { justify-content: flex-start; }
+.comp-question-topics .btn { color: #315c97; border: 1px solid #dbe8fa; background: #f7faff; min-height: 31px; }
+.comp-question-topics .btn:hover { background: #ebf3ff; }
+.comp-answer { border-top: 1px solid var(--line); padding-top: 14px; }
+.comp-answer > p { margin: 8px 0 12px; line-height: 1.7; font-size: .89rem; }
+.comp-citation { border: 1px solid #dce8f6; border-left: 3px solid #87a9e5; background: #f6f9fe; border-radius: 7px; padding: 10px 12px; font-size: .82rem; line-height: 1.6; }
+.comp-citation > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.comp-citation p { margin-top: 6px; }
+.comp-citation small { display: block; margin-top: 5px; }
+.comp-notice { margin-block: 12px; }
+.comp-report .comp-notice { margin-block: 0; }
+.comp-notice > span { margin-left: .3em; }
+.comp-ruleset { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 9px 12px 12px; font-size: .83rem; }
+.comp-ruleset legend { font-weight: 700; padding-inline: 4px; }
+.comp-ruleset label { cursor: pointer; }
+.comp-ruleset input { vertical-align: -1px; accent-color: var(--blue); }
+.comp-meta { margin: 0; }
+.comp-meta dt { color: var(--muted); font-size: .75rem; margin-bottom: 5px; }
+.comp-meta dd { margin: 0; font-size: .84rem; font-weight: 700; }
+.comp-extracts, .comp-finding { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; color: var(--ink); }
+.comp-extracts summary { cursor: pointer; color: #2a528a; font-size: .86rem; font-weight: 700; }
+.comp-extracts ul { margin: 8px 0; padding-left: 21px; line-height: 1.7; font-size: .83rem; }
+.comp-finding { display: grid; gap: 9px; font-size: .83rem; }
+.comp-finding > p { line-height: 1.65; }
+.comp-finding > header > div:nth-child(2) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.comp-finding > .btn { justify-self: start; min-height: 31px; }
+.comp-finding blockquote, .comp-extracts blockquote { margin: 0; background: #fff8ec; color: #6b4d20; border-left: 3px solid #e8b452; padding: 8px 11px; line-height: 1.6; font-size: .82rem; }
+.comp-extracts blockquote + blockquote { margin-top: 6px; }
+.comp-note { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 590px) {
+  .comp-page .comp-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .comp-summary-card { padding: 11px 9px; }
+  .comp-summary-icon { display: none; }
+  .comp-summary-card > strong { font-size: 1.5rem; }
+  .comp-summary-card > span:first-child { font-size: .75rem; }
+  .comp-summary-card > small { font-size: .7rem; }
+  .comp-section-head { flex-wrap: wrap; }
+  .comp-ledger, .comp-ledger tbody { display: block; min-width: 0; }
+  .comp-ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .comp-ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 7px 10px; border-bottom: 1px solid var(--line); padding: 12px 13px; }
+  .comp-ledger tr:last-child { border-bottom: 0; }
+  .comp-ledger td, .comp-ledger td:first-child, .comp-ledger td:last-child { border: 0; margin: 0; padding: 0; }
+  .comp-ledger td:first-child { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .comp-ledger td:nth-child(4)::before { content: '候选问题 '; color: var(--muted); }
+  .comp-ledger td:last-child { grid-column: 3; grid-row: 2 / span 2; align-self: center; }
+}
+
+
+.mon-page { display: grid; gap: 16px; }
+.mon-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mon-kpi { position: relative; min-height: 108px; display: grid; justify-items: start; align-content: center; gap: 5px; padding: 14px 15px; text-align: left; color: var(--ink); }
+.mon-kpi:hover { border-color: #a1bdf1; background: #fbfdff; }
+.mon-kpi > span { padding-right: 25px; color: #405776; font-size: .8rem; line-height: 1.35; font-weight: 700; }
+.mon-kpi > strong { color: #142e50; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.18; }
+.mon-kpi > small { color: var(--muted); font-size: .75rem; }
+.mon-kpi > i { display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 8px; color: #245ec6; background: #e9f1ff; }
+.mon-kpi:first-child > i { color: #ae3947; background: #fcebed; }
+.mon-kpi:last-child > i { color: #885413; background: #fff1d9; }
+.mon-tabs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 45px; padding: 0 15px; border-bottom: 1px solid var(--line); }
+.mon-tabs { border-bottom: 0; align-self: stretch; }
+.mon-tabs .tab { align-self: stretch; }
+.mon-demo-label { color: var(--muted); flex: none; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.mon-filters { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 11px 15px; border-bottom: 1px solid var(--line); font-size: .81rem; }
+.mon-filters > .muted { flex: 1 1 285px; line-height: 1.5; }
+.mon-filter { width: auto; }
+.mon-search { display: flex; align-items: center; gap: 3px; min-width: 0; flex: 1 1 250px; }
+.mon-search input { flex: 1; }
+.mon-row-action { min-height: 30px; padding: 4px 7px; font-size: .77rem; white-space: nowrap; }
+.mon-table { min-width: 790px; }
+.mon-table td:last-child { white-space: nowrap; }
+.mon-table td small { font-variant-numeric: tabular-nums; }
+.mon-number { color: #284669; font-variant-numeric: tabular-nums; font-weight: 650; }
+.mon-panel-foot { padding: 9px 15px; border-top: 1px solid var(--line); font-size: .74rem; }
+.mon-dialog-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .8rem; color: var(--muted); }
+.mon-detail-grid { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mon-detail-grid div { background: #f4f7fc; border: 1px solid #eaf0f7; padding: 9px 10px; border-radius: 8px; }
+.mon-detail-grid dt { color: var(--muted); font-size: .74rem; margin-bottom: 2px; }
+.mon-detail-grid dd { color: #29486c; font-size: .93rem; font-variant-numeric: tabular-nums; font-weight: 760; overflow-wrap: anywhere; margin: 0; }
+.mon-dialog section > p { margin-top: 4px; }
+.mon-muted { color: var(--muted); font-weight: 400; font-size: .77rem; }
+.mon-rule-receipt { display: inline-flex; gap: 7px; background: #eef4ff; color: #2b548a; border-radius: 6px; padding: 4px 8px; margin-top: 8px; font-size: .76rem; }
+.mon-sources { list-style: none; padding: 0; margin: 6px 0; border: 1px solid var(--line); border-radius: 8px; }
+.mon-sources li { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; padding: 8px 9px; }
+.mon-sources li + li { border-top: 1px solid var(--line); }
+.mon-sources li span { color: var(--muted); font-size: .77rem; overflow-wrap: anywhere; }
+.mon-dialog #mon-rule-test-result:empty { display: none; }
+@media (max-width: 920px) { .mon-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 590px) { .mon-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mon-kpi { padding: 11px; min-height: 90px; } .mon-kpi > i { width: 24px; height: 24px; top: 9px; right: 10px; } }
+@media (max-width: 440px) { .mon-tabs-head { align-items: stretch; flex-direction: column-reverse; padding: 5px 8px 0; gap: 2px; } .mon-demo-label { margin-left: 9px; } .mon-sources li { flex-direction: column; gap: 2px; } .mon-kpi > span { padding-right: 21px; } }
+
+
+.res-tabs { margin-top: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.res-view { gap: 16px; }
+.res-company { min-width: 156px; }
+.res-company > span { font-size: 12px; }
+.res-benchmark-status { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; border: 1px solid #e0e8f2; border-radius: 12px; padding: 9px 12px 9px 16px; background: #f7faff; }
+.res-benchmark-status strong { margin-right: 9px; font-size: 14px; }
+.res-status-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.res-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.res-metric { min-width: 0; display: grid; gap: 7px; padding: 16px 17px; background: white; border: 1px solid #e0e8f2; border-radius: 12px; }
+.res-metric > span { color: #52637a; font-size: 13px; letter-spacing: .01em; }
+.res-metric > strong { color: #142748; font-variant-numeric: tabular-nums; font-size: clamp(18px,2vw,28px); line-height: 1.15; overflow-wrap: anywhere; }
+.res-metric > small { font-size: 11px; color: #61748e; }
+.res-finance-layout, .res-ownership-layout, .res-price-grid { display: grid; gap: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.res-finance-layout > section, .res-ownership-layout > section, .res-price-grid > section { min-width: 0; }
+.res-decomp { display: grid; gap: 12px; }
+.res-metric-controls { padding-top: 9px; padding-bottom: 9px; }
+.res-metric-controls .field { flex-direction: row; align-items: center; width: fit-content; }
+.res-metric-controls select { width: auto; min-height: 32px; }
+.res-view .detail-grid :is(span,strong) { display:block; }
+.res-view .detail-grid span { font-size: 12px; margin-bottom: 3px; }
+.res-decomp-row { display: grid; align-items: center; grid-template-columns: minmax(95px,1.2fr) minmax(48px,.6fr) minmax(52px,1fr) minmax(64px,.62fr); gap: 8px; font-size: 13px; }
+.res-decomp-row > strong, .res-decomp-row > small { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.res-mini-bar { height: 8px; border-radius: 9px; background: #edf3f9; overflow: hidden; }
+.res-mini-bar > i { display: block; height: 100%; border-radius: 9px; background: #4380e9; }
+.res-mini-bar > i.down { background: #e7867e; }
+.res-positive { color: #128260; font-weight: 600; }
+.res-negative { color: #af4049; font-weight: 650; }
+.res-current { background: #f5f8fe; }
+.res-source { display: inline-flex; align-items: center; gap: 6px; color: #2858a9; background: #f0f5fe; border: 1px solid #dfebfb; padding: 5px 8px; border-radius: 7px; font-size: 11px; cursor: pointer; white-space: nowrap; max-width: 100%; width: fit-content; }
+.res-source:hover { background: #e5efff; border-color: #c6dbfa; }
+.res-footnote { color: #60748b; font-size: 12px; line-height: 1.55; }
+.res-decomp > .res-footnote { border-top: 1px solid #e7edf4; padding-top: 10px; }
+.res-cell-sub { display: block; margin-top: 4px; font-size: 11px; }
+.res-trend { display: block; width: 100%; max-height: 180px; color: #50719d; }
+.res-trend text { font-size: 11px; font-weight: 640; fill: currentColor; font-variant-numeric: tabular-nums; }
+.res-gridline { fill: none; stroke: #e6eef7; stroke-width: 1; }
+.res-trendline { fill: none; stroke: #3975db; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.res-up { fill: #3975db; stroke: white; stroke-width: 1.4; }
+.res-down { fill: #d96967; stroke: white; stroke-width: 1.4; }
+.res-sentiment { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.res-sentiment > div { display: flex; flex-direction: column; gap: 3px; }
+.res-sentiment small { color: #586d89; font-size: 12px; }
+.res-sentiment strong { color: #233e69; font-size: 22px; }
+.res-sentiment strong > span { color: #61768f; font-size: 12px; margin-left: 5px; }
+.res-split { height: 7px; display: flex; gap: 3px; margin: 10px 0; }
+.res-split > i { flex: 1; border-radius: 9px; background: #5a8be5; }
+.res-split > i + i { background: #ebaf71; }
+.res-logic { font-size: 13px; color: #415778; }
+.res-logic > p { margin: 6px 0 0; }
+.res-logic strong { display: inline-block; color: #24446f; margin-right: 7px; }
+.res-company-results { margin-top: 12px; justify-content: flex-start; }
+.res-search-form, .res-template-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.res-search-form > .field { flex: 1 1 190px; }
+.res-library-form > .field:nth-child(2) { flex: 0 1 180px; }
+.res-library-form select { min-width: 110px; }
+.res-template-form > .field { flex: 1 1 145px; }
+.res-empty { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 120px; text-align: center; }
+.res-empty > span { font-size: 13px; color: #61748e; }
+.res-editor-layout { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(210px,1fr); align-items: start; gap: 14px; }
+.res-editor-layout section { min-width: 0; }
+.res-editor-layout textarea { resize: vertical; min-height: 320px; line-height: 1.65; }
+.res-report-evidence .btn { width: fit-content; }
+.res-own-tree { display: grid; padding: 2px 0 9px; }
+.res-own-root, .res-own-tier > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #f3f7ff; color: #233f6b; border: 1px solid #dce8f9; padding: 9px 11px; border-radius: 8px; line-height: 1.25; }
+.res-own-root small, .res-own-tier small { font-size: 11px; color: #587295; }
+.res-own-tier { position: relative; padding-left: 20px; margin-left: 11px; border-left: 1px solid #bacfe9; }
+.res-own-tier::before { position: absolute; left: 0; bottom: 20px; width: 20px; height: 1px; background: #bacfe9; content: ''; }
+.res-own-tier > span { display: block; margin: 7px 0 3px; font-size: 11px; color: #587295; }
+.res-own-tier:nth-child(3), .res-own-tier:nth-child(4) { margin-left: 28px; }
+.res-own-tier:nth-child(4) { margin-left: 45px; }
+.res-callout { background: #f5f8fc; border: 1px solid #e6edf7; color: #234369; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.res-callout p { margin: 6px 0 0; color: #4f6581; }
+.res-readable { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; line-height: 1.85; font-size: 13px; margin: 0; padding: 14px; color: #2e4868; background: #f7f9fd; border: 1px solid #e4edf7; border-radius: 9px; }
+.res-evidence-list { padding-left: 21px; line-height: 1.6; }
+.res-kpi-form { display: grid; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.res-kpi-field { display: grid; gap: 8px; min-width: 0; color: #234369; border: 1px solid #e1eaf5; padding: 8px; border-radius: 8px; font-size: 12px; }
+.res-check { display: flex; align-items: center; gap: 8px; padding: 9px; border: 1px solid #e2eaf5; border-radius: 8px; cursor: pointer; }
+.res-check small { display: block; font-size: 11px; color: #586f8d; }
+.res-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1040px) {
+  .res-finance-layout, .res-ownership-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .res-price-grid, .res-editor-layout { grid-template-columns: 1fr; }
+  .res-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .res-benchmark-status { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 410px) {
+  .res-kpi-form { grid-template-columns: 1fr; }
+  .res-decomp-row { grid-template-columns: minmax(75px,1fr) minmax(45px,.7fr) minmax(60px,.7fr); }
+  .res-mini-bar { display: none; }
+}
+
+
+.sup-panel { margin-top: 16px; }
+.sup-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.sup-stage { text-align: left; display: grid; justify-items: start; align-content: center; gap: 5px; min-width: 0; padding: 13px; border: 1px solid #dce7f4; border-radius: 9px; color: #21456f; background: #f7faff; }
+.sup-stage:hover,.sup-stage.selected { border-color: #85aef2; background: #eef5ff; }
+.sup-stage small,.sup-stage span { color: #536c90; font-size: 12px; }
+.sup-stage strong { overflow-wrap: anywhere; }
+@media(max-width:480px) { .sup-stages { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">跳至工作区</a>
+  <aside class="sidebar" id="sidebar" aria-label="产品导航">
+    <div class="brand"><div class="brand-mark" id="brand-mark" aria-hidden="true"></div><div><strong>诚通深改</strong><span>AI 投研风控平台</span></div></div>
+    <nav id="navigation"></nav>
+    <footer class="side-foot"><span class="side-sample"><i></i> 原型演示环境</span><button class="user-card" type="button" data-action="roles"><span class="avatar">陈</span><span><strong>陈晓宁</strong><small id="side-role">投资经理 · 演示角色</small></span><span id="user-chevron"></span></button></footer>
+  </aside>
+  <button class="nav-backdrop" type="button" data-action="toggle-nav" aria-label="关闭导航"></button>
+  <header class="topbar">
+    <div class="top-location"><button id="mobile-toggle" class="icon-button" type="button" data-action="toggle-nav" aria-label="打开导航" aria-expanded="false"></button><span id="breadcrumb"></span></div>
+    <div class="top-actions"><button class="top-search" type="button" data-action="search" aria-label="搜索模块与案例"><span id="search-icon"></span><span class="search-label">搜索模块、规则或案例</span><kbd>Ctrl K</kbd></button><button class="icon-button notify-button" id="notify-button" type="button" data-action="notifications" aria-label="打开消息中心"></button><span class="top-divider"></span><span class="top-date" id="top-date"></span></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="icon-button" data-action="close" id="dialog-close" aria-label="关闭"></button></div><div class="dialog-body" id="dialog-body"></div><div class="dialog-foot" id="dialog-foot"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>'use strict';
+
+const pages = Object.create(null);
+const actions = Object.create(null);
+const services = Object.create(null);
+const main = document.querySelector('#main');
+const dialog = document.querySelector('#dialog');
+const navigation = [
+  { title: '工作区', items: [['overview', '投研风控工作台', 'dashboard']] },
+  { title: '核心业务', items: [['compliance', '合规核查', 'shield'], ['monitoring', '智能监测', 'pulse'], ['research', '投研赋能', 'chart'], ['diligence', '企业尽调', 'building']] },
+  { title: '业务协同', items: [['workflow', '退出与 OA 协同', 'workflow'], ['supply', '供应链拓客', 'network']] },
+  { title: '管理与支撑', items: [['knowledge', '知识与数据底座', 'database'], ['settings', '系统设置', 'settings']] }
+];
+const iconPaths = {
+  brand:'<path d="M3 17V7l9-4 9 4v10l-9 4-9-4Z"/><path d="m7 14 3-3 2 2 5-5M14 8h3v3"/>',
+  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  shield:'<path d="M12 22s7-3.8 7-10V5l-7-3-7 3v7c0 6.2 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>',
+  pulse:'<path d="M2 12h5l3-7 4 14 3-7h5"/>',
+  chart:'<path d="M4 4v16h16M8 15l4-4 3 2 5-6M17 7h3v3"/>',
+  building:'<path d="M3 21h18M5 21V5l10-2v18m0-13 4 2v11M9 7h2m-2 4h2m-2 4h2"/>',
+  workflow:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v5a2.5 2.5 0 0 0 2.5 2.5h5m1-11h6m-3-3v6"/>',
+  network:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5m-7 5v-5h14v5"/>',
+  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>',
+  settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="var(--icon-fill, currentColor)" stroke="none"/><circle cx="15" cy="17" r="2.5" fill="var(--icon-fill, currentColor)" stroke="none"/>',
+  chevron:'<path d="m9 18 6-6-6-6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4 4"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 6-2 7-2 9h16c0-2-2-3-2-9m-8 12a2 2 0 0 0 4 0"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  document:'<path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 4h6m-6 4h6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert:'<path d="m12 3 10 17H2L12 3Z"/><path d="M12 9v4m0 3h.01"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>',
+  external:'<path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  upload:'<path d="M4 16v4h16v-4M12 16V4m-5 5 5-5 5 5"/>',
+  download:'<path d="M4 16v4h16v-4M12 4v11m-5-5 5 5 5-5"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 4h6m-6 4h6"/>',
+  refresh:'<path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 11.8-2L20 9M4 15l2.2 3A7 7 0 0 0 18 16"/>',
+  spark:'<path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"/>'
+};
+
+function icon(name, size = 20) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name] || iconPaths.document}</svg>`;
+}
+
+function e(value) {
+  const escape = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
+  return String(value ?? '').replace(/[&<>"']/g, character => escape[character]);
+}
+
+function badge(text, tone = 'neutral') { return `<span class="badge ${e(tone)}">${e(text)}</span>`; }
+
+function pageHeader(title, description, actionsHtml = '') {
+  return `<div class="page-heading"><div><h1>${e(title)}</h1>${description ? `<p>${e(description)}</p>` : ''}</div>${actionsHtml ? `<div class="header-actions">${actionsHtml}</div>` : ''}</div>`;
+}
+
+function button(label, action, id = '', options = {}) {
+  return `<button type="button" class="btn ${e(options.className || '')}" data-action="${e(action)}"${id ? ` data-id="${e(id)}"` : ''}>${options.icon ? icon(options.icon, 16) : ''}${e(label)}</button>`;
+}
+
+function links(label, id, extra = '') {
+  return `<button type="button" class="text-button ${e(extra)}" data-action="navigate" data-id="${e(id)}">${e(label)}</button>`;
+}
+
+let current = 'overview';
+let role = '投资经理';
+let unread = true;
+let toastTimeout;
+let dialogTrigger = null;
+
+function navContents() {
+  return navigation.map(group => `<div class="nav-label">${e(group.title)}</div>${group.items.map(([id,label,symbol]) => `<button type="button" class="nav-item${current === id ? ' active' : ''}" data-action="navigate" data-id="${id}"${current === id ? ' aria-current="page"' : ''}>${icon(symbol,18)}<span>${e(label)}</span></button>`).join('')}`).join('');
+}
+
+function render() {
+  const group = navigation.find(entry => entry.items.some(item => item[0] === current));
+  const [id, name] = group.items.find(item => item[0] === current);
+  document.title = `${name} · 诚通深改`;
+  document.querySelector('#navigation').innerHTML = navContents();
+  document.querySelector('#breadcrumb').innerHTML = `<span>${e(group.title)}</span>${icon('chevron',13)}<strong>${e(name)}</strong>`;
+  document.querySelector('#side-role').textContent = `${role} · 演示角色`;
+  document.querySelector('#notify-button').classList.toggle('has-unread', unread);
+  main.innerHTML = pages[id] ? pages[id]() : '<div class="panel empty">当前模块暂未加载</div>';
+}
+
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  document.querySelector('#mobile-toggle').setAttribute('aria-expanded', String(open));
+}
+
+function navigate(id) {
+  if (!navigation.some(group => group.items.some(item => item[0] === id))) return;
+  if (dialog.open) closeDialog();
+  setNav(false);
+  if (current !== id) {
+    current = id;
+    history.pushState({page:id}, '', `#${id}`);
+  }
+  render();
+  window.scrollTo(0,0);
+  main.focus({preventScroll:true});
+}
+
+function showDialog({title, body, footer = '', wide = false}) {
+  const alreadyOpen = dialog.open;
+  if (!alreadyOpen) dialogTrigger = document.activeElement;
+  document.querySelector('#dialog-title').textContent = title;
+  document.querySelector('#dialog-body').innerHTML = body;
+  const foot = document.querySelector('#dialog-foot');
+  foot.innerHTML = footer;
+  foot.hidden = !footer;
+  dialog.classList.toggle('wide', Boolean(wide));
+  if (!alreadyOpen) dialog.showModal();
+  dialog.scrollTop = 0;
+  (dialog.querySelector('[autofocus]') || document.querySelector('#dialog-close')).focus();
+}
+
+function closeDialog() { if (dialog.open) dialog.close(); }
+
+function toast(message) {
+  const target = document.querySelector('#toast');
+  target.textContent = message;
+  target.classList.add('visible');
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => target.classList.remove('visible'), 3400);
+}
+
+function downloadText(filename, content, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const link = Object.assign(document.createElement('a'), { href:url, download:filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+actions.navigate = element => navigate(element.dataset.id);
+actions['toggle-nav'] = () => setNav(!document.body.classList.contains('nav-open'));
+actions.close = closeDialog;
+actions.roles = () => showDialog({title:'切换演示角色',body:`<form class="stack" id="role-form" data-action="role-save"><p class="notice">角色切换用于演示岗位名称与权限配置，身份认证和权限拦截需由后端实施。</p><label class="field">当前岗位<select name="role">${['投资经理','风控合规','投研分析师','系统管理员'].map(value => `<option${value===role?' selected':''}>${e(value)}</option>`).join('')}</select></label></form>`,footer:'<button class="btn primary" type="submit" form="role-form">应用角色</button>'});
+actions['role-save'] = element => { role = new FormData(element).get('role'); closeDialog(); render(); toast(`已切换至${role}`); };
+actions.notifications = () => {
+  unread = false;
+  document.querySelector('#notify-button').classList.remove('has-unread');
+  showDialog({title:'消息中心',body:`<div class="stack"><div class="notice">2026-09-14 演示快照</div><div class="search-results">${[
+     ['风险预警','华东智造触发 3 日累计波动规则','mon-jump','event-portfolio','alert'],
+     ['退出提醒','华东智造退出审议提醒','oa-open','hd','calendar'],
+     ['合规核查','华东智造投资议案核查','comp-ref','ct-proposal','shield']
+  ].map(([type,label,action,id,symbol]) => `<button type="button" data-action="${action}" data-id="${id}">${icon(symbol,18)}<span><strong>${e(label)}</strong><small>${e(type)}</small></span>${icon('chevron',14)}</button>`).join('')}</div></div>`});
+};
+
+const searchable = [
+  ...navigation.flatMap(group => group.items.map(([id,label,symbol]) => [label,group.title,id,symbol])),
+  ['华东智造 · 退出审议','退出、提醒、邮件、OA','workflow','calendar'],
+  ['华东智造 · 投资议案','议案、协议、制度、条款互斥、合规风险','compliance','shield'],
+  ['华东智造 · 公司财务分析','杜邦、ROE、EPS、同业、KPI、研报','research','chart'],
+  ['远浦新材 · 主体穿透','股权、受益人、关联方、前五大客户供应商','diligence','building'],
+  ['市场预警规则','GDP、PMI、CPI、PPI、社融、DR007、汇率、原油、国资委','monitoring','pulse'],
+  ['数据来源与授权','泛微OA、投资管理系统、Wind、天眼查、PDF、图片','knowledge','database']
+];
+
+function renderSearch(value = '') {
+  const query = value.trim().toLowerCase();
+  const matches = searchable.filter(item => `${item[0]} ${item[1]}`.toLowerCase().includes(query)).slice(0, query ? 15 : 7);
+  return matches.length ? matches.map(([label, context, id, symbol]) => `<button type="button" data-action="navigate" data-id="${id}">${icon(symbol,18)}<span><strong>${e(label)}</strong><small>${e(context)}</small></span>${icon('chevron',14)}</button>`).join('') : '<div class="empty">未找到相关模块或案例</div>';
+}
+actions.search = () => showDialog({title:'搜索模块、规则或案例',body:`<div class="stack"><input data-action="search-update" type="search" placeholder="试试搜索 华东智造、杜邦或 DR007" aria-label="输入搜索关键词" autofocus><div class="search-results" id="search-results" aria-live="polite">${renderSearch()}</div></div>`});
+actions['search-update'] = element => { document.querySelector('#search-results').innerHTML = renderSearch(element.value); };
+
+function dispatch(event, selector) {
+  const node = event.target instanceof Element ? event.target.closest(selector) : null;
+  const action = node && actions[node.dataset.action];
+  if (!action) return;
+  if (event.type === 'submit') event.preventDefault();
+  action(node,event);
+}
+
+function init() {
+  document.querySelector('#brand-mark').innerHTML = icon('brand',27);
+  document.querySelector('#user-chevron').innerHTML = icon('down',14);
+  document.querySelector('#mobile-toggle').innerHTML = icon('menu',22);
+  document.querySelector('#search-icon').innerHTML = icon('search',15);
+  document.querySelector('#notify-button').innerHTML = icon('bell',20);
+  document.querySelector('#dialog-close').innerHTML = icon('close',21);
+  document.querySelector('#top-date').innerHTML = `${icon('calendar',15)}演示基准日 2026-09-14`;
+  document.addEventListener('click', event => dispatch(event, 'button[data-action]:not([type="submit"]),a[data-action],[role="button"][data-action]'));
+  document.addEventListener('submit', event => dispatch(event, 'form[data-action]'));
+  document.addEventListener('change', event => dispatch(event, 'input[data-action]:not([type="search"]),select[data-action],textarea[data-action]'));
+  document.addEventListener('input', event => dispatch(event, 'input[type="search"][data-action],[data-on-input][data-action]'));
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); actions.search(); }
+    if (event.key === 'Escape' && !dialog.open) setNav(false);
+  });
+  dialog.addEventListener('close', () => {
+    if (dialogTrigger?.isConnected && document.activeElement === document.body) dialogTrigger.focus();
+    dialogTrigger = null;
+  });
+  const routeFromHash = () => {
+    const id = location.hash.slice(1);
+    return navigation.some(group => group.items.some(item => item[0] === id)) ? id : 'overview';
+  };
+  current = routeFromHash();
+  window.addEventListener('popstate', () => { closeDialog(); current = routeFromHash(); render(); window.scrollTo(0,0); });
+  render();
+}
+
+
+(() => {
+  let inboxFilter = '全部';
+  let marketFilter = '重点';
+  const tasks = [
+    {type:'合规', title:'华东智造投资议案核查', description:'定位议案审批条件与附件条款 · 09:42', level:'待复核', tone:'amber', action:'comp-ref', id:'ct-proposal', symbol:'shield'},
+    {type:'监测', title:'华东智造持仓连续 3 日异动', description:'3 日累计涨幅超 20% · 09:30', level:'高风险', tone:'red', action:'mon-jump', id:'event-portfolio', symbol:'pulse'},
+    {type:'退出', title:'华东智造退出审议提醒', description:'打开审议台账，确认提醒并生成邮件草稿', level:'待处理', tone:'blue', action:'oa-open', id:'hd', symbol:'calendar'},
+    {type:'投研', title:'远浦新材主体与关联关系核验', description:'核对三层股权、近 3 个月舆情及交易关系', level:'待核验', tone:'neutral', action:'res-go-due', id:'yuan', symbol:'building'}
+  ];
+  const signals = {
+    '重点': [
+      ['持仓股票','华东智造 3 日累计涨幅','>20%','规则阈值','event-portfolio','red'],
+      ['大宗商品','原油单日波动','>3%','规则阈值','event-commodity','amber'],
+      ['宏观经济','公布值偏离预期','>1σ','规则阈值','event-economy','blue']
+    ],
+    '市场': [
+      ['持仓股票','华东智造 3 日累计涨幅','>20%','规则阈值','event-portfolio','red'],
+      ['外汇','人民币离岸 / 在岸价差','汇率','监测规则','event-fx','amber'],
+      ['大宗商品','原油与化工、交运联动','>3%','规则阈值','event-commodity','amber']
+    ],
+    '项目': [
+      ['已投项目','重大风险舆情播报','风险','待核验','event-risk','red'],
+      ['卖方研究','目标价与评级变动','评级','待研判','event-rating','blue']
+    ]
+  };
+
+  function hero() {
+    const signal = services.portfolioSignal?.();
+    const cumulative = signal ? `${signal.cumulative > 0 ? '+' : ''}${signal.cumulative.toFixed(2)}%` : '连续 3 日';
+    const cumulativeValues = signal?.changes.reduce((values,change)=>[...values,values.at(-1)*(1+change/100)],[100]) || [100,106,113,121];
+    const span = Math.max(...cumulativeValues) - Math.min(...cumulativeValues) || 1;
+    const points = cumulativeValues.map((value,idx)=>[52+idx*156,122-(value-Math.min(...cumulativeValues))/span*96]);
+    const line = points.map(point=>point.map(value=>value.toFixed(1)).join(',')).join(' ');
+    return `<section class="work-hero" aria-label="演示重点项目">
+      <div class="hero-content"><span class="hero-context">${icon('pulse',16)} 持仓异动 · 演示数据</span><h2>华东智造触发持仓异动预警</h2><p>连续 3 日累计涨幅超过 20% 规则阈值。结合近期研报、舆情与退出审议安排复核。</p><button class="hero-button" type="button" data-action="mon-jump" data-id="event-portfolio">查看预警详情</button></div>
+      <div class="hero-visual"><div class="hero-metric"><span>三日复合涨幅</span><strong>${e(cumulative)}</strong><small>规则阈值 20%</small></div>
+      <svg class="hero-chart" width="580" height="156" preserveAspectRatio="none" viewBox="0 0 580 156" role="img" aria-label="三日累计持仓涨幅趋势 ${e(cumulative)}">
+        <defs><linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#6faaff" stop-opacity=".48"/><stop offset="1" stop-color="#3875e5" stop-opacity="0"/></linearGradient></defs>
+        <path d="M52 26h468M52 58h468M52 90h468M52 122h468M52 22v108M208 22v108M364 22v108M520 22v108" stroke="#8aaeee" stroke-opacity=".27" fill="none" stroke-dasharray="3 5"/>
+        <polygon points="${line} 520,129 52,129" fill="url(#area-fill)"/>
+        <polyline points="${line}" fill="none" stroke="#91c5ff" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+        ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y.toFixed(1)}" r="${i===3?5:3.5}" fill="#d7eaff" stroke="#69a7ff" stroke-width="2"/><text x="${x}" y="145" text-anchor="middle" fill="#d6e6ff" font-size="11">${['基准','09.09','09.10','09.11'][i]}</text>`).join('')}
+      </svg></div>
+    </section>`;
+  }
+
+  function taskStatus(task) {
+    if (task.type==='合规') return services.complianceStatus?.(task.id) || {status:task.level,tone:task.tone};
+    if (task.type==='监测' && services.monitoringReviewed?.(task.id)) return {status:'已确认',tone:'green'};
+    if (task.type==='退出') {
+      const exit = services.exitReminders?.().find(item=>item.id===task.id);
+      if (exit?.approved) return {status:'复核完成',tone:'green'};
+      if (exit?.broadcast) return {status:'已生成播报',tone:'green'};
+      if (exit?.draft) return {status:'草稿已保存',tone:'blue'};
+    }
+    return {status:task.level,tone:task.tone};
+  }
+
+  function snapshot() {
+    return `<div class="snapshot-grid" aria-label="核心工作入口">${[
+      ['合规核查','议案与协议','条款证据 · 人工复核','compliance','shield','blue'],
+      ['智能监测','风险预警','宏观 · 市场 · 持仓','monitoring','pulse','red'],
+      ['投研赋能','项目研判','财务对标 · 研报评级','research','chart','teal'],
+      ['退出协同','审议提醒','邮件草稿 · OA 复核','workflow','clock','purple']
+    ].map(([label,value,note,id,symbol,tone])=>`<button class="panel snapshot-card" type="button" data-action="navigate" data-id="${id}"><span class="snapshot-icon ${tone}">${icon(symbol,20)}</span><span class="snapshot-content"><small>${label}</small><strong>${value}</strong><span>${note}</span></span>${icon('chevron',15)}</button>`).join('')}</div>`;
+  }
+
+  function filters(values, selected, action) {
+    return `<div class="segment">${values.map(value => `<button type="button" class="${value===selected?'selected':''}" aria-pressed="${value===selected}" data-action="${action}" data-id="${value}">${value}</button>`).join('')}</div>`;
+  }
+
+  pages.overview = () => `${pageHeader('投研风控工作台','集中处理投资合规、市场预警、项目研判和退出事项。',button('查看需求范围','scope','',{icon:'document'})+button('发起合规核查','comp-new','',{icon:'plus',className:'primary'}))}
+   <div class="overview-stack">${hero()}${snapshot()}
+    <div class="overview-lower"><section class="panel inbox-panel"><div class="panel-head"><div><h2>重点事项</h2><p>待处理与待核验的演示任务</p></div>${filters(['全部','合规','监测','退出'],inboxFilter,'home-inbox-filter')}</div>
+      <div class="inbox-items">${tasks.filter(task => inboxFilter==='全部'||task.type===inboxFilter).map(task=>{const {status,tone}=taskStatus(task);return `<button type="button" class="inbox-item" data-action="${task.action}" data-id="${task.id}"><span class="inbox-icon ${tone}">${icon(task.symbol,17)}</span><span class="inbox-description"><strong>${task.title}</strong><small>${task.description}</small></span>${badge(status,tone)}${icon('chevron',14)}</button>`;}).join('')}</div></section>
+      <section class="panel signal-panel"><div class="panel-head"><div><h2>监测信号</h2><p>规则阈值及项目舆情</p></div>${links('进入监测','monitoring')}</div><div class="signal-controls">${filters(['重点','市场','项目'],marketFilter,'home-market-filter')}</div><div class="signal-items">${signals[marketFilter].map(([scope,title,value,label,id,tone])=>`<button class="signal-item" type="button" data-action="mon-jump" data-id="${id}"><span><small>${scope}</small><strong>${title}</strong></span><span class="signal-reading ${tone}"><strong>${value}</strong><small>${label}</small></span></button>`).join('')}</div></section></div>
+      <section class="panel overview-bottom"><div class="panel-head"><div><h2>数据与证据</h2><p>按业务、市场、制度与研报四类查看数据来源及接入状态</p></div>${links('查看知识与数据底座','knowledge')}</div><div class="source-strip">${[['泛微 OA','流程日频 · 业务数据月更','workflow'],['投资管理系统','持仓、行情和财务 · 日更','database'],['外部数据与研报','公开信源与商用授权','chart']].map(([name,note,symbol])=>`<span>${icon(symbol,18)}<span><strong>${name}</strong><small>${note}</small></span></span>`).join('')}</div></section></div>`;
+
+  actions['home-inbox-filter'] = element => { inboxFilter = element.dataset.id; render(); main.querySelector(`.inbox-panel [data-id="${inboxFilter}"]`)?.focus(); };
+  actions['home-market-filter'] = element => { marketFilter = element.dataset.id; render(); main.querySelector(`.signal-panel [data-id="${marketFilter}"]`)?.focus(); };
+  actions.scope = () => showDialog({title:'需求范围与设计依据',wide:true,body:`<div class="stack"><p class="notice">需求优先级来自 V2 评估表。当前 HTML 用示例数据演示操作流程，部署、数据接入和外部模型均待实施。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>评估优先级</th><th>对应能力</th></tr></thead><tbody><tr><td>${badge('P0','blue')}</td><td>多源数据治理与更新、制度问答、条款一致性与互斥排查</td></tr><tr><td>${badge('P1','blue')}</td><td>议案与协议智能审查、宏观与二级市场监测、财务与主体背调、研报与评级、退出提醒</td></tr><tr><td>${badge('P2','neutral')}</td><td>邮件草稿、邮件转 OA 播报、附件字段提取与人工复核</td></tr></tbody></table></div><h3>所用材料</h3><ul><li>《上海诚通深改 AI 投研风控需求评估表 V2》 的需求整体分析、产品功能明细评估表、信源类型范围</li><li>《上海诚通深改第一次交流的原始需求》与《上海诚通深改第二次交流的原始需求》</li><li>原 index.html 的模块与关键操作。供应链拓客保留为原型扩展。</li></ul></div>`});
+})();
+
+
+(() => {
+  const baseDay = '2026-09-14';
+  const cases = [
+    {id:'hd',name:'华东智造',type:'二级市场持仓',owner:'投资管理部',date:'2026-09-17',days:5},
+    {id:'yp',name:'远浦新材',type:'二级市场持仓',owner:'投资管理部',date:'2026-09-23',days:5},
+    {id:'yl',name:'云岚电驱',type:'已投项目',owner:'项目管理部',date:'2026-10-09',days:7}
+  ];
+  let focus = 'hd';
+  const records = Object.fromEntries(cases.map(item => [item.id,{draft:null,confirmed:false,broadcast:false,attachment:null,fields:null,approved:false,trail:[]} ]));
+  const storageKey = 'ct-workflow-v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    for (const item of cases) {
+      const rule = saved.rules?.[item.id];
+      if (rule) Object.assign(item, rule);
+      if (saved.records?.[item.id]) Object.assign(records[item.id], saved.records[item.id]);
+    }
+  } catch { /* Direct-file storage may be unavailable. */ }
+  services.exitReminders = () => cases.map(item => ({...item, ...records[item.id]}));
+  const currentCase = () => cases.find(item => item.id === focus);
+  const record = () => records[focus];
+
+  function store() {
+    const rules = Object.fromEntries(cases.map(({id,date,days})=>[id,{date,days}]));
+    try { localStorage.setItem(storageKey, JSON.stringify({rules,records})); }
+    catch { /* Keep changes in the current session. */ }
+  }
+
+  function daysUntil(date) { return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${baseDay}T00:00:00Z`)) / 86400000); }
+
+  function status(item) {
+    if (records[item.id].approved) return badge('复核完成','green');
+    if (records[item.id].broadcast) return badge('已生成 OA 播报','green');
+    return daysUntil(item.date) <= item.days ? badge('提醒窗口内','amber') : badge('未到提醒窗口','neutral');
+  }
+
+  function addTrail(label) { record().trail.push(label); store(); }
+
+  function mailDefault(item) {
+    return {to:'investment@example.invalid', subject:`【演示】${item.name}退出审议节点提醒`, body:`投资管理部同事：\n\n${item.name}退出审议拟于 ${item.date} 进行，距演示基准日还有 ${daysUntil(item.date)} 天。请在审议前复核持仓变化、近期研报与舆情，并确认退出材料已齐备。\n\n本邮件为原型演示草稿。`};
+  }
+
+  pages.workflow = () => {
+    const item = currentCase();
+    const state = record();
+    return `${pageHeader('退出与 OA 协同','从退出审议提醒发起邮件草稿，跟踪 OA 播报及附件字段人工复核。',button('返回智能监测','navigate','monitoring',{icon:'pulse'}))}
+      <div class="stack"><div class="notice">演示基准 ${baseDay}。提醒提前量为示例，可按项目配置。邮件、OA 播报和附件提取均在当前页面演示。</div>
+      <section class="panel"><div class="panel-head"><div><h2>退出审议台账</h2><p>基准日距审议日的自然日差用于判断提醒窗口。</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>项目 / 类型</th><th>审议日期</th><th>距审议</th><th>提前量</th><th>状态</th><th>操作</th></tr></thead><tbody>${cases.map(project => `<tr class="${focus===project.id?'case-selected':''}"><td><strong>${e(project.name)}</strong><small>${e(project.type)}</small></td><td>${e(project.date)}</td><td>${daysUntil(project.date)} 天</td><td>${project.days} 天</td><td>${status(project)}</td><td>${button(focus===project.id?'当前项目':'查看协同','oa-select',project.id,{className:'ghost small'})} ${button('编辑规则','oa-rule',project.id,{className:'ghost small'})}</td></tr>`).join('')}</tbody></table></div></section>
+      <section class="panel" id="oa-process"><div class="panel-head"><div><h2>${e(item.name)} · 协同流程</h2><p>${e(item.owner)} · 拟审议 ${e(item.date)}</p></div>${status(item)}</div><div class="panel-body"><div class="workflow-stages">
+        <article><div class="stage-icon">${icon('mail')}</div><h3>邮件草稿</h3><p>${state.confirmed?'已人工确认邮件内容。':state.draft?'已保存草稿，等待人工确认。':'使用节点、项目和风险事项生成可编辑的演示邮件。'}</p>${button(state.draft?'查看或编辑草稿':'生成邮件草稿','oa-mail','',{className:'primary'})}</article>
+        <article><div class="stage-icon">${icon('bell')}</div><h3>邮件转 OA 播报</h3><p>${state.broadcast?'内置演示消息已登记。':state.confirmed?'可模拟公司邮箱收到并转发至 OA。':'草稿确认后可演示播报。'}</p><button class="btn" type="button" data-action="${state.broadcast?'oa-broadcast-view':'oa-broadcast'}" ${state.confirmed?'':'disabled'}>${state.broadcast?'查看播报':'模拟邮件转播报'}</button></article>
+        <article><div class="stage-icon">${icon('document')}</div><h3>附件字段复核</h3><p>${state.approved?'字段已复核，可导出登记记录。':state.fields?'已有字段草稿，等待人工复核。':'选择演示附件带入字段，或登记本地文件后手工填写。'}</p>${button(state.fields?'查看字段与复核':'打开附件登记','oa-attach')}${state.approved?button('导出复核记录','oa-export','',{className:'ghost'}):''}</article>
+      </div></div></section>
+      <section class="panel"><div class="panel-head"><h2>协同操作记录</h2></div>${state.trail.length?`<ol class="oa-log">${state.trail.map(label=>`<li>${e(label)}</li>`).join('')}</ol>`:'<div class="empty">当前项目暂无操作记录</div>'}</section></div>`;
+  };
+
+  actions['oa-open'] = element => { focus = element.dataset.id; navigate('workflow'); };
+  actions['oa-select'] = element => { focus = element.dataset.id; render(); document.querySelector('#oa-process').scrollIntoView({block:'nearest'}); };
+  actions['oa-rule'] = element => {
+    const item = cases.find(project => project.id === element.dataset.id);
+    showDialog({title:`${item.name} · 退出提醒规则`,body:`<form class="stack" id="oa-rule-form" data-action="oa-save-rule" data-id="${item.id}"><div class="notice">提前量用自然日计算，距审议日小于或等于提前量时进入提醒窗口。</div><div class="form-grid"><label class="field">审议日期<input name="date" type="date" min="${baseDay}" value="${item.date}" required></label><label class="field">提前提醒（天）<input name="days" type="number" min="0" max="90" step="1" value="${item.days}" required></label></div></form>`,footer:'<button type="submit" form="oa-rule-form" class="btn primary">保存规则</button>'});
+  };
+  actions['oa-save-rule'] = form => {
+    const item = cases.find(project => project.id === form.dataset.id);
+    const {date,days} = Object.fromEntries(new FormData(form));
+    if (item.date !== date && records[item.id].draft) {
+      const state = records[item.id];
+      state.draft = null;
+      state.broadcastMail = null;
+      state.confirmed = false;
+      state.broadcast = false;
+      state.trail.push('审议日期已变更，邮件与播报待重新确认');
+    }
+    if (item.date !== date && records[item.id].attachment?.sample && !records[item.id].approved) {
+      records[item.id].fields.date = date;
+    }
+    Object.assign(item,{date,days:Number(days)}); store();
+    closeDialog(); render(); toast('已保存示例提醒规则');
+  };
+  actions['oa-mail'] = () => {
+    const state = record();
+    const draft = state.draft || mailDefault(currentCase());
+    showDialog({title:`${currentCase().name} · 邮件草稿`,wide:true,body:`<form id="oa-mail-form" data-action="oa-save-mail" class="stack"><p class="notice">已预填审议时间与复核事项。请核对主题、示例收件地址和正文后确认。确认会更新演示流程状态。</p><label class="field">收件人<input name="to" value="${e(draft.to)}" type="email" required></label><label class="field">主题<input name="subject" value="${e(draft.subject)}" maxlength="160" required></label><label class="field">邮件正文<textarea name="body" rows="7" required>${e(draft.body)}</textarea></label></form>`,footer:`${state.draft?button('下载已保存草稿','oa-mail-download'):''}<button type="submit" name="mode" value="save" class="btn" form="oa-mail-form">保存草稿</button><button type="submit" name="mode" value="confirm" class="btn primary" form="oa-mail-form">确认邮件内容</button>`});
+  };
+  actions['oa-save-mail'] = (form,event) => {
+    const state = record();
+    const draft = Object.fromEntries(new FormData(form));
+    if ([draft.to,draft.subject,draft.body].some(value=>!value.trim())) { toast('请补全邮件的三个字段'); return; }
+    const changed = !state.draft || Object.keys(draft).some(key => state.draft[key] !== draft[key]);
+    state.draft = draft;
+    state.confirmed = event.submitter?.value === 'confirm';
+    if (changed || !state.confirmed) { state.broadcast = false; state.broadcastMail = null; }
+    const feedback = state.confirmed ? '邮件内容已人工确认' : '邮件草稿已保存';
+    addTrail(feedback); closeDialog(); render(); toast(feedback);
+  };
+  actions['oa-mail-download'] = () => {
+    const {to,subject,body} = record().draft;
+    downloadText(`${currentCase().name}-退出审议邮件草稿.txt`,`收件人：${to}\n主题：${subject}\n\n${body}`);
+  };
+  actions['oa-broadcast'] = () => {
+    if (!record().confirmed) return;
+    record().broadcast = true;
+    record().broadcastMail = {...record().draft};
+    addTrail('模拟收件并生成 OA 播报'); render(); actions['oa-broadcast-view']();
+  };
+  actions['oa-broadcast-view'] = () => {
+    const mail = record().broadcastMail;
+    if (!mail) return;
+    showDialog({title:'OA 播报预览',body:`<div class="stack"><div class="notice">渠道：公司邮箱转 OA · 演示消息</div><h3>${e(mail.subject)}</h3><pre>${e(mail.body)}</pre></div>`,footer:button('返回台账','close','',{className:'primary'})});
+  };
+  actions['oa-attach'] = () => {
+    const item = currentCase();
+    const state = record();
+    const fields = state.fields || {project:'', date:'',owner:'',meeting:''};
+    showDialog({title:`${item.name} · 附件关键字段`,wide:true,body:`<div class="stack"><p class="notice">示例附件提供预置字段和出处。选择本地文件仅登记文件名，可手工录入字段。</p><div class="toolbar">${button('载入示例附件','oa-sample','',{icon:'document'})}${state.attachment?badge(state.attachment.sample?'示例附件':'本地登记',state.attachment.sample?'blue':'neutral'):''}</div><form id="oa-attach-form" class="form-grid" data-action="oa-save-fields"><label class="field wide">选择本地 PDF、图片或 DOCX<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.docx" data-action="oa-file"><small id="oa-file-label" class="muted">${e(state.attachment?.name||'尚未登记附件')}</small></label><label class="field">项目名称<input name="project" value="${e(fields.project)}" required></label><label class="field">审议日期<input name="date" type="date" value="${e(fields.date)}" required></label><label class="field">责任部门<input name="owner" value="${e(fields.owner)}" required></label><label class="field">会议名称<input name="meeting" value="${e(fields.meeting)}" required></label><p class="muted wide" id="oa-attachment-origin">${state.attachment?.sample?'字段出处（演示）：附件首页标题、项目概况表、会议议程。':'字段出处：由复核人员录入。'}</p></form></div>`,footer:'<button type="submit" name="mode" value="save" form="oa-attach-form" class="btn">保存待复核</button><button type="submit" name="mode" value="approve" form="oa-attach-form" class="btn primary">确认复核字段</button>'});
+  };
+  actions['oa-sample'] = () => {
+    const item = currentCase();
+    const state = record();
+    state.attachment = {name:`${item.name}退出审议单（演示）.pdf`,sample:true};
+    state.fields = {project:item.name,date:item.date,owner:item.owner,meeting:'退出事项审议会'};
+    state.approved = false;
+    addTrail('载入演示附件及预置字段'); render(); actions['oa-attach']();
+  };
+  actions['oa-file'] = element => {
+    const file = element.files[0];
+    if (!file) return;
+    const form = element.form;
+    if (!/\.(pdf|png|jpe?g|docx)$/i.test(file.name)) { element.value = ''; toast('请选择 PDF、PNG、JPG 或 DOCX 文件'); return; }
+    if (record().attachment?.sample) ['project','date','owner','meeting'].forEach(name => { form.elements[name].value = ''; });
+    form.querySelector('#oa-file-label').textContent = file.name;
+    form.querySelector('#oa-attachment-origin').textContent = '字段出处：由复核人员手工录入。';
+  };
+  actions['oa-save-fields'] = (form,event) => {
+    const state = record();
+    const {file,...fields} = Object.fromEntries(new FormData(form));
+    if (!state.attachment && !file.name) { toast('请先载入示例附件或登记本地文件'); return; }
+    if (Object.values(fields).some(value=>!value.trim())) { toast('请补全待复核字段'); return; }
+    if (file.name) state.attachment = {name:file.name,sample:false};
+    state.fields = fields;
+    state.approved = event.submitter?.value === 'approve';
+    const feedback = state.approved ? '附件字段已人工复核' : '附件字段已保存，待人工复核';
+    addTrail(feedback); closeDialog(); render(); toast(feedback);
+  };
+  actions['oa-export'] = () => {
+    const state = record();
+    if (!state.approved) return;
+    const fields = state.fields;
+    downloadText(`${currentCase().name}-OA复核记录.txt`,`退出审议附件复核记录（原型演示）\n附件：${state.attachment.name}\n项目：${fields.project}\n审议日期：${fields.date}\n部门：${fields.owner}\n会议：${fields.meeting}\n状态：人工复核完成`);
+  };
+})();
+
+
+(() => {
+  const sources = [
+    ['国家统计局','公开宏观','月度 / 季度','GDP、PMI、固投、社零、CPI、PPI 等','公开口径待核验'],
+    ['中国人民银行','公开宏观','日 / 周','公开市场操作、政策利率、社融（按公布周期）','公开口径待核验'],
+    ['美联储（Fed）','公开宏观','季度 / 按需','联储决议、经济预测及政策表态','公开口径待核验'],
+    ['财政部','公开宏观','月度','国债发行及财政数据','公开口径待核验'],
+    ['海关总署','公开宏观','月度','进出口数据','公开口径待核验'],
+    ['上交所 / 深交所','行情与资讯','日','交易公告、指数与市场数据','公开口径待核验'],
+    ['中国外汇交易中心','行情与资讯','日','人民币及利率相关市场数据','公开口径待核验'],
+    ['Wind / 同花顺 / 东方财富','行情与资讯','日','市场行情、估值及财务字段','待确认授权'],
+    ['中金点睛（中金公司）','研报与工商','日 / 周','机构观点与行业研究，需核验桌面阅读与授权范围','待确认授权'],
+    ['三中一华','研报与工商','日 / 周','头部券商研报、目标价及评级','待确认授权'],
+    ['萝卜投研 / 发现报告','研报与工商','日','宏观与行业研报、机构观点','待确认授权'],
+    ['洞见研报 / 报告查一查','研报与工商','日','外部研报、盈利预测及评级','待确认授权'],
+    ['天眼查 / 企查查','研报与工商','周','企业工商、股权变更、司法和行政信息','待确认授权'],
+    ['WIND / 万得','研报与工商','日','历史财报、估值及可比公司数据','待确认授权'],
+    ['国资委网站','行情与资讯','日','国资委网站报道及政策资讯','公开口径待核验'],
+    ['财新网','行情与资讯','日','财经新闻和机构观点','待确认授权'],
+    ['证券时报 / 第一财经','行情与资讯','日','市场资讯、政策与项目舆情','公开口径待核验'],
+    ['新华社 / 央视新闻','行情与资讯','日','政策及重大公开事件','公开口径待核验'],
+    ['Reuters / Bloomberg','行情与资讯','日','国际地缘、商品及市场资讯','待确认授权'],
+    ['泛微 OA 系统','内部系统','日','近 6 年流程与投资文件；业务数据按月维护','待对接'],
+    ['投资管理系统','内部系统','日','二级市场持仓与股票财务数据；现有口径人工当天更新','待对接'],
+    ['议案 / 协议文件','按需文件','按需','议案、协议、PDF、图片及附件；字段提取后复核','文件演示']
+  ];
+  const records = [
+    ['制度','投资授权与审批口径（演示）','集团制度 · 示例第 8 条 · V1.2','议案报审需核对授权范围和会签顺序。','compliance'],
+    ['制度','投资议案与合同审查清单（演示）','内部制度 · 示例第 12 条 · V1.1','逐项核对生效条件、审批附件及条款冲突。','compliance'],
+    ['投研','华东智造跟踪简报（演示）','投资管理系统 · 2026-09-14 快照','持仓异动、财务指标与退出审议的示例引用。','research'],
+    ['来源','华东智造退出审议单（演示）','泛微 OA · 附件字段示例','会议日期、项目名称、责任部门及原文位置。','workflow'],
+    ['投研','行业研报观点索引（演示）','授权研报流程 · 示例条目','支持按机构、行业、日期和观点核对来源。','research']
+  ];
+  const stockAnswers = [
+    [/华东智造|持仓|异动|现金流/, '华东智造示例中，持仓触发三日累计涨跌幅规则。复核时应同时查看投资管理系统的价格快照、经营性现金流与同期预算，并记录所用时点。', 2],
+    [/退出|审议|会议|材料/, '退出审议可用附件首页及会议议程交叉核验项目名称、审议日期与负责部门。审议前还需核对持仓、研报和风险线索。', 3],
+    [/研报|行业|评级|预测|多空/, '查询行业研报时按行业、机构和发布日期限定范围。引用评级与目标价变动时保留报告出处、原评级及下调理由。', 4]
+  ];
+  let selectedTab = '信源目录';
+  let layoutFilter = '全部来源';
+  let query = '';
+  const validation = [];
+
+  function connectorTone(value) {
+    if (value==='文件演示') return 'blue';
+    return value==='待确认授权'?'amber':'neutral';
+  }
+
+  function rows() {
+    const visible = sources.map((source, idx) => [source,idx]).filter(([source]) => (layoutFilter === '全部来源' || source[1] === layoutFilter) && source.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    return visible.length ? visible.map(([[name,group,frequency,scope,state],index]) => `<tr><td><strong>${e(name)}</strong></td><td>${e(group)}</td><td>${e(frequency)}</td><td>${e(scope)}</td><td>${badge(state,connectorTone(state))}</td><td>${button('查看','source-detail',String(index),{className:'ghost small'})}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">未找到符合筛选条件的信源</td></tr>';
+  }
+
+  function evidenceRows() {
+    const visible = records.map((entry,idx)=>[entry,idx]).filter(([entry])=>entry.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    return visible.length ? visible.map(([[type,name,origin,scope],index]) => `<tr><td>${badge(type,'blue')}</td><td><strong>${e(name)}</strong><small>${e(scope)}</small></td><td>${e(origin)}</td><td>${button('查看证据','source-evidence',String(index),{className:'ghost small'})}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">未找到符合筛选条件的证据</td></tr>';
+  }
+
+  function rowsByTab() { return selectedTab === '信源目录' ? rows() : evidenceRows(); }
+
+  pages.knowledge = () => {
+    const catalog = selectedTab==='信源目录';
+    const quality = selectedTab==='治理与校验';
+    return `${pageHeader('知识与数据底座','维护接入目录、更新口径与证据引用，服务合规、监测和投研复用。',button('校验示例数据','source-validate','',{icon:'check',className:'primary'}))}
+      <div class="stack"><div class="source-status-summary"><div class="panel source-stat"><small>评估表信源条目</small><strong>${sources.length}</strong></div><div class="panel source-stat"><small>泛微 OA 历史范围</small><strong>6 年</strong></div><div class="panel source-stat"><small>内部分频更新</small><strong>流程日频 · 业务月更</strong></div></div>
+      <section class="panel"><div class="tabs ops-tabs" aria-label="数据底座分区">${['信源目录','知识证据','治理与校验'].map(label=>`<button type="button" class="tab${selectedTab===label?' active':''}" aria-pressed="${selectedTab===label}" data-action="source-tab" data-id="${label}">${label}</button>`).join('')}</div>
+      ${quality ? `<div class="panel-body stack"><div class="detail-grid"><div><strong>数据标准</strong><small>企业统一社会信用代码或业务实体主键，标的代码绑定市场，数值同时记录单位、观测时点和版本。</small></div><div><strong>更新与归档</strong><small>流程数据按日同步，业务字段按月维护；投资管理系统股票及财务字段按日补齐，保留原始快照。</small></div><div><strong>非结构化资料</strong><small>PDF、图片和文档保留页码与字段出处，结构化结果进入人工抽检。</small></div><div><strong>访问与复用</strong><small>目录记录授权与可用环境，知识引用带版本及来源。实施时按角色控制读取与导出。</small></div></div><h3 class="section-title">示例校验记录</h3>${validation.length?`<ul>${validation.map(item=>`<li>${e(item)}</li>`).join('')}</ul>`:'<p class="muted">暂无记录。可运行示例校验查看入库检查结果。</p>'}</div>` : `<div class="toolbar ops-filter"><input aria-label="${catalog?'搜索信源':'搜索知识证据'}" type="search" placeholder="${catalog?'搜索信源、类别或字段':'搜索标题、出处或内容'}" value="${e(query)}" data-action="source-query">${catalog?`<select aria-label="选择信源分类" data-action="source-filter">${['全部来源',...new Set(sources.map(source=>source[1]))].map(value=>`<option${layoutFilter===value?' selected':''}>${e(value)}</option>`).join('')}</select>`:''}</div><div class="table-wrap"><table class="data-table"><thead><tr>${(catalog?['信源','分类','评估频率','数据范围','接入状态','操作']:['类型','标题','出处','操作']).map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody id="source-rows">${rowsByTab()}</tbody></table></div>`}</section>
+      ${selectedTab==='知识证据'?`<section class="panel"><div class="panel-head"><div><h2>投研知识问答</h2><p>从预置证据检索示例回答，适用于持仓、审议和研报三类问题。</p></div></div><div class="panel-body stack"><form class="toolbar evidence-question" data-action="source-question"><input name="question" type="text" maxlength="160" required aria-label="输入投研问题" placeholder="例如：华东智造的持仓异动如何复核？"><button class="btn primary" type="submit">查询依据</button></form><div id="source-answer" aria-live="polite"></div></div></section>`:''}
+      <p class="underlying-note">目录依据《需求评估表 V2》信源类型范围及两次会议内容。外部数据的可用字段、频率、授权与终端限制在实施时核验。</p></div>`;
+  };
+
+  actions['source-tab'] = element => { selectedTab=element.dataset.id; query=''; render(); };
+  actions['source-filter'] = element => { layoutFilter=element.value; document.querySelector('#source-rows').innerHTML=rows(); };
+  actions['source-query'] = element => { query=element.value; document.querySelector('#source-rows').innerHTML=rowsByTab(); };
+  actions['source-question'] = form => {
+    const question = form.elements.question.value.trim();
+    const matches = question ? stockAnswers.filter(([pattern])=>pattern.test(question)) : [];
+    document.querySelector('#source-answer').innerHTML = matches.length ? `<div class="stack">${matches.map(([,answer,index])=>`<div class="notice"><div>${e(answer)}</div>${button(`查看依据 · ${records[index][1]}`,'source-evidence',String(index),{className:'ghost small'})}</div>`).join('')}</div>` : '<div class="notice">当前演示知识中没有匹配的依据。请补充主体、文档或指标名称。</div>';
+  };
+  actions['source-detail'] = element => {
+    const [name,group,frequency,scope,state] = sources[Number(element.dataset.id)];
+    showDialog({title:name,body:`<div class="stack"><div>${badge(state,connectorTone(state))}</div><div class="detail-grid"><div><strong>分类</strong><small>${e(group)}</small></div><div><strong>评估频率</strong><small>${e(frequency)}</small></div><div class="wide"><strong>数据范围</strong><small>${e(scope)}</small></div><div><strong>引用依据</strong><small>需求评估表 V2 · 信源类型范围第 ${Number(element.dataset.id)+3} 行</small></div></div><p class="notice">接入前核验负责人、授权范围、字段与单位、发布时间、补录策略和失败重试流程。</p></div>`});
+  };
+  actions['source-evidence'] = element => {
+    const [type,name,origin,scope,destination]=records[Number(element.dataset.id)];
+    showDialog({title:name,body:`<div class="stack"><div>${badge(type,'blue')}</div><p>${e(scope)}</p><p class="notice">出处：${e(origin)}。当前为预置演示证据。</p></div>`,footer:button('打开关联模块','navigate',destination,{className:'primary'})});
+  };
+  actions['source-validate'] = () => showDialog({title:'示例数据入库检查',body:`<div class="stack"><p class="notice">检查三条内置持仓记录的证券代码、快照日期和批内唯一性。</p><div class="table-wrap"><table class="data-table"><thead><tr><th>代码（演示）</th><th>快照日期</th></tr></thead><tbody><tr><td>DEMO001</td><td>2026-09-14</td></tr><tr><td>DEMO002</td><td>缺失</td></tr><tr><td>DEMO001</td><td>2026-09-14</td></tr></tbody></table></div></div>`,footer:button('运行检查','source-run','',{className:'primary'})});
+  actions['source-run'] = () => {
+    const seen = new Set();
+    const sample = [['DEMO001','2026-09-14'],['DEMO002',''],['DEMO001','2026-09-14']];
+    const result = sample.map(([code,date], index) => {
+      const key = `${code}-${date}`;
+      if (!date) return `第 ${index+1} 条 · ${code}：快照日期缺失，转人工补录`;
+      if (seen.has(key)) return `第 ${index+1} 条 · ${code}：主键与快照日期重复，转人工确认`;
+      seen.add(key);
+      return `第 ${index+1} 条 · ${code}：通过`;
+    });
+    validation.splice(0, validation.length, ...result);
+    selectedTab='治理与校验'; closeDialog(); render(); toast('示例检查完成：1 条通过，2 条待处理');
+  };
+})();
+
+
+(() => {
+  const permissions = [
+    {name:'投资经理', view:true, review:false, reports:true, rules:false, oa:true},
+    {name:'风控合规', view:true, review:true, reports:true, rules:true, oa:true},
+    {name:'投研分析师', view:true, review:false, reports:true, rules:false, oa:false},
+    {name:'系统管理员', view:true, review:true, reports:true, rules:true, oa:true}
+  ];
+  const features = [['view','查看业务记录'],['review','复核合规结论'],['reports','编辑 / 导出投研报告'],['rules','维护监测规则'],['oa','处理 OA 协同']];
+  const channels = {risk:true, exit:true, macro:false};
+
+  pages.settings = () => `${pageHeader('系统设置','查看岗位权限方案、样例播报订阅和部署选项。',button('切换演示角色','roles','',{icon:'settings'}))}
+    <div class="stack"><div class="notice">当前角色为 ${e(role)}。配置用于评审和当前会话演示。生产环境需实施登录认证、最小权限和审计。</div>
+    <section class="panel"><div class="panel-head"><div><h2>岗位权限方案</h2><p>按岗位维护菜单与操作权限。</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>岗位</th>${features.map(([,label])=>`<th>${e(label)}</th>`).join('')}<th>配置</th></tr></thead><tbody>${permissions.map(entry=>`<tr><td><strong>${e(entry.name)}</strong></td>${features.map(([id])=>`<td>${entry[id]?badge('允许','green'):badge('需授权')}</td>`).join('')}<td>${button('编辑','settings-role',entry.name,{className:'ghost small'})}</td></tr>`).join('')}</tbody></table></div></section>
+    <div class="grid-2"><section class="panel"><div class="panel-head"><div><h2>播报订阅</h2><p>记录演示偏好与预警规则入口。</p></div></div><div class="panel-body stack"><form id="subscription-form" class="stack" data-action="settings-subscribe">${[['risk','已投项目重大风险'],['exit','退出审议提醒'],['macro','宏观指标与政策摘要']].map(([name,label])=>`<label><input type="checkbox" name="${name}" ${channels[name]?'checked':''}> ${label}</label>`).join('')}<div>${button('管理监测规则','mon-route','rules',{className:'ghost'})} <button type="submit" class="btn primary">保存偏好</button></div></form></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>部署方案</h2><p>来源：需求评估表 V2 · 需求整体分析。</p></div></div><div class="panel-body stack"><div class="detail-grid"><div><strong>本地优先</strong><small>华为昇腾 910B，本地部署方案待算力及兼容性验证。</small></div><div><strong>云端备选</strong><small>按需租赁算力，结合数据权限、资源规格与成本评估。</small></div></div><p class="underlying-note">原型运行方式为浏览器单文件。模型、业务 API、邮件和 OA 的接入状态见数据底座。</p><div>${links('查看数据底座','knowledge')}</div></div></section></div></div>`;
+
+  actions['settings-role'] = element => {
+    const entry = permissions.find(item=>item.name===element.dataset.id);
+    showDialog({title:`${entry.name} · 岗位权限`,body:`<form class="stack" id="settings-role-form" data-action="settings-save-role" data-id="${e(entry.name)}"><div class="notice">保存后更新当前会话中的权限方案。</div>${features.map(([id,label])=>`<label><input type="checkbox" name="${id}" ${entry[id]?'checked':''}> ${e(label)}</label>`).join('')}</form>`,footer:'<button type="submit" class="btn primary" form="settings-role-form">保存方案</button>'});
+  };
+  actions['settings-save-role'] = form => {
+    const entry = permissions.find(item=>item.name===form.dataset.id);
+    const data = new FormData(form);
+    features.forEach(([id])=>{entry[id]=data.has(id);});
+    closeDialog(); render(); toast('岗位权限方案已更新');
+  };
+  actions['settings-subscribe'] = form => {
+    const data = new FormData(form);
+    Object.keys(channels).forEach(id=>{channels[id]=data.has(id);});
+    toast('播报偏好已保存至当前会话');
+  };
+})();
+
+
+(() => {
+  const snapshot = '2026-09-14';
+  const projectTypes = ['投资议案', '投资协议', '上会材料', '制度草案'];
+  const policyLevels = ['公司制度', '集团制度', '国家法规', '行业政策'];
+  const policies = [
+    { id: 'c-invest', level: '公司制度', name: '投资管理办法', version: '样例 v2.1', clauses: [
+      ['第八条', '投资项目提交审议前，应完成尽职调查并归集相应报告。'],
+      ['第十二条', '提交上会的材料应包括投资建议书、尽调报告及决议草案。']
+    ] },
+    { id: 'g-authority', level: '集团制度', name: '投资授权管理办法', version: '样例 v1.3', clauses: [
+      ['第九条', '投资事项完成相应授权层级的审批后，方可签署投资协议。']
+    ] },
+    { id: 'n-registry', level: '国家法规', name: '外部监管核验要点', version: '演示核验清单', clauses: [
+      ['核验项 03', '如交易材料明确要求监管备案，应取得办理凭证并记录状态。实际要求应根据项目类型、监管适用范围和现行原文核实。']
+    ] },
+    { id: 'i-agreement', level: '行业政策', name: '协议条款核验要点', version: '演示核验清单', clauses: [
+      ['核验项 06', '如协议设置回购条件，应写明触发事实、期限、回购价款或定价机制。']
+    ] }
+  ];
+  const cases = [
+    { id: 'ct-proposal', type: '投资议案', name: '华东智造股权投资议案', file: '华东智造_投资议案_示例.pdf', project: '华东智造', extracts: [
+      ['第 3 页 · 审批安排', '拟先签署协议，后履行投资事项授权审批。'],
+      ['第 5 页 · 尽调材料', '已附商业尽调报告，法律尽调报告待补。'],
+      ['第 6 页 · 监管事项', '本案材料记载需监管备案，备案凭证待补。']
+    ] },
+    { id: 'ct-agreement', type: '投资协议', name: '远浦新材投资协议', file: '远浦新材_投资协议_示例.docx', project: '远浦新材', extracts: [
+      ['第 3 页 · 签约条件', '投资事项完成授权审批后签约，按照决策内容办理交割。'],
+      ['第 7 页 · 回购约定', '双方约定回购安排，回购期限及回购对价另行协商。']
+    ] },
+    { id: 'ct-meeting', type: '上会材料', name: '云岚电驱投资决策材料', file: '云岚电驱_上会材料_示例.pdf', project: '云岚电驱', extracts: [
+      ['第 1 页 · 材料目录', '已附投资建议书及商业尽调报告，决议草案缺失。'],
+      ['第 2 页 · 决策流程', '投资事项完成授权审批后签约。']
+    ] },
+    { id: 'ct-policy', type: '制度草案', name: '投资事项授权管理办法（草案）', file: '投资事项授权管理办法_示例.docx', project: '制度管理', extracts: [
+      ['第 2 页 · 第五条', '投资事项完成授权审批后签约。'],
+      ['第 4 页 · 第十二条', '同一适用范围内，特殊项目可先签署协议，再补办授权审批。']
+    ] }
+  ];
+  const rules = [
+    { id: 'r-conflict', name: '签约时序条款互斥', category: '逻辑自证 · 条款互斥', severity: '高', source: 'g-authority', clause: 0, types: ['制度草案'],
+      detect: (lines) => lines.some((line) => /审批后签约/.test(line[1])) && lines.some((line) => /先签署协议/.test(line[1])) ? lines.filter((line) => /审批后签约|先签署协议/.test(line[1])) : [],
+      suggestion: '对齐两处条款的适用对象和签约前置条件，确认特殊情形是否有授权依据。'
+    },
+    { id: 'r-approval', name: '审批应先于协议签署', category: '审批流程 · 授权核对', severity: '高', source: 'g-authority', clause: 0, types: ['投资议案', '投资协议', '上会材料'],
+      detect: (lines) => lines.filter((line) => /先签署协议.*后履行.*审批/.test(line[1])),
+      suggestion: '调整签约安排，明确授权审批主体、审批节点及签署前所需的凭证。'
+    },
+    { id: 'r-diligence', name: '尽调报告待补', category: '材料完整性 · 尽调报告', severity: '中', source: 'c-invest', clause: 0, types: ['投资议案', '上会材料'],
+      detect: (lines) => lines.filter((line) => /尽调报告待补/.test(line[1])),
+      suggestion: '补齐材料目录列示的尽调报告，由经办人员复核附件及确认页。'
+    },
+    { id: 'r-meeting', name: '上会决议草案缺失', category: '材料完整性 · 审议', severity: '中', source: 'c-invest', clause: 1, types: ['上会材料'],
+      detect: (lines) => lines.filter((line) => /决议草案缺失/.test(line[1])),
+      suggestion: '补充拟审议事项、授权范围及授权有效期明确的决议草案。'
+    },
+    { id: 'r-registry', name: '监管备案材料待核', category: '外部监管 · 依据待确认', severity: '中', source: 'n-registry', clause: 0, types: ['投资议案', '投资协议', '上会材料'],
+      detect: (lines) => lines.filter((line) => /需监管备案.*备案凭证待补/.test(line[1])),
+      suggestion: '请复核备案要求的适用范围及现行正式依据，确认后补充办理凭证或说明。'
+    },
+    { id: 'r-agreement', name: '回购核心条款待明确', category: '协议条款 · 退出安排', severity: '中', source: 'i-agreement', clause: 0, types: ['投资协议'],
+      detect: (lines) => lines.filter((line) => /回购期限.*回购对价另行协商/.test(line[1])),
+      suggestion: '由法务复核回购触发条件、行权期限、对价或定价机制，并记录修订意见。'
+    }
+  ];
+  const topics = [
+    { question: '投资事项何时可以签约？', keywords: /签约|审批|签署|授权/, citations: [['g-authority', 0]], answer: '先识别投资事项的授权层级，再核对审批记录。样例制度要求完成相应层级审批后签署投资协议。' },
+    { question: '投资项目上会需要哪些材料？', keywords: /上会|材料目录|附件|尽调|决议/, citations: [['c-invest', 1], ['c-invest', 0]], answer: '样例清单包括投资建议书、尽调报告及决议草案。会前应核对附件是否齐备，缺失项由经办人补齐。' },
+    { question: '协议回购条款应复核什么？', keywords: /回购|退出|对价/, citations: [['i-agreement', 0]], answer: '如已约定回购安排，样例清单建议核对触发事实、行权期限和回购定价机制，并记录法务复核意见。' },
+    { question: '如何核对监管备案材料？', keywords: /备案|监管/, citations: [['n-registry', 0]], answer: '先确认交易是否适用备案要求及对应的正式依据，再核对是否具备办理凭证和状态记录。' }
+  ];
+  const storageKey = 'ct-ai-prototype-compliance-v1';
+  let tab = 'review';
+  let reviewFilter = '';
+  let policyFilter = '';
+  let question = '';
+
+  const policyById = (id) => policies.find((policy) => policy.id === id);
+  const ruleById = (id) => rules.find((rule) => rule.id === id);
+  const caseById = (id) => cases.find((item) => item.id === id);
+  const rowById = (id) => records.find((record) => record.id === id);
+  const btn = (text, action, id = '', type = 'ghost', symbol) => button(text, action, id, { className: type, icon: symbol });
+  const levelsHtml = (levels) => levels.map((level) => e(level)).join('、');
+  const optionTypes = () => projectTypes.map((type) => `<option value="${e(type)}">${e(type)}</option>`).join('');
+  const tone = (value) => ({ '高': 'red', '中': 'amber', '待复核': 'amber', '待解析': 'neutral', '待补正': 'amber', '已复核': 'green', '已确认': 'green', '已排除': 'neutral' }[value] || 'neutral');
+
+  function evaluate(sample, levels) {
+    const candidates = rules.filter((rule) => rule.types.includes(sample.type) && levels.includes(policyById(rule.source).level));
+    const checked = candidates.map((rule) => rule.id);
+    const findings = candidates.flatMap((rule) => rule.detect(sample.extracts).length ? [{ ruleId: rule.id, status: '待复核', note: '', date: '' }] : []);
+    return { checked, findings };
+  }
+
+  function demoRecord(sample, levels, id = sample.id) {
+    return { id, caseId: sample.id, type: sample.type, name: sample.name, file: sample.file, project: sample.project, date: snapshot, levels, ...evaluate(sample, levels) };
+  }
+
+  let records = cases.map((sample) => demoRecord(sample, policyLevels));
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved) && saved.every((record) => record && Array.isArray(record.findings))) records = saved;
+  } catch { /* File previews may disable local storage. */ }
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(records)); } catch { /* The active session still retains entered data. */ }
+  }
+
+  function getStatus(record) {
+    if (!record.caseId) return '待解析';
+    if (!record.checked.length) return '未覆盖';
+    if (record.findings.some((finding) => finding.status === '待补正')) return '待补正';
+    if (record.findings.some((finding) => finding.status === '待复核')) return '待复核';
+    return record.findings.length ? '已复核' : '无候选问题';
+  }
+  services.complianceStatus = id => {
+    const record = records.find(item => item.id === id);
+    if (!record) return null;
+    const status = getStatus(record);
+    return {status, tone:tone(status)};
+  };
+
+  function citation(policy, clauseIndex) {
+    const [location, excerpt] = policy.clauses[clauseIndex];
+    return `<div class="comp-citation">
+      <div>${badge(policy.level, 'neutral')} <strong>${e(policy.name)} · ${e(location)}</strong></div>
+      <p>${e(excerpt)}</p><small class="muted">${e(policy.version)} · 原型样例</small>
+    </div>`;
+  }
+
+  function review() {
+    const filtered = records.filter((record) => !reviewFilter || getStatus(record) === reviewFilter);
+    const pending = records.filter((record) => ['待复核', '待补正'].includes(getStatus(record))).length;
+    const high = records.reduce((total, record) => total + record.findings.filter((item) => ['待复核', '待补正'].includes(item.status) && ruleById(item.ruleId).severity === '高').length, 0);
+    const detached = records.filter((record) => !record.caseId).length;
+    const filters = ['', '待复核', '待补正', '已复核', '无候选问题', '未覆盖', '待解析'];
+    return `<div class="grid-3 comp-summary">
+      <div class="panel comp-summary-card"><span>审查台账</span><span class="comp-summary-icon">${icon('document', 18)}</span><strong>${records.length}</strong><small>含${detached ? ` ${detached} 份待解析登记` : '预置演示材料'}</small></div>
+      <div class="panel comp-summary-card"><span>待人工处理</span><span class="comp-summary-icon">${icon('clock', 18)}</span><strong>${pending}</strong><small>待复核或待补正的任务</small></div>
+      <div class="panel comp-summary-card comp-summary-risk"><span>高风险待处理</span><span class="comp-summary-icon">${icon('alert', 18)}</span><strong>${high}</strong><small>待核实的流程及条款问题</small></div>
+    </div>
+    <section class="panel">
+      <div class="panel-head comp-section-head"><div><h2>审查台账</h2><p class="muted">按照项目查看材料、规则命中和人工复核记录。</p></div>
+        <label class="comp-filter">状态<select data-action="comp-review-filter" aria-label="筛选审查状态">${filters.map((value) => `<option value="${e(value)}"${value === reviewFilter ? ' selected' : ''}>${e(value || '全部状态')}</option>`).join('')}</select></label>
+      </div>
+      ${filtered.length ? `<div class="table-wrap"><table class="data-table comp-table comp-ledger">
+        <thead><tr><th>材料与项目</th><th>材料类型</th><th>来源</th><th>候选问题</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${filtered.map((record) => {
+          const status = getStatus(record);
+          const severe = record.findings.filter((finding) => ruleById(finding.ruleId).severity === '高').length;
+          return `<tr><td><strong>${e(record.name)}</strong><small>${e(record.project)} · ${e(record.date)}</small></td><td>${e(record.type)}</td>
+            <td>${badge(record.caseId ? '内置样例' : '本地登记', record.caseId ? 'blue' : 'neutral')}</td>
+            <td>${record.caseId ? `${record.findings.length} 条${severe ? ` <span class="comp-label-risk">含高风险 ${severe} 条</span>` : ''}` : '待解析'}</td>
+            <td>${badge(status, tone(status))}</td><td>${btn(record.caseId ? '查看批注' : '查看登记', 'comp-detail', record.id)}</td></tr>`;
+        }).join('')}</tbody>
+      </table></div>` : `<div class="empty">当前状态下暂无审查记录 ${btn('查看全部', 'comp-review-clear')}</div>`}
+    </section>`;
+  }
+
+  function library() {
+    const filtered = policies.filter((policy) => !policyFilter || policy.level === policyFilter);
+    return `<section class="panel">
+      <div class="panel-head comp-section-head"><div><h2>合规制度库</h2><p class="muted">按制度层级查看适用条款。当前展示样例条款与核验清单。</p></div>
+        <label class="comp-filter">制度层级<select data-action="comp-policy-filter" aria-label="筛选制度层级">${['', ...policyLevels].map((level) => `<option value="${e(level)}"${level === policyFilter ? ' selected' : ''}>${e(level || '全部层级')}</option>`).join('')}</select></label>
+      </div>
+      <div class="panel-body grid-2 comp-library">${filtered.map((policy) => `<article class="comp-policy">
+        <header>${badge(policy.level, 'blue')}<small class="muted">${e(policy.version)}</small></header>
+        <h3>${e(policy.name)}</h3><p class="muted">包含 ${policy.clauses.length} 条演示依据</p>
+        ${btn('查看条款', 'comp-policy', policy.id)}
+      </article>`).join('')}</div>
+    </section>
+    <section class="panel"><div class="panel-head comp-section-head"><div><h2>检查规则</h2><p class="muted">规则按材料类型和制度范围执行，风险级别用于复核排序。</p></div></div>
+      <div class="table-wrap"><table class="data-table comp-table"><thead><tr><th>检查项</th><th>适用材料</th><th>制度来源</th><th>风险级别</th></tr></thead>
+      <tbody>${rules.map((rule) => {
+        const policy = policyById(rule.source);
+        return `<tr><td><strong>${e(rule.name)}</strong><small>${e(rule.category)}</small></td><td>${e(rule.types.join('、'))}</td><td>${btn(`${policy.name} · ${policy.clauses[rule.clause][0]}`, 'comp-policy', policy.id)}</td><td>${badge(`${rule.severity}风险`, tone(rule.severity))}</td></tr>`;
+      }).join('')}</tbody></table></div></section>`;
+  }
+
+  function knowledge() {
+    const matched = question ? topics.filter((item) => item.keywords.test(question)) : [];
+    return `<section class="panel">
+      <div class="panel-head comp-section-head"><div><h2>制度问答</h2><p class="muted">检索内置样例条款并查看引用，适用于演示审批、上会与合同核验。</p></div></div>
+      <div class="panel-body stack comp-knowledge">
+        <form class="comp-question" data-action="comp-ask"><label class="field"><span>问题</span><input name="question" required maxlength="200" placeholder="例如，投资事项何时可以签约？" value="${e(question)}"></label><button class="btn primary" type="submit">检索依据</button></form>
+        <div class="toolbar comp-question-topics">${topics.map((item, index) => btn(item.question, 'comp-quick', String(index))).join('')}</div>
+        ${question ? `<article class="comp-answer"><h3>${e(question)}</h3>${matched.length ? matched.map((topic) => `<p>${e(topic.answer)}</p><div class="stack">${topic.citations.map(([id, index]) => citation(policyById(id), index)).join('')}</div>`).join('') : '<p>样例制度库中未找到匹配依据。可更换关键词，或请合规人员查询适用的正式制度。</p>'}</article>` : ''}
+      </div>
+    </section>`;
+  }
+
+  pages.compliance = () => `<div class="stack comp-page">
+    ${pageHeader('合规核查', '围绕投资材料和制度条款执行核查、定位证据并记录人工意见。', btn('发起审查', 'comp-start', '', 'primary', 'plus'))}
+    <div class="tabs comp-tabs" aria-label="合规核查页面">${[['review', '审查台账'], ['library', '制度库'], ['knowledge', '制度问答']].map(([id, label]) => `<button type="button" data-action="comp-tab" data-id="${id}" class="tab${id === tab ? ' active' : ''}" aria-pressed="${id === tab}">${label}</button>`).join('')}</div>
+    ${tab === 'review' ? review() : tab === 'library' ? library() : knowledge()}
+  </div>`;
+
+  function start(isLocal) {
+    const body = `<div class="comp-mode toolbar"><button type="button" class="btn ${isLocal ? 'ghost' : 'primary'}" data-action="comp-start">运行内置样例</button><button type="button" class="btn ${isLocal ? 'primary' : 'ghost'}" data-action="comp-start-local">登记本地材料</button></div>
+      <div class="notice comp-notice">${isLocal ? '仅登记所选文件名和项目资料，文件内容保留在你的设备上。登记后状态为待解析。' : '将使用预置文档摘录与样例规则，命中结果可定位到段落和规则依据。'}</div>
+      <form id="comp-start-form" class="stack" data-action="${isLocal ? 'comp-register' : 'comp-run'}">
+        <label class="field"><span>材料类型</span><select name="type" required>${optionTypes()}</select></label>
+        ${isLocal ? `<div class="form-grid"><label class="field"><span>材料名称</span><input name="title" maxlength="90" placeholder="选填，默认使用文件名"></label><label class="field"><span>关联项目</span><input name="project" maxlength="60" placeholder="例如，华东智造"></label></div>
+          <label class="field"><span>本地材料</span><input type="file" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required></label>` :
+          `<fieldset class="comp-ruleset"><legend>审查依据范围</legend>${policyLevels.map((level) => `<label><input name="levels" type="checkbox" value="${e(level)}" checked> ${e(level)}</label>`).join('')}</fieldset>`}
+      </form>`;
+    showDialog({ title: '发起合规审查', body, footer: `${btn('取消', 'comp-close')}<button type="submit" form="comp-start-form" class="btn primary">${isLocal ? '登记材料' : '运行核查'}</button>` });
+  }
+
+  function report(record) {
+    if (!record) return;
+    if (!record.caseId) {
+      const body = `<dl class="detail-grid comp-meta"><div><dt>材料类型</dt><dd>${e(record.type)}</dd></div><div><dt>关联项目</dt><dd>${e(record.project)}</dd></div><div><dt>本地文件名</dt><dd>${e(record.file)}</dd></div><div><dt>登记日期</dt><dd>${e(record.date)}</dd></div></dl><div class="notice comp-notice">已登记文件名。待接入文档解析后才能生成原文批注。</div>`;
+      showDialog({ title: record.name, body, footer: btn('关闭', 'comp-close') });
+      return;
+    }
+    const sample = caseById(record.caseId);
+    const body = `<div class="stack comp-report">
+      <dl class="detail-grid comp-meta"><div><dt>材料与项目</dt><dd>${e(record.type)} · ${e(record.project)}</dd></div><div><dt>审查状态</dt><dd>${badge(getStatus(record), tone(getStatus(record)))}</dd></div><div><dt>样例文件</dt><dd>${e(record.file)}</dd></div><div><dt>依据范围</dt><dd>${levelsHtml(record.levels)}</dd></div></dl>
+      <div class="notice comp-notice">本次执行 ${record.checked.length} 条适用样例规则，识别 ${record.findings.length} 条候选问题。<span>报告用于模拟审查与人工复核。</span></div>
+      ${record.checked.length ? `<details class="comp-extracts"><summary>查看检查范围与材料摘录</summary><ul>${record.checked.map((id) => `<li>${e(ruleById(id).name)}</li>`).join('')}</ul>${sample.extracts.map(([location, excerpt]) => `<blockquote><strong>${e(location)}</strong><p>${e(excerpt)}</p></blockquote>`).join('')}</details>` : '<p class="muted">已选制度范围中暂无适用于此材料类型的样例规则。</p>'}
+      ${record.findings.map((finding) => {
+        const rule = ruleById(finding.ruleId);
+        const sources = rule.detect(sample.extracts);
+        return `<article class="comp-finding">
+          <header><div><h3>${e(rule.name)}</h3><small class="muted">${e(rule.category)}</small></div><div>${badge(`${rule.severity}风险`, tone(rule.severity))} ${badge(finding.status, tone(finding.status))}</div></header>
+          ${sources.map(([location, excerpt]) => `<blockquote><strong>${e(location)}</strong><p>${e(excerpt)}</p></blockquote>`).join('')}
+          ${citation(policyById(rule.source), rule.clause)}
+          <p><strong>复核建议</strong> ${e(rule.suggestion)}</p>
+          ${finding.note ? `<p class="comp-note"><strong>人工意见</strong> ${e(finding.note)} <small class="muted">${e(finding.date)}</small></p>` : ''}
+          ${btn(finding.note ? '更新复核意见' : '记录复核意见', 'comp-dispose', `${record.id}|${rule.id}`)}
+        </article>`;
+      }).join('')}
+      ${record.checked.length && !record.findings.length ? '<div class="empty">本次选中的规则未命中候选问题。</div>' : ''}
+    </div>`;
+    showDialog({ title: record.name, body, footer: `${btn('关闭', 'comp-close')}${btn('下载批注报告', 'comp-download', record.id, 'primary', 'download')}`, wide: true });
+  }
+
+  const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
+  const newId = () => `ct-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  actions['comp-tab'] = (el) => { tab = el.dataset.id; render(); };
+  actions['comp-review-filter'] = (el) => { reviewFilter = el.value; render(); };
+  actions['comp-policy-filter'] = (el) => { policyFilter = el.value; render(); };
+  actions['comp-review-clear'] = () => { reviewFilter = ''; render(); };
+  actions['comp-start'] = () => start(false);
+  actions['comp-start-local'] = () => start(true);
+  actions['comp-new'] = () => { tab = 'review'; navigate('compliance'); start(false); };
+  actions['comp-ref'] = (el) => { tab = 'review'; reviewFilter = ''; navigate('compliance'); report(rowById(el.dataset.id || 'ct-proposal')); };
+  actions['comp-close'] = () => closeDialog();
+  actions['comp-run'] = (el, event) => {
+    event.preventDefault();
+    const form = new FormData(el);
+    const levels = form.getAll('levels');
+    if (!levels.length) { toast('请至少选择一个制度范围。'); return; }
+    const sample = cases.find((item) => item.type === form.get('type'));
+    if (!sample) return;
+    const record = demoRecord(sample, levels, newId());
+    records.unshift(record);
+    save();
+    tab = 'review';
+    reviewFilter = '';
+    render();
+    report(record);
+  };
+  actions['comp-register'] = (el, event) => {
+    event.preventDefault();
+    const form = new FormData(el);
+    const file = form.get('attachment');
+    if (!file || !file.name) { toast('请先选择本地材料。'); return; }
+    const record = { id: newId(), name: form.get('title').trim() || file.name, type: form.get('type'), project: form.get('project').trim() || '未关联项目', file: file.name, date: today(), findings: [] };
+    records.unshift(record);
+    save();
+    closeDialog();
+    tab = 'review';
+    reviewFilter = '';
+    render();
+    toast('已登记文件名，等待解析。');
+  };
+  actions['comp-detail'] = (el) => report(rowById(el.dataset.id));
+  actions['comp-policy'] = (el) => {
+    const policy = policyById(el.dataset.id);
+    if (!policy) return;
+    showDialog({ title: policy.name, body: `<div class="stack">${policy.clauses.map((_, i) => citation(policy, i)).join('')}</div>`, footer: btn('关闭', 'comp-close') });
+  };
+  actions['comp-quick'] = (el) => { question = topics[Number(el.dataset.id)].question; render(); };
+  actions['comp-ask'] = (el, event) => { event.preventDefault(); question = new FormData(el).get('question').trim(); render(); };
+  actions['comp-dispose'] = (el) => {
+    const [id, ruleId] = el.dataset.id.split('|');
+    const finding = rowById(id).findings.find((item) => item.ruleId === ruleId);
+    const rule = ruleById(ruleId);
+    showDialog({ title: `复核 · ${rule.name}`, body: `<form id="comp-review-form" class="stack" data-action="comp-dispose-save" data-id="${e(el.dataset.id)}">
+      <label class="field"><span>复核结论</span><select name="status" required><option value="">选择结论</option>${['已确认', '待补正', '已排除'].map((status) => `<option${finding.status === status ? ' selected' : ''}>${status}</option>`).join('')}</select></label>
+      <label class="field"><span>复核意见</span><textarea name="note" required maxlength="400" rows="3" placeholder="说明问题依据、补正要求或排除理由">${e(finding.note)}</textarea></label>
+      </form>`, footer: `${btn('返回批注', 'comp-detail', id)}<button type="submit" form="comp-review-form" class="btn primary">保存复核</button>` });
+  };
+  actions['comp-dispose-save'] = (el, event) => {
+    event.preventDefault();
+    const [id, ruleId] = el.dataset.id.split('|');
+    const record = rowById(id);
+    const finding = record.findings.find((item) => item.ruleId === ruleId);
+    const form = new FormData(el);
+    const note = form.get('note').trim();
+    if (!note) { toast('请填写复核意见。'); return; }
+    finding.status = form.get('status');
+    finding.note = note;
+    finding.date = today();
+    save();
+    render();
+    report(record);
+    toast('复核意见已保存。');
+  };
+  actions['comp-download'] = (el) => {
+    const record = rowById(el.dataset.id);
+    const sample = caseById(record.caseId);
+    const lines = [record.name, '合规批注报告（原型样例）', `材料：${record.file}`, `样例日期：${record.date}`, `检查状态：${getStatus(record)}`, `依据范围：${record.levels.join('、')}`, `检查项：${record.checked.map((id) => ruleById(id).name).join('、') || '无匹配规则'}`, `候选问题：${record.findings.length} 条`, ''];
+    record.findings.forEach((item, index) => {
+      const rule = ruleById(item.ruleId);
+      const policy = policyById(rule.source);
+      const [location, excerpt] = policy.clauses[rule.clause];
+      lines.push(`${index + 1}. ${rule.name}（${rule.severity}风险）`, ...rule.detect(sample.extracts).map(([position, text]) => `材料 ${position}：${text}`), `样例依据：${policy.name} ${location} ${excerpt}`, `复核建议：${rule.suggestion}`, `人工复核：${item.status}${item.note ? `，${item.note}（${item.date}）` : ''}`, '');
+    });
+    downloadText(`${record.name}_合规批注报告.txt`, `\uFEFF${lines.join('\r\n')}`);
+  };
+})();
+
+
+(() => {
+  const asOf = '2026-09-14';
+  const dayMs = 86_400_000;
+  const percent = (value, digits = 1) => `${value > 0 ? '+' : ''}${value.toFixed(digits)}%`;
+  const number = (value, digits = 0) => value.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const demoSource = (name, record) => ({ name, record });
+  const usdCny = 7.1320;
+  const usdCnh = 7.1740;
+  const fxChange = (usdCny / 7.0732 - 1) * 100;
+  const oilPrevious = 75.40;
+  const oilClose = 78.50;
+  const oilChange = (oilClose / oilPrevious - 1) * 100;
+  const portfolioChanges = [8.3, 9.6, 5.2];
+  const portfolioChange = (portfolioChanges.reduce((total, value) => total * (1 + value / 100), 1) - 1) * 100;
+  const socialActual = 2.48;
+  const socialConsensus = 2.90;
+  const socialSigma = 0.24;
+  const socialZ = (socialActual - socialConsensus) / socialSigma;
+  const spread = Math.round((1.82 - 4.18) * 100);
+  const liquiditySpread = Math.round((1.64 - 1.40) * 100);
+  const cashPlan = 1.50;
+  const cashActual = 1.26;
+  const cashDeviation = (cashActual / cashPlan - 1) * 100;
+
+  const topics = {
+    economy: { label: '宏观经济数据', metric: '社融预期差', unit: 'σ', value: Math.abs(socialZ), limit: 1, source: '经济统计发布、主流机构预测', frequency: '发布时', condition: '实际与预测均值的绝对偏差 ÷ 预测样本标准差', coverage: 'GDP同比与环比、PMI、固定资产投资、社零、进出口、CPI、PPI、GDP平减指数、社融' },
+    liquidity: { label: '央行操作与资金面', metric: 'DR007高于政策利率', unit: 'bp', value: liquiditySpread, limit: 20, source: '央行公开市场公告、银行间利率', frequency: '日终', condition: 'DR007减7天逆回购利率，结合1年期AAA同业存单发行利率复核', coverage: '逆回购、MLF、买断式逆回购净投放、国债相关操作与存量、DR007、同业存单' },
+    rates: { label: '美债与中美利差', metric: '10年期利差倒挂幅度', unit: 'bp', value: Math.max(0, -spread), limit: 230, source: '中美国债行情、美联储发言、机构预测', frequency: '日终', condition: '10年期美债收益率减同期限中债收益率，与历史样本阈值比较', coverage: '美债收益率、美联储表态、经济数据、机构加降息预测、北向资金历史参考' },
+    fx: { label: '人民币汇率', metric: '在岸美元兑人民币单日波动', unit: '%', value: Math.abs(fxChange), limit: 0.75, source: '在岸/离岸汇率、投资项目台账', frequency: '即时', condition: '以同一时点行情对比上日收盘，计算单日变动绝对值', coverage: 'USD/CNY、USD/CNH、离在岸价差、出口依赖型项目及外币敞口' },
+    commodity: { label: '地缘与大宗商品', metric: '布伦特原油单日波动', unit: '%', value: Math.abs(oilChange), limit: 3, source: '商品行情、公开资讯', frequency: '即时', condition: '同一合约当日行情相对前收盘的变动绝对值', coverage: '石油、煤炭、黑色金属、有色金属、关联历史事件与资产' },
+    portfolio: { label: '持仓与指数', metric: '连续3个交易日累计涨跌', unit: '%', value: Math.abs(portfolioChange), limit: 20, source: '投资管理系统、交易所或授权行情', frequency: '日终', condition: '三日复合收益率绝对值，与配置阈值比较', coverage: '国内外持仓股票逐日涨跌、A股指数日统计' },
+    views: { label: '券商宏观观点', metric: '新增观点聚类结果', source: '头部机构授权研报', frequency: '日终', condition: '完成新一批报告的去重和主题聚类时生成摘要', coverage: '经济周期、通胀拐点、货币政策、观点占比与三句摘要' },
+    sasac: { label: '国资委资讯', metric: '发布更新', source: '国务院国资委官网公开报道', frequency: '日终', condition: '新报道经发布时间与条目指纹去重后播报', coverage: '发布标题、官方来源、时间、原文引用和归档' },
+    risk: { label: '项目重大风险舆情', metric: '重大风险线索', source: '项目资料、公开司法与监管信息', frequency: '即时', condition: '主体与实控人近3个月新增行政处罚、诉讼或失信等线索', coverage: '核对同名主体、近3个月窗口、项目映射、人工核验' },
+    rating: { label: '盈利预测与评级', metric: '券商目标价或评级下调', source: '授权卖方研报', frequency: '日终', condition: '同一机构对同一标的下调评级或目标价', coverage: '解禁后披露的研报、近3个月EPS调整次数与幅度、目标价与评级变化' },
+    kpi: { label: '项目财务偏离', metric: '经营性现金流偏离同口径预算', unit: '%', value: Math.abs(cashDeviation), limit: 10, source: '公司简报、投前预算与里程碑', frequency: '发布时', condition: '实际相对同口径预算的偏差绝对值，预算为零时转人工判断', coverage: '营收、净利润、经营性现金流及年度预算或里程碑' }
+  };
+
+  const events = [
+    { id: 'event-fx', topic: 'fx', name: '人民币汇率触及波动阈值', entity: '远浦新材', severity: 'high', date: '09:44', value: percent(fxChange, 2), kind: '即时预警', details: [['在岸 USD/CNY', usdCny.toFixed(4)], ['离岸 USD/CNH', usdCnh.toFixed(4)], ['离岸减在岸', (usdCnh - usdCny).toFixed(4)], ['在岸日变动', percent(fxChange, 2)]], explanation: 'USD/CNY 较前收盘上涨，代表人民币对美元贬值。同期离岸报价高于在岸，显示离岸人民币相对更弱。', impact: '远浦新材属于出口依赖型示例项目。复核外币净敞口、远期套保与结算账期后，再判断本次波动对利润和现金流的影响。', sources: [demoSource('在岸/离岸汇率样本', 'FX-20260914-0944，基准前收盘 7.0732'), demoSource('项目外汇敞口台账', 'FX-RISK-018，远浦新材出口及结算币种字段')] },
+    { id: 'event-risk', topic: 'risk', name: '华东智造出现新增诉讼线索', entity: '华东智造', severity: 'high', date: '09:38', value: '近3个月 1条待核验', kind: '即时预警', details: [['信息类型', '合同纠纷诉讼'], ['核查范围', '企业主体及实控人'], ['回溯窗口', '2026-06-14 至 2026-09-14'], ['核验状态', '主体、案号待核']], explanation: '公开信息样本中发现名称疑似一致的新增合同纠纷。主体识别完成前，将其作为风险线索。', impact: '请项目经理比对统一社会信用代码、案号与披露原文，确认主体并复核潜在涉案金额和敞口。', sources: [demoSource('司法公开信息样本', 'LEGAL-20260914-A，案情为虚构示例')] },
+    { id: 'event-portfolio', topic: 'portfolio', name: '华东智造三日累计涨幅超限', entity: '华东智造', severity: 'high', date: '09:30', value: percent(portfolioChange, 2), kind: '异动预警', details: [['09-09 日涨跌', percent(portfolioChanges[0])], ['09-10 日涨跌', percent(portfolioChanges[1])], ['09-11 日涨跌', percent(portfolioChanges[2])], ['三日复合涨跌', percent(portfolioChange, 2)]], explanation: '按最近三个完整交易日复合计算，各日收益因子连乘后减 1。波动绝对值超过 20%，方向为上涨。', impact: '回看交易公告、持仓集中度与退出安排。同期示例日统计包括上证指数 +0.82%、创业板指 −1.24%、境外持仓远浦新材 −1.10%。', sources: [demoSource('交易行情样本', 'QUOTE-HDZZ-3D，三个交易日收益率'), demoSource('持仓与A股主要指数样本', 'HOLD-20260911-CLOSE')] },
+    { id: 'event-commodity', topic: 'commodity', name: '布伦特原油单日上涨超 3%', entity: '化工、交通运输', severity: 'high', date: '09:21', value: percent(oilChange, 2), kind: '即时预警', details: [['前收盘', `$${oilPrevious.toFixed(2)}/桶`], ['示例报价', `$${oilClose.toFixed(2)}/桶`], ['原油单日波动', percent(oilChange, 2)], ['关联事件', '能源运输通道扰动']], explanation: '油价较前收上涨超过 3%，联动提示化工原料和交通运输燃料成本。同一时点的演示报价中，动力煤上涨 0.9%、螺纹钢下跌 0.4%、铜上涨 1.2%。', impact: '关联地缘事件样本显示，原油 1周/1月变化为 +5.1%/+1.8%，黄金为 +1.9%/+3.2%。请复核远浦新材高能耗业务的成本传导。', sources: [demoSource('商品行情样本', 'BRENT-20260914-A，同合约比较'), demoSource('历史事件资产样本', 'GEO-DEMO-04，1周及1月复盘口径')] },
+    { id: 'event-rating', topic: 'rating', name: '华东智造目标价下调', entity: '华东智造', severity: 'medium', date: '09:16', value: '¥27.0 → ¥24.8', kind: '研报变动', details: [['目标价变动', '−8.15%'], ['评级', '增持 → 中性'], ['近3个月 EPS 调整', '上调 2 次 / 下调 2 次'], ['机构甲 EPS 变动', '1.10 → 1.05（−4.55%）']], explanation: '示例机构甲于 9 月 9 日下调目标价和评级，并下修盈利预测。近3个月统计仅纳入解禁后可见的授权报告样本。', impact: '多方依据为订单兑现和渠道改善，谨慎方关注应收回款和毛利率。可在投研工作台复核完整报告时间线。', sources: [demoSource('授权卖方研报样本', 'SELLSIDE-HDZZ-0909，示例机构甲'), demoSource('EPS 调整历史快照', 'EPS-HDZZ-Q3，按机构和报告日期去重')] },
+    { id: 'event-economy', topic: 'economy', name: '8月社融低于机构预期', entity: '中国宏观经济', severity: 'medium', date: '09:12', value: `${socialZ.toFixed(2)} σ`, kind: '预期差预警', details: [['社融增量（样本）', `${socialActual.toFixed(2)} 万亿元`], ['预测均值', `${socialConsensus.toFixed(2)} 万亿元`], ['样本标准差', `${socialSigma.toFixed(2)} 万亿元`], ['标准化预期差', `${socialZ.toFixed(2)} σ`]], explanation: '（公布值 − 预测均值）÷ 预测样本标准差。负值代表低于预期，绝对值超过 1 倍标准差。', impact: '虚构历史相似月为 2025年8月。对照同一指标、同一预测样本口径及偏差方向，再分析信贷与债券分项。', sources: [demoSource('经济发布数据样本', 'MACRO-AFRE-202608'), demoSource('主流机构预测样本', 'CONSENSUS-202608-01，预测截点为数据发布前')] },
+    { id: 'event-liquidity', topic: 'liquidity', name: '资金面指数提示偏紧', entity: '银行间市场', severity: 'medium', date: '09:06', value: `利差 +${liquiditySpread} bp`, kind: '资金面观察', details: [['DR007', '1.64%'], ['7天逆回购利率', '1.40%'], ['AAA 1年同业存单', '1.87%（较前值 +4 bp）'], ['定性判断', '偏紧']], explanation: 'DR007 高于政策利率 24 bp，且同业存单发行利率较前值上行。演示口径下两项信号同向，判为“偏紧”。', impact: '流动性样本：逆回购净投放 560 亿元、MLF 存量 41,620 亿元、买断式逆回购净投放 0 亿元、国债操作存量 2,500 亿元。', sources: [demoSource('央行操作与银行间市场样本', 'OMO-20260914-A，利率为同一观测截点')] },
+    { id: 'event-rates', topic: 'rates', name: '10年期中美利差进入样本极值区间', entity: '中美利率市场', severity: 'medium', date: '09:02', value: `${spread} bp`, kind: '利差预警', details: [['中债10年期', '1.82%'], ['美债10年期', '4.18%'], ['中债减美债', `${spread} bp`], ['机构预测样本', '4家预计降息 / 2家预计维持']], explanation: '中债收益率减美债收益率，倒挂绝对值超出示例阈值 230 bp。同步更新联储表态、经济数据与机构加减息判断。', impact: '虚构历史事件 A 后的 5 个交易日，北向资金样本净流出 45 亿元，A 股宽基相对全球股票宽基回报为 −0.8 个百分点。可按同口径复盘资金与资产表现。', sources: [demoSource('中美债券行情样本', 'RATE-10Y-20260914-A'), demoSource('机构政策利率预测样本', 'FED-CONSENSUS-0914'), demoSource('历史资金与资产表现样本', 'SPREAD-DEMO-A，T+5 交易日窗口')] },
+    { id: 'event-kpi', topic: 'kpi', name: '华东智造经营性现金流低于预算', entity: '华东智造', severity: 'medium', date: '08:57', value: percent(cashDeviation), kind: '财务偏离', details: [['营收偏离', '−2.5%'], ['归母净利润偏离', '−13.3%'], ['经营性现金流实际', `${cashActual.toFixed(2)} 亿元`], ['同期现金流预算', `${cashPlan.toFixed(2)} 亿元`]], explanation: '按 2026 年上半年同口径累计数计算（实际 − 预算）÷ 预算。经营性现金流偏离绝对值为 16.0%，归母净利润偏离绝对值为 13.3%，均超过 10%。', impact: '核验应收回款、存货周转和供应商付款节奏，并向项目经理提示复核现金流里程碑。', sources: [demoSource('项目经营简报样本', 'OPS-HDZZ-2026H1'), demoSource('投前预算样本', 'BUDGET-HDZZ-2026H1')] },
+    { id: 'event-views', topic: 'views', name: '券商宏观观点分歧更新', entity: '头部券商研报', severity: 'info', date: '08:50', value: '多 4 / 中性 2 / 谨慎 4', kind: '每日摘要', details: [['样本', '10篇 · 去重后'], ['偏乐观', '40%'], ['中性', '20%'], ['偏谨慎', '40%']], explanation: '样本分歧集中在 PPI 拐点月份。乐观观点强调库存去化，谨慎观点强调需求恢复力度。', impact: '核心研报示例三句：①当前PPI跌幅边际收敛。②库存去化能否持续取决于补库与需求。③下一月重点验证价格和库存数据。', sources: [demoSource('授权宏观研报样本', 'VIEWS-20260914-10，按报告编号去重')] },
+    { id: 'event-sasac', topic: 'sasac', name: '国资委公开报道更新', entity: '国务院国资委', severity: 'info', date: '08:45', value: '新增 1 条', kind: '公开资讯', details: [['资讯类别', '国资国企改革动态'], ['订阅范围', '国资委官网'], ['去重方式', '来源、标题及内容指纹'], ['原文状态', '演示占位']], explanation: '识别国资委官网新增条目并整理标题、发布日期和摘要，按条目指纹去重。', impact: '本条为虚构的资讯流程样本。原文引用在接入公开来源后可核验。', sources: [demoSource('国资委资讯演示样本', 'SASAC-DEMO-0914，未载入真实原文')] }
+  ];
+
+  const initialRules = Object.entries(topics).map(([key, topic]) => ({ id: `rule-${key}`, topic: key, name: topic.metric, limit: topic.limit ?? null, enabled: true, owner: key === 'risk' || key === 'kpi' ? '投资管理部' : '研究部' }));
+  const eventsById = Object.fromEntries(events.map((event) => [event.id, event]));
+  const severity = { high: ['高', 'danger'], medium: ['关注', 'warning'], info: ['资讯', 'info'] };
+  const storageKey = 'ct-monitoring-workspace-v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* Direct-file browsers may restrict storage. */ }
+  const mon = {
+    tab: 'events', topic: 'all', severity: 'all', status: 'all', search: '',
+    reviews: saved.reviews || {}, rules: Array.isArray(saved.rules) ? saved.rules : initialRules
+  };
+
+  services.portfolioSignal = () => ({ changes: [...portfolioChanges], cumulative: portfolioChange });
+  services.monitoringReviewed = (id) => Boolean(mon.reviews[id]);
+
+  const storeMonitoring = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify({ reviews: mon.reviews, rules: mon.rules })); } catch { /* The working state remains available for this session. */ }
+  };
+  const button = (action, label, id = '', style = 'ghost') => `<button type="button" class="btn ${style}" data-action="mon-${action}"${id ? ` data-id="${e(id)}"` : ''}>${label}</button>`;
+  const resetFilters = () => { mon.topic = 'all'; mon.severity = 'all'; mon.status = 'all'; mon.search = ''; };
+  const option = (value, label, current) => `<option value="${e(value)}"${current === value ? ' selected' : ''}>${e(label)}</option>`;
+  const topicOptions = (current) => Object.entries(topics).map(([key, value]) => option(key, value.label, current)).join('');
+  const closeButton = () => button('close', '返回');
+  const reviewText = (event) => mon.reviews[event.id] ? '已确认' : (event.severity === 'info' ? '信息播报' : '待确认');
+  const rulesFor = (topic) => mon.rules.filter((rule) => rule.topic === topic);
+  const toUtc = (date) => Date.parse(`${date}T00:00:00Z`);
+  const reminderDay = (entry) => new Date(toUtc(entry.date) - entry.days * dayMs).toISOString().slice(0, 10);
+  const exitStatus = (entry) => {
+    if (entry.approved) return ['复核完成', 'green'];
+    if (entry.broadcast) return ['已生成 OA 播报', 'green'];
+    if (entry.confirmed) return ['待转 OA 播报', 'blue'];
+    if (entry.draft) return ['待确认邮件', 'amber'];
+    if (entry.date < asOf) return ['节点已过', 'neutral'];
+    if (reminderDay(entry) <= asOf) return ['提醒窗口内', 'amber'];
+    return ['未到提醒日', 'neutral'];
+  };
+  const exitCases = () => services.exitReminders().sort((a,b) => reminderDay(a).localeCompare(reminderDay(b)));
+  const words = (event) => `${event.name} ${event.entity} ${topics[event.topic].label} ${event.kind}`.toLowerCase();
+  const matchesEvent = (event) => (mon.topic === 'all' || event.topic === mon.topic)
+    && (mon.severity === 'all' || event.severity === mon.severity)
+    && (mon.status === 'all' || reviewText(event) === mon.status)
+    && words(event).includes(mon.search.toLowerCase());
+  const emptyPanel = (text) => `<div class="empty">${e(text)}</div>`;
+  const fieldValue = (id) => document.getElementById(id)?.value.trim() || '';
+  const ruleId = () => `rule-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const detail = (items) => `<dl class="mon-detail-grid">${items.map(([name, value]) => `<div><dt>${e(name)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
+
+  const renderEvents = () => {
+    const displayed = events.filter(matchesEvent);
+    return `<div class="mon-filters">
+      <form id="mon-search-form" class="mon-search" role="search"><input id="mon-search" type="search" value="${e(mon.search)}" placeholder="搜索预警、项目或监测主题" aria-label="搜索预警"><button type="submit" class="btn ghost">搜索</button></form>
+      <select class="mon-filter" data-mon-filter="topic" aria-label="监测主题">${option('all', '全部主题', mon.topic)}${topicOptions(mon.topic)}</select>
+      <select class="mon-filter" data-mon-filter="severity" aria-label="预警级别">${option('all', '全部级别', mon.severity)}${Object.entries(severity).map(([key, [label]]) => option(key, label, mon.severity)).join('')}</select>
+      <select class="mon-filter" data-mon-filter="status" aria-label="处理状态">${option('all', '全部状态', mon.status)}${['待确认', '已确认', '信息播报'].map((item) => option(item, item, mon.status)).join('')}</select>
+      ${button('clear', '重置')}
+    </div>
+    ${displayed.length ? `<div class="table-wrap"><table class="data-table mon-table"><thead><tr><th scope="col">事件</th><th scope="col">主题</th><th scope="col">对象</th><th scope="col">监测值</th><th scope="col">级别</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead><tbody>${displayed.map((event) => `<tr data-event="${event.id}">
+      <td><strong>${e(event.name)}</strong><small>${asOf} ${event.date} · ${e(event.kind)}</small></td><td>${e(topics[event.topic].label)}</td><td>${e(event.entity)}</td><td class="mon-number">${e(event.value)}</td><td>${badge(...severity[event.severity])}</td><td>${badge(reviewText(event), mon.reviews[event.id] ? 'success' : event.severity === 'info' ? 'neutral' : 'warning')}</td><td>${button('event', '查看详情', event.id, 'ghost mon-row-action')}</td>
+      </tr>`).join('')}</tbody></table></div>` : emptyPanel('没有符合条件的监测事件。')}
+      <div class="mon-panel-foot muted">${displayed.length} / ${events.length} 条事件 · 北京时间</div>`;
+  };
+
+  const renderRules = () => `<div class="mon-filters"><select class="mon-filter" data-mon-filter="topic" aria-label="规则监测主题">${option('all', '全部主题', mon.topic)}${topicOptions(mon.topic)}</select>${button('rule', '+ 新建规则', '', 'primary')}</div>
+    <div class="table-wrap"><table class="data-table mon-table"><thead><tr><th scope="col">规则名称</th><th scope="col">监测主题</th><th scope="col">阈值口径</th><th scope="col">频率</th><th scope="col">负责人</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead><tbody>
+    ${mon.rules.filter((rule) => mon.topic === 'all' || mon.topic === rule.topic).map((rule) => {
+      const topic = topics[rule.topic];
+      return `<tr><td><strong>${e(rule.name)}</strong><small>${e(topic.source)}</small></td><td>${e(topic.label)}</td><td>${rule.limit === null ? '事件型' : `＞${e(rule.limit)} ${e(topic.unit)}`}</td><td>${e(topic.frequency)}</td><td>${e(rule.owner)}</td><td>${badge(rule.enabled ? '启用' : '停用', rule.enabled ? 'success' : 'neutral')}</td><td>${button('rule', '配置', rule.id, 'ghost mon-row-action')} ${button('toggle', rule.enabled ? '停用' : '启用', rule.id, 'ghost mon-row-action')}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+
+  const renderExit = () => `<div class="mon-filters"><div class="muted">提醒日期按项目节点与提前天数计算。邮件、OA 及字段复核统一在协同台账操作。</div><button type="button" class="btn primary" data-action="navigate" data-id="workflow">${icon('workflow', 15)} 打开 OA 协同</button></div>
+    <div class="table-wrap"><table class="data-table mon-table"><thead><tr><th scope="col">关联项目</th><th scope="col">项目类型</th><th scope="col">审议日期</th><th scope="col">提醒日</th><th scope="col">责任部门</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead><tbody>
+    ${exitCases().map(entry => {
+      const [status,tone] = exitStatus(entry);
+      return `<tr><td><strong>${e(entry.name)}</strong></td><td>${e(entry.type)}</td><td class="mon-number">${e(entry.date)}</td><td class="mon-number">${e(reminderDay(entry))}<small>提前 ${e(entry.days)} 天</small></td><td>${e(entry.owner)}</td><td>${badge(status,tone)}</td><td><button type="button" class="btn ghost mon-row-action" data-action="oa-open" data-id="${e(entry.id)}">处理提醒</button></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+
+  const tabLabels = { events: '监测事件', rules: '监测规则', exit: '退出提醒' };
+  const breakdown = () => {
+    const pending = events.filter((item) => reviewText(item) === '待确认').length;
+    const high = events.filter((item) => item.severity === 'high' && !mon.reviews[item.id]).length;
+    const exits = exitCases().filter((item) => ['提醒窗口内', '待确认邮件', '待转 OA 播报'].includes(exitStatus(item)[0])).length;
+    return `<div class="mon-kpis">${[
+      ['待确认预警', pending, `${high} 条高优先级`, 'mon-alerts', 'alert'],
+      ['今日监测事件', events.length, '含资讯与研报摘要', 'mon-today', 'pulse'],
+      ['已启用规则', mon.rules.filter((item) => item.enabled).length, '覆盖宏观、市场与投后', 'mon-rules', 'settings'],
+      ['待处理退出提醒', exits, '邮箱草稿与 OA 播报', 'mon-exits', 'calendar']
+    ].map(([label, count, context, key, glyph]) => `<button class="panel mon-kpi" type="button" data-action="mon-kpi" data-id="${key}"><span>${e(label)}</span><i>${icon(glyph, 15)}</i><strong>${number(count)}</strong><small>${e(context)}</small></button>`).join('')}</div>`;
+  };
+
+  pages.monitoring = () => `${pageHeader('智能监测', '从宏观预期差、持仓异动到投后风险和退出审议，集中核验与处理。', button('rule', '+ 新建监测规则', '', 'primary'))}
+    <div class="mon-page">
+      ${breakdown()}
+      <section class="panel mon-main" aria-label="监测事件与规则">
+        <div class="mon-tabs-head"><div class="tabs mon-tabs" aria-label="监测页签">${Object.entries(tabLabels).map(([key, label]) => `<button class="tab${mon.tab === key ? ' active' : ''}" type="button" data-action="mon-tab" data-id="${key}" aria-pressed="${mon.tab === key}">${label}</button>`).join('')}</div><span class="mon-demo-label">演示快照 · ${asOf}</span></div>
+        ${mon.tab === 'rules' ? renderRules() : mon.tab === 'exit' ? renderExit() : renderEvents()}
+      </section>
+    </div>`;
+
+  const eventDialog = (id) => {
+    const event = eventsById[id];
+    if (!event) return;
+    const topic = topics[event.topic];
+    const rule = rulesFor(event.topic)[0];
+    const reviewed = mon.reviews[id];
+    const threshold = topic.limit === undefined ? '' : `<div class="mon-rule-receipt"><strong>事件触发时的阈值</strong><span>＞${e(topic.limit)} ${e(topic.unit)}</span></div>`;
+    const sourceList = event.sources.map((source, index) => `<li><b>[${index + 1}] ${e(source.name)}</b><span>${e(source.record)}</span></li>`).join('');
+    showDialog({
+      title: event.name,
+      wide: true,
+      body: `<div class="mon-dialog stack"><div class="mon-dialog-meta">${badge(...severity[event.severity])}${badge(reviewText(event), reviewed ? 'success' : 'neutral')}<span>${e(topic.label)} · ${e(event.entity)} · ${asOf} ${event.date}</span></div>
+        ${detail(event.details)}
+        <section><h3 class="section-title">触发依据</h3><p>${e(event.explanation)}</p>${threshold}</section>
+        <section><h3 class="section-title">关联对象与待核事项</h3><p>${e(event.impact)}</p><p class="mon-muted">覆盖范围：${e(topic.coverage)}</p></section>
+        <section><h3 class="section-title">数据引用</h3><ul class="mon-sources">${sourceList}</ul><p class="mon-muted">本事件使用演示数据，引用编号用于展示溯源流程。</p></section>
+        ${reviewed ? `<div class="notice">已确认${reviewed.note ? ` · ${e(reviewed.note)}` : ' · 无附加说明'}</div>` : `<label class="field">确认备注（可选）<textarea id="mon-review-note" rows="2" maxlength="240" placeholder="记录核验结论或后续动作"></textarea></label>`}
+      </div>`,
+      footer: `${closeButton()}${rule ? button('rule', '查看规则', rule.id) : ''}${reviewed ? '' : button('ack', '确认已阅', id, 'primary')}`
+    });
+  };
+
+  const ruleFields = (topicKey, limit) => {
+    const topic = topics[topicKey];
+    return `<div class="notice"><strong>判定口径</strong><p>${e(topic.condition)}</p><p>来源：${e(topic.source)} · 频率：${e(topic.frequency)}</p><p>覆盖：${e(topic.coverage)}</p></div>
+      ${topic.limit !== undefined ? `<label class="field">触发阈值（${e(topic.unit)}）<input id="mon-rule-limit" type="number" min="0" step="0.01" value="${e(limit ?? topic.limit)}" required><small class="mon-muted">当样本值严格大于配置阈值时触发。</small></label>` : '<div class="mon-muted">此规则基于新增事件触发。</div>'}`;
+  };
+
+  const ruleDialog = (id) => {
+    const rule = mon.rules.find((item) => item.id === id);
+    const topicKey = rule?.topic || 'economy';
+    showDialog({
+      title: rule ? '配置监测规则' : '新建监测规则',
+      wide: false,
+      body: `<form id="mon-rule-form" class="mon-dialog stack" data-id="${e(id || '')}">
+        <div class="form-grid"><label class="field">规则名称<input id="mon-rule-name" value="${e(rule?.name || '')}" placeholder="如：宏观指标预期差" maxlength="45" required></label>
+        <label class="field">监测主题<select id="mon-rule-topic"${rule ? ' disabled' : ''}>${topicOptions(topicKey)}</select></label><label class="field">负责人<input id="mon-rule-owner" value="${e(rule?.owner || '研究部')}" maxlength="24" required></label>
+        <label class="field">启用状态<select id="mon-rule-enabled">${option('on', '启用', rule?.enabled === false ? 'off' : 'on')}${option('off', '停用', rule?.enabled === false ? 'off' : 'on')}</select></label></div>
+        <div id="mon-rule-fields" class="stack">${ruleFields(topicKey, rule?.limit)}</div>
+        <div id="mon-rule-test-result" aria-live="polite"></div>
+      </form>`,
+      footer: `${closeButton()}${button('test', '运行示例', id)}${button('save-rule', '保存规则', id, 'primary')}`
+    });
+  };
+
+  const readRule = () => {
+    const topicKey = fieldValue('mon-rule-topic');
+    const topic = topics[topicKey];
+    const input = document.getElementById('mon-rule-limit');
+    if (!topic || (input && !input.reportValidity())) return null;
+    return { topic: topicKey, name: fieldValue('mon-rule-name'), owner: fieldValue('mon-rule-owner'), limit: input ? Number(input.value) : null, enabled: fieldValue('mon-rule-enabled') === 'on' };
+  };
+
+  const changeTab = (n) => {
+    if (!Object.hasOwn(tabLabels, n)) return;
+    mon.tab = n;
+    resetFilters();
+    render();
+  };
+
+  actions['mon-close'] = () => closeDialog();
+  actions['mon-tab'] = (el) => changeTab(el.dataset.id);
+  actions['mon-route'] = (el) => { mon.tab = Object.hasOwn(tabLabels, el.dataset.id) ? el.dataset.id : 'events'; resetFilters(); navigate('monitoring'); };
+  actions['mon-jump'] = (el) => { mon.tab = 'events'; resetFilters(); navigate('monitoring'); eventDialog(el.dataset.id); };
+  actions['mon-clear'] = () => { resetFilters(); render(); };
+  actions['mon-event'] = (el) => eventDialog(el.dataset.id);
+  actions['mon-ack'] = (el) => {
+    const id = el.dataset.id;
+    if (!eventsById[id]) return;
+    mon.reviews[id] = { note: fieldValue('mon-review-note') };
+    storeMonitoring();
+    closeDialog();
+    render();
+    toast('已确认该监测事件');
+  };
+  actions['mon-kpi'] = (el) => {
+    switch (el.dataset.id) {
+      case 'mon-rules': changeTab('rules'); break;
+      case 'mon-exits': changeTab('exit'); break;
+      case 'mon-alerts': resetFilters(); mon.tab = 'events'; mon.status = '待确认'; render(); break;
+      default: changeTab('events');
+    }
+  };
+  actions['mon-rule'] = (el) => ruleDialog(el.dataset.id);
+  actions['mon-toggle'] = (el) => {
+    const rule = mon.rules.find((item) => item.id === el.dataset.id);
+    if (!rule) return;
+    rule.enabled = !rule.enabled;
+    storeMonitoring();
+    render();
+    toast(rule.enabled ? '规则已启用' : '规则已停用');
+  };
+  actions['mon-test'] = () => {
+    const rule = readRule();
+    const output = document.getElementById('mon-rule-test-result');
+    if (!rule || !output) return;
+    const topic = topics[rule.topic];
+    if (!rule.enabled) { output.innerHTML = '<div class="notice">当前配置停用，启用后可测试事件触发。</div>'; return; }
+    if (rule.limit === null) { output.innerHTML = '<div class="notice">检测到 1 条新的演示样本，命中事件播报条件。</div>'; return; }
+    const value = Number(topic.value.toFixed(4));
+    const triggered = value > rule.limit;
+    output.innerHTML = `<div class="notice"><strong>${triggered ? '命中预警条件' : '未命中预警条件'}</strong><p>样本值 ${e(number(value, 2))} ${e(topic.unit)} · 配置阈值 ＞${e(rule.limit)} ${e(topic.unit)}</p></div>`;
+  };
+  actions['mon-save-rule'] = (el) => {
+    const form = document.getElementById('mon-rule-form');
+    if (!form?.reportValidity()) return;
+    const rule = readRule();
+    if (!rule) return;
+    if (!rule.name || !rule.owner) { toast('请填写规则名称和负责人'); return; }
+    const id = el.dataset.id;
+    const existing = mon.rules.find((item) => item.id === id);
+    if (existing) Object.assign(existing, rule);
+    else mon.rules.unshift({ id: ruleId(), ...rule });
+    storeMonitoring();
+    closeDialog();
+    changeTab('rules');
+    toast('监测规则已保存');
+  };
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.matches('[data-mon-filter]')) {
+      const current = target.getAttribute('data-mon-filter');
+      mon[current] = target.value;
+      render();
+      document.querySelector(`[data-mon-filter="${current}"]`)?.focus();
+    }
+    if (target.id === 'mon-rule-topic') {
+      document.getElementById('mon-rule-fields').innerHTML = ruleFields(target.value);
+      document.getElementById('mon-rule-test-result').replaceChildren();
+    }
+  });
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (form.id === 'mon-search-form') {
+      event.preventDefault();
+      mon.search = fieldValue('mon-search');
+      render();
+      document.getElementById('mon-search')?.focus();
+      return;
+    }
+    if (form.id === 'mon-rule-form') { event.preventDefault(); actions['mon-save-rule'](form); }
+  });
+})();
+
+
+(function () {
+  'use strict';
+
+  const asOf = '2026-09-14';
+  const companies = {
+    'east': {name:'华东智造', full:'华东智造股份有限公司', sector:'高端装备', since:'2012-06-18', region:'华东地区', stage:'二级市场项目', change:'2025-12-18：卓源资本退出 2.5% 股权，云桥投资承接。',
+      financial:[[2023,8.1,0.84,1.78],[2024,9.4,0.87,1.76],[2025,10.2,0.90,1.72]],
+      kpi:[[12.10,11.80],[1.20,1.04],[1.50,1.26]], owner:'张某', holdings:['启辰产业集团','瑞昱控股','张某'], shares:[43,72,81], associates:['启辰装备服务','瑞昱物流'], counterparties:{'客户':['卓兴装备','盛平科技','泉岭系统','华腾智控','瑞昱物流'],'供应商':['启辰装备服务','森禾工业','恒山精工','白榆科技','嘉杭材料']},
+      risks:[['2026-09-08','主体','买卖合同纠纷','民事诉讼','待核实', '立案样例显示交易对手提出货款争议，案号与合同履约记录待补。'],['2026-07-23','实控人','历史关联主体的行政处罚记录','行政处罚','待核实','样例记录中的受罚主体是曾参股企业，需复核实际控制人在事发时的任职与责任边界。']]},
+    'yuan': {name:'远浦新材', full:'远浦新材料股份有限公司', sector:'先进材料', since:'2015-03-12', region:'华东地区', stage:'在投股权项目', change:'2025-11-04：浦远创投向远谷发展转让 1.8% 股权。',
+      financial:[[2023,7.3,0.89,1.75],[2024,8.6,0.90,1.77],[2025,8.5,0.95,1.73]],
+      kpi:[[9.30,9.65],[0.91,0.86],[0.95,0.90]], owner:'王某', holdings:['远谷发展','浦远创投','王某'], shares:[41,68,86], associates:['浦远新材销售','远谷技术服务'], counterparties:{'客户':['浦远新材销售','盛平科技','山海工程','越安制材','磐原材料'],'供应商':['东港复材','江淮化工','衡岭材料','飞浦机械','澄川工业']},
+      risks:[['2026-08-05','主体','环保行政检查线索','行政处罚','待核实','监测样例只有检查线索，须补充行政决定书确认是否作出处罚。']]},
+    'yun': {name:'云岚电驱', full:'云岚电驱科技股份有限公司', sector:'新能源设备', since:'2018-09-25', region:'华南地区', stage:'在投股权项目', change:'2026-01-22：岚澄产业增资后持股比例调整。',
+      financial:[[2023,7.9,0.82,1.81],[2024,8.3,0.83,1.90],[2025,8.9,0.88,1.86]],
+      kpi:[[7.50,7.44],[0.70,0.60],[0.65,0.72]], owner:'李某', holdings:['岚澄产业','白塔智创','李某'], shares:[52,77,79], associates:['岚澄工程','白塔控制'], counterparties:{'客户':['盛平科技','山海工程','蔚杉智造','元岚装备','易泽电力'],'供应商':['岚澄工程','白塔控制','长河精工','阳禾工业','策峰材料']}, risks:[]}
+  };
+
+  const templateNames = {'review':'投后跟踪报告','exit':'项目退出研判','compare':'财务同业对标报告'};
+  const dimensions = ['营业收入','归母净利润','经营活动现金流净额'];
+  const evidenceTypes = {
+    'finance':['历史财务快照','财报口径样例','2025-12-31','合并报表，采用年报演示数据。净利率＝净利润÷营业收入，资产周转率＝营业收入÷平均总资产，权益乘数＝平均总资产÷平均净资产。'],
+    'budget':['投前预算及经营简报','投前预算／投后经营简报样例','2026-06-30','本页使用 2026 年上半年同口径阶段预算与实际数据。偏差率＝（实际－预算）÷预算，超阈值以偏差绝对值判断。'],
+    'owner':['工商登记与持股链','工商、股权穿透样例',asOf,'路径展示直接持股及上游三层穿透。单条路径间接持股为各层持股比例连乘。最终受益人与实际控制人仍需结合公司章程、协议安排及表决权核验。'],
+    'supply':['前五客户与供应商台账','经营简报／工商关系样例',asOf,'主体名称已按演示台账做标准化处理。命中表示需要核验关联关系与交易披露口径。'],
+    'risk':['近三个月公开风险记录','诉讼、处罚、执行查询样例',asOf,'监测窗口为 2026-06-14 至 2026-09-14，覆盖主体和实控人。公开记录只是核查线索，最终以有权机关文书及当前状态为准。'],
+    'broker':['卖方研报发布与观点快照','机构研报摘录样例',asOf,'解禁日期为 2026-06-10；采样涵盖其后 2026-06-14 至 2026-09-14 的演示样本。EPS 沿用机构原预测口径，选择相同预测年度比较。']
+  };
+  const reportsFromBrokers = [
+    ['r1','2026-06-25','研究机构甲','高端装备',1.02,1.10,25.8,27.0,'增持','增持','看多','订单兑现率提升支持收入假设。','交付进度领先于年初预期。','需跟踪新客户验收与回款。'],
+    ['r2','2026-07-16','研究机构乙','高端装备',1.08,1.02,27.0,24.5,'增持','中性','谨慎','原材料成本回升，毛利率承压。','下调费用率改善预期。','新增订单回报尚待观察。'],
+    ['r3','2026-08-19','研究机构丙','高端装备',1.04,1.13,25.0,27.6,'中性','增持','看多','制造费用下降，盈利预测上修。','海外渠道订单改善。','海外收入确认节奏仍需验证。'],
+    ['r4','2026-09-09','研究机构甲','高端装备',1.10,1.05,27.0,24.8,'增持','中性','谨慎','应收周转放缓推升回款风险。','估值锚进一步依赖现金流兑现。','保持跟踪约束，补充经营现金流证据。']
+  ];
+  const industryReports = [
+    {id:'IR-01',title:'宏观月度观察：需求修复与价格分化',area:'宏观经济',provider:'研究机构甲',date:'2026-09-14',access:'demo',keywords:'社融 CPI PPI 市场预测',excerpt:'本地样例将需求和价格拆成两个观察维度。若外部预测区间变宽，应先核对数据口径，再比较公布值与机构预期。'},
+    {id:'IR-02',title:'原油供需变化与下游成本敏感性',area:'大宗商品',provider:'研究机构乙',date:'2026-09-11',access:'demo',keywords:'原油 黄金 化工 交运',excerpt:'样例将上游供给冲击和下游原料成本传递分开讨论。需结合存货周期、采购合同和转嫁能力核对企业敞口。'},
+    {id:'IR-03',title:'离岸与在岸人民币汇率跟踪',area:'外汇研究',provider:'研究机构丙',date:'2026-09-10',access:'meta',keywords:'CNH CNY 中美利差 汇率'},
+    {id:'IR-04',title:'电子行业月报：功率器件库存与订单',area:'电子',provider:'研究机构丁',date:'2026-09-08',access:'demo',keywords:'半导体 功率器件 行业跟踪',excerpt:'演示摘录按渠道库存、订单和交付周期跟踪供需。判断景气变化仍需核对样本是否包含重复渠道。'},
+    {id:'IR-05',title:'计算机行业观察：企业软件预算与交付',area:'计算机',provider:'研究机构甲',date:'2026-09-04',access:'pending',keywords:'软件 人工智能 云服务'},
+    {id:'IR-06',title:'医药生物周报：重点品种跟踪',area:'医药生物',provider:'研究机构乙',date:'2026-09-03',access:'meta',keywords:'医药 生物创新 招采 临床'},
+    {id:'IR-07',title:'新能源与电力设备：电驱系统供应链观察',area:'新能源和电力设备',provider:'研究机构丙',date:'2026-09-01',access:'demo',keywords:'储能 电驱 设备 订单',excerpt:'样例围绕供应商集中度、产能利用率、交付节奏整理研究假设。报告使用时需补充披露数据及出处。'}
+  ];
+  const industryAccess = {
+    demo:['可阅演示摘录','green','可在当前页面阅读自编样例摘录，并复制报告编号作为引用。'],
+    meta:['仅元数据','blue','此条目仅展示模拟标题、机构与发布日期，全文需取得提供方授权。'],
+    pending:['待授权接入','orange','此条目用于演示外部来源待授权状态。获得 PC 端访问或 API 权限后方可接入。']
+  };
+  const state = {company:'east', researchTab:'finance', diligenceTab:'ownership', selected:'east', search:'', riskFilter:'全部', template:'review', metric:'roe', reports:{}, dueReports:{}, scratch:{}, peers:['east','yuan','yun'], industryQuery:'', industryArea:'全部'};
+
+  function button(label, action, id = '', style = 'ghost', symbol = '') {
+    return `<button type="button" class="btn ${style}" data-action="res-${action}"${id ? ` data-id="${e(id)}"` : ''}>${symbol ? icon(symbol,16) : ''}${e(label)}</button>`;
+  }
+  function head(title, sub = '', aside = '') {
+    return `<div class="panel-head"><div><h3>${e(title)}</h3>${sub ? `<p>${e(sub)}</p>` : ''}</div>${aside}</div>`;
+  }
+  function tabset(choices, current, action, label) {
+    return `<div class="tabs res-tabs" role="group" aria-label="${e(label)}">${choices.map(([key,text]) => `<button type="button" class="tab ${key === current ? 'active' : ''}" data-action="res-${action}" data-id="${key}" aria-pressed="${key === current}">${e(text)}</button>`).join('')}</div>`;
+  }
+  const source = (id, label = '查看来源') => `<button type="button" class="res-source" data-action="res-evidence" data-id="${e(id)}">${icon('file',14)}${e(label)}</button>`;
+  const roe = row => row[1] * row[2] * row[3];
+  const fp = (value, n = 2) => Number(value).toFixed(n);
+  const signed = (value, n = 1) => `${value > 0 ? '+' : ''}${fp(value, n)}`;
+  const deltaPercent = (budget,actual) => budget === 0 ? null : (actual-budget)/budget*100;
+  const isKpiAlert = delta => delta !== null && Math.abs(delta) - 10 > 1e-9;
+  const comparableMetrics = {
+    roe:['ROE',row=>`${fp(roe(row))}%`],
+    profit:['净利率',row=>`${fp(row[1],1)}%`],
+    turnover:['周转率',row=>`${fp(row[2])} 次`],
+    multiplier:['权益乘数',row=>`${fp(row[3])} 倍`]
+  };
+  const active = () => companies[state.company];
+  const selected = () => companies[state.selected];
+  const availablePeers = () => Object.keys(companies).filter(key => key !== state.company && state.peers.includes(key));
+  const availableKpi = () => state.scratch[state.company] || active().kpi;
+
+  function companyOptions(value) {
+    return Object.entries(companies).map(([key,co]) => `<option value="${key}"${key === value ? ' selected' : ''}>${e(co.name)}</option>`).join('');
+  }
+
+  function trend(items) {
+    const points = items.map((_,index) => 48 + index * (420 / Math.max(items.length-1,1)));
+    const data = items.map((item) => item[7]);
+    const min = Math.min(...data)-1.4, max = Math.max(...data)+0.9;
+    const py = value => 105 - (value-min)/(max-min)*76;
+    return `<svg viewBox="0 0 516 137" role="img" aria-label="近三个月目标价依研报发布日先降后升后下降" class="res-trend">${[31,58,84,107].map(y => `<path d="M37 ${y} H478" class="res-gridline"/>`).join('')}
+      <polyline points="${data.map((v,i) => `${points[i]},${py(v)}`).join(' ')}" class="res-trendline"/>
+      ${items.map((item,i) => `<circle cx="${points[i]}" cy="${py(item[7])}" r="5" class="${item[7]<item[6]?'res-down':'res-up'}"/><text x="${points[i]}" y="${py(item[7])-11}" text-anchor="middle">${fp(item[7],1)}</text><text x="${points[i]}" y="126" text-anchor="middle">${item[1].slice(5)}</text>`).join('')}</svg>`;
+  }
+
+  function financialPage() {
+    const c = active(), previous = c.financial[1], current = c.financial[2], others = availablePeers();
+    const base = roe(previous);
+    const profit = current[1]*previous[2]*previous[3]-base;
+    const turnover = current[1]*(current[2]-previous[2])*previous[3];
+    const multiplier = current[1]*current[2]*(current[3]-previous[3]);
+    const universe = [state.company,...others];
+    const ranks = universe.filter(key => roe(companies[key].financial[2]) <= roe(current)).length;
+    const pctl = others.length ? `${Math.round(ranks/universe.length*100)}%` : '—';
+    const metric = (label,value,sub) => `<div class="res-metric"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+    return `<div class="res-metrics">${metric('2025 年 ROE',`${fp(roe(current))}%`,`${signed(roe(current)-base,2)} 个百分点 · 同比`)}${metric('样本分位',pctl,`${universe.length} 家样本 · 2025 年`)}${metric('净利率归因',`${signed(profit,2)} pp`,'按顺序替代法测算')}${metric('实际披露周期','2023–2025','年报演示口径')}</div>
+      <div class="grid-2 res-finance-layout">
+        <section class="panel">${head('ROE 杜邦分解','以 2024 年为基期，按净利率 → 周转率 → 权益乘数计算贡献。',source('finance'))}<div class="panel-body res-decomp">
+        ${[['销售净利率',`${fp(current[1],1)}%`,profit],['总资产周转率',`${fp(current[2])} 次`,turnover],['权益乘数',`${fp(current[3])} 倍`,multiplier]].map(([label,value,contribution]) => `<div class="res-decomp-row"><span>${label}</span><strong>${value}</strong><div class="res-mini-bar"><i class="${contribution<0?'down':''}" style="width:${Math.abs(contribution)*36+8}%"></i></div><small class="${contribution<0?'res-negative':'res-positive'}">${signed(contribution,2)} pp</small></div>`).join('')}
+        <div class="res-footnote">${fp(base)}%（2024） + ${signed(roe(current)-base,2)} pp（合计） = ${fp(roe(current))}%（2025）</div></div></section>
+        <section class="panel">${head('同业样本对标',`三年${comparableMetrics[state.metric][0]}可比序列`,button('调整样本','peers','','ghost'))}<div class="panel-body res-metric-controls"><label class="field">对比指标<select data-action="res-metric">${Object.entries(comparableMetrics).map(([key,[label]])=>`<option value="${key}"${key===state.metric?' selected':''}>${label}</option>`).join('')}</select></label></div><div class="table-wrap"><table class="data-table"><thead><tr><th>样本主体</th><th>2023</th><th>2024</th><th>2025</th></tr></thead><tbody>${universe.map((key,i) => `<tr class="${i === 0 ? 'res-current' : ''}"><td><strong>${e(companies[key].name)}</strong></td>${companies[key].financial.map(row => `<td>${comparableMetrics[state.metric][1](row)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="res-footnote panel-body">分位计算采用样本中 ROE ≤ 本主体的数量 ÷ 样本数量。可比口径需人工确认。</div></section>
+      </div>`;
+  }
+
+  function kpiPage() {
+    return `<section class="panel">${head('关键 KPI 偏差','2026 年上半年 · 金额单位为亿元。偏差绝对值大于 10% 时标记。',button('录入经营简报','edit-kpi','','primary'))}<div class="table-wrap"><table class="data-table"><thead><tr><th>核心指标</th><th>阶段预算</th><th>简报实际</th><th>偏差率</th><th>复核状态</th></tr></thead><tbody>
+      ${availableKpi().map(([budget,actual],i) => {const delta = deltaPercent(budget,actual), alert = isKpiAlert(delta); return `<tr><td><strong>${dimensions[i]}</strong></td><td>${fp(budget)}</td><td>${fp(actual)}</td><td class="${alert?'res-negative':''}">${delta === null?'—':`${signed(delta)}%`}</td><td>${delta === null?badge('预算为零','neutral'):alert ? badge('超阈值','red') : badge('阈值内','green')}</td></tr>`;}).join('')}</tbody></table></div><div class="panel-body">${source('budget','预算与简报来源')}</div></section>`;
+  }
+
+  function brokerPage() {
+    if (state.company !== 'east') return `<section class="panel">${head('研报观点追踪','EPS、目标价、评级、多空逻辑')}<div class="panel-body empty res-empty"><strong>当前主体暂无演示研报</strong><span>切换至华东智造查看 2026 年 9 月近三个月的研报样本。</span>${button('切换至华东智造','company','east','primary')}</div></section>`;
+    const items = reportsFromBrokers;
+    return `<div class="grid-2 res-price-grid"><section class="panel">${head('目标价与评级轨迹','近三个月 · 研报目标价（元）',source('broker'))}<div class="panel-body">${trend(items)}</div></section><section class="panel">${head('卖方观点分歧','2026 年盈利预测调整 · 4 份文本样本')}<div class="panel-body"><div class="res-sentiment"><div><small>上调 / 看多</small><strong>2 份 <span>50%</span></strong></div><div><small>下调 / 谨慎</small><strong>2 份 <span>50%</span></strong></div></div><div class="res-split"><i></i><i></i></div><div class="res-logic"><p><strong>看多</strong> 订单兑现与制造费用下降支撑盈利上修。</p><p><strong>谨慎</strong> 原料成本及回款拖累利润与估值。</p></div></div></section></div>
+    <section class="panel">${head('机构预测变动记录','点击研报查看三句话逻辑链和来源摘录。')}<div class="table-wrap"><table class="data-table"><thead><tr><th>日期 / 机构</th><th>EPS 预测（元）</th><th>目标价（元）</th><th>评级</th><th>关键理由</th><th>来源</th></tr></thead><tbody>
+    ${items.slice().reverse().map(it => `<tr><td><strong>${it[2]}</strong><small class="res-cell-sub">${it[1]}</small></td><td>${fp(it[4])} → ${fp(it[5])}<small class="res-cell-sub ${it[5]<it[4]?'res-negative':'res-positive'}">${signed(deltaPercent(it[4],it[5]))}%</small></td><td class="${it[7]<it[6]?'res-negative':''}">${fp(it[6],1)} → ${fp(it[7],1)}</td><td>${it[8]} → ${it[9]}</td><td>${e(it[11])}</td><td>${source(it[0],'研报')}</td></tr>`).join('')}</tbody></table></div></section>`;
+  }
+
+  function industryPage() {
+    const areas = ['全部',...new Set(industryReports.map(report=>report.area))];
+    const query = state.industryQuery.toLocaleLowerCase();
+    const found = industryReports.filter(report=>(state.industryArea==='全部'||report.area===state.industryArea) && `${report.id} ${report.title} ${report.provider} ${report.area} ${report.keywords}`.toLocaleLowerCase().includes(query));
+    return `<section class="panel">${head('行业研报库','按领域或关键词检索最近发布的样例，查看引用信息和正文访问状态。',badge('样例文献','blue'))}
+      <div class="panel-body"><form class="res-search-form res-library-form" data-action="res-industry-search"><label class="field"><span>研究主题 / 机构</span><input name="keyword" type="search" value="${e(state.industryQuery)}" placeholder="例如：储能、CPI、研究机构甲"></label><label class="field"><span>领域</span><select name="area">${areas.map(area=>`<option value="${e(area)}"${state.industryArea===area?' selected':''}>${e(area)}</option>`).join('')}</select></label><button type="submit" class="btn primary">检索研报</button>${state.industryQuery||state.industryArea!=='全部'?button('清空筛选','industry-clear'):''}</form></div>
+      ${found.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>研报名称</th><th>领域</th><th>发布机构</th><th>发布日期</th><th>访问状态</th><th>来源</th></tr></thead><tbody>${found.map(report=>`<tr><td><strong>${e(report.title)}</strong><small>${report.id}</small></td><td>${e(report.area)}</td><td>${e(report.provider)}</td><td>${report.date}</td><td>${badge(...industryAccess[report.access].slice(0,2))}</td><td>${button('详情与引用','industry-detail',report.id)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="panel-body empty res-empty"><strong>没有符合条件的样例研报</strong><span>试试更短的关键词或清空领域筛选。</span></div>`}
+      <div class="panel-body res-footnote">研报和研究机构均为演示样例。生产接入需确认来源许可、PC 端访问能力与更新频率。</div></section>`;
+  }
+
+  function reportPage() {
+    const shownReport = state.reports[state.company];
+    const attached = state.dueReports[state.company];
+    return `<div class="res-editor-layout">
+      <section class="panel">${head('报告辅助撰写','选一个模板，将主体财务、KPI、研报与尽调样例组织成可编辑初稿。')}<div class="panel-body"><form class="res-template-form" data-action="res-build-report"><label class="field"><span>报告模板</span><select name="template">${Object.entries(templateNames).map(([key,label])=>`<option value="${key}" ${state.template === key?'selected':''}>${e(label)}</option>`).join('')}</select></label><button type="submit" class="btn primary">生成初稿</button></form></div>
+      ${shownReport ? `<form data-action="res-save-report" class="panel-body stack"><label class="field"><span>报告内容</span><textarea name="draft" rows="15" spellcheck="false" required>${e(shownReport.text)}</textarea></label><div class="toolbar"><button type="submit" class="btn primary">保存修改</button>${button('下载 Markdown','download-report')}</div></form>` : `<div class="panel-body empty res-empty"><strong>等待生成初稿</strong><span>报告按模板填入当前主体数据，并保留证据编号。</span></div>`}</section>
+      <section class="panel res-report-evidence">${head('报告引用','来源与生成状态')}<div class="panel-body stack">${source('finance','财务快照')}${source('budget','预算与经营简报')}${state.company === 'east'?source('broker','近三个月研报快照'):''}${attached ? `${source('owner','已关联 · 主体尽调报告')}${button('查看尽调报告','go-due',state.company)}` : button('查看尽调并生成报告','go-due',state.company)}<div class="res-footnote">席位：投研人员 · 报告可继续人工校订。</div></div></section>
+      </div>`;
+  }
+
+  function buildReportText(template) {
+    const c = active(), current = c.financial[2];
+    const peerList = availablePeers().map(key => `${companies[key].name} ${fp(roe(companies[key].financial[2]))}%`).join('、') || '尚未选择同业样本';
+    const title = `${c.name}｜${templateNames[template]}`;
+    const numbers = [`本主体 2025 年 ROE 为 ${fp(roe(current))}%，2024 年为 ${fp(roe(c.financial[1]))}%。2025 年净利率 ${fp(current[1],1)}%，资产周转率 ${fp(current[2])} 次，权益乘数 ${fp(current[3])} 倍。对照样本：${peerList}。[RF-FIN]`,...availableKpi().map(([budget,actual],index) => {
+      const delta = deltaPercent(budget,actual);
+      return `- ${dimensions[index]}：预算 ${fp(budget)} 亿元，实际 ${fp(actual)} 亿元，偏差 ${delta===null?'不可计算（预算为零）':`${signed(delta)}%`}${isKpiAlert(delta)?'，需复核':''}。[RF-KPI]`;
+    })];
+    const broker = state.company === 'east' ? '近三个月卖方样本共 4 份，2026 年 EPS 上调和下调各 2 次。推荐进一步核对订单、原材料成本和回款。[RF-BROKER]' : '当前没有可用的研报演示样本，机构预期需补充。';
+    const risks = state.dueReports[state.company] ? `已关联 ${state.dueReports[state.company].id}。核对实控人链路、前五客户与供应商交叉信息及近三个月负面线索。[DD-OWN][DD-SUPPLY][DD-RISK]` : '主体尽调报告尚未关联。';
+    const sectionsByTemplate = {
+      'review':[['经营表现与预算复核',numbers],['外部预期',broker],['主体风险与后续复核',risks]],
+      'exit':[['退出研判要点',broker],['经营兑现与同业估值核验',numbers],['审议前风险复核',risks],['审议意见','待人工补充退出时点、价格窗口和授权意见。']],
+      'compare':[['财务与同业比较',numbers],['可比性限制','示例样本的业务构成及周期不同，须复核财务口径和样本选择。'],['补充核验',`${broker}\n\n${risks}`]]
+    };
+    return `# ${title}\n\n截至 ${asOf} · 演示样本｜初稿待人工复核\n\n${sectionsByTemplate[template].map(([section,value],i)=>`## ${i+1}. ${section}\n\n${Array.isArray(value)?value.join('\n'):value}`).join('\n\n')}`;
+  }
+
+  pages.research = () => {
+    const c = active();
+    const choices = [['finance','财务与对标'],['kpi','经营 KPI'],['broker','研报追踪'],['industry','行业研报'],['report','报告工作台']];
+    const view = {finance:financialPage,kpi:kpiPage,broker:brokerPage,industry:industryPage,report:reportPage}[state.researchTab];
+    const control = `<label class="field res-company"><span>研究主体</span><select data-action="res-select-company">${companyOptions(state.company)}</select></label>`;
+    return `${pageHeader('投研赋能','汇总财务、预算和卖方观点，形成可追溯的投研初稿。',control)}<div class="res-benchmark-status"><span><strong>${e(c.full)}</strong> <span class="muted">${e(c.sector)}</span></span><span class="res-status-right">${badge('演示样本','neutral')}${button('查看主体尽调','go-due',state.company)}</span></div>${tabset(choices,state.researchTab,'research-tab','投研功能')}<div class="stack res-view">${view()}</div>`;
+  };
+
+  function ownershipPage() {
+    const c = selected(), total = c.shares.reduce((n,x)=>n*x/100,100);
+    return `<div class="grid-2 res-ownership-layout"><section class="panel">${head('三层股权穿透','从被投主体逐层上溯，展示持股链及关联企业。',source('owner'))}<div class="panel-body"><div class="res-own-tree"><div class="res-own-root"><strong>${e(c.name)}</strong><small>被投主体</small></div>${c.holdings.map((name,i)=>`<div class="res-own-tier"><span>第 ${i+1} 层 · ${c.shares[i]}%</span><div><strong>${e(name)}</strong><small>${['直接股东','上层持股企业','最终受益人线索'][i]}</small></div></div>`).join('')}</div><div class="res-footnote">此路径间接持股约 ${fp(total)}%，以层级持股比例连乘计算。</div></div></section>
+      <section class="panel">${head('工商信息与关联主体','用于识别历史变动与关联方。')}<div class="panel-body stack"><div class="detail-grid"><div><span class="muted">成立日期</span><strong>${c.since}</strong></div><div><span class="muted">主体地区</span><strong>${e(c.region)}</strong></div><div><span class="muted">实控人线索</span><strong>${e(c.owner)}</strong></div><div><span class="muted">项目属性</span><strong>${e(c.stage)}</strong></div></div><div class="res-callout"><strong>最近一次历史股权变动</strong><p>${e(c.change)}</p></div><div class="res-callout"><strong>关联企业</strong><p>${c.associates.map(x=>e(x)).join('、')}</p></div></div></section></div>`;
+  }
+
+  function overlapPage() {
+    const c = selected();
+    const overlaps = Object.values(c.counterparties).flat().filter(x => c.associates.includes(x));
+    return `<section class="panel">${head('前五客户与供应商核验',`根据标准化名称与关联企业名单做交叉比对，命中 ${overlaps.length} 条需核验记录。`,source('supply'))}<div class="table-wrap"><table class="data-table"><thead><tr><th>名单类型</th><th>位次</th><th>企业</th><th>核验结果</th><th>关系线索</th></tr></thead><tbody>${Object.entries(c.counterparties).map(([kind,list])=>list.map((name,i)=>{const overlap = c.associates.includes(name);return `<tr><td>${kind}</td><td>${i+1}</td><td><strong>${e(name)}</strong></td><td>${overlap?badge('疑似重叠','orange'):badge('未命中','neutral')}</td><td>${overlap ? '股权穿透关联企业' : '—'}</td></tr>`;}).join('')).join('')}</tbody></table></div></section>`;
+  }
+
+  function riskPage() {
+    const list = selected().risks.map((item,i)=>[...item,i]).filter(item=>state.riskFilter === '全部' || item[3] === state.riskFilter);
+    const filters = ['全部','行政处罚','民事诉讼','失信执行'];
+    return `<section class="panel">${head('主体和实控人负面扫描','2026-06-14 至 2026-09-14 · 公开信息演示窗口',source('risk'))}<div class="panel-body toolbar">${filters.map((filter,i)=>button(filter,'risk-filter',String(i),filter===state.riskFilter?'primary':'ghost')).join('')}</div>${list.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>记录日期</th><th>涉及方</th><th>风险线索</th><th>类别</th><th>核实状态</th><th>操作</th></tr></thead><tbody>${list.map(item=>`<tr><td>${item[0]}</td><td>${item[1]}</td><td><strong>${e(item[2])}</strong></td><td>${item[3]}</td><td>${badge(item[4],'orange')}</td><td>${button('查看详情','risk-detail',String(item[6]))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="panel-body empty res-empty"><strong>当前筛选无演示记录</strong><span>需要进一步核验公开数据覆盖与更新时间。</span></div>`}</section>`;
+  }
+
+  function dueReportPage() {
+    const r = state.dueReports[state.selected];
+    return `<section class="panel">${head('主体尽调报告',r?`${r.id} · ${asOf} · 演示记录`:'汇总关系穿透、关联交易线索、风险扫描及后续核验事项。',r?button('下载 Markdown','download-due','','primary'):button('生成尽调报告','create-due','','primary'))}<div class="panel-body stack">${r?`<pre class="res-readable">${e(r.text)}</pre><div class="toolbar">${source('owner','持股链来源')}${source('supply','前五名单来源')}${source('risk','负面记录来源')}${button('关联到投研组稿','go-report',state.selected)}</div>`:`<div class="empty res-empty"><strong>当前主体暂无尽调报告</strong><span>生成后可下载，也可在投研报告中引用。</span></div>`}</div></section>`;
+  }
+
+  pages.diligence = () => {
+    const c = selected(), choices = [['ownership','股权穿透'],['overlap','关联交易核验'],['risk','近三个月负面'],['report','尽调报告']];
+    const view = {ownership:ownershipPage,overlap:overlapPage,risk:riskPage,report:dueReportPage}[state.diligenceTab];
+    const matches = Object.entries(companies).filter(([key,co])=>!state.search || `${co.full} ${co.name} ${co.sector}`.includes(state.search));
+    return `${pageHeader('企业尽调','核验被投主体的持股、潜在关联交易及公开风险线索。',button('生成尽调报告','create-due','','primary','file'))}
+      <section class="panel res-due-search">${head('主体查询','输入主体名称或所属行业进行查询。',badge('演示数据','neutral'))}<div class="panel-body"><form class="res-search-form" data-action="res-search"><label class="field"><span class="res-sr">企业名称或行业</span><input name="query" type="search" value="${e(state.search)}" placeholder="搜索企业名称或行业，例如 华东智造"></label><button class="btn primary" type="submit">查询主体</button>${state.search?button('清空','clear-search'):''}</form><div class="toolbar res-company-results">${matches.map(([key,co])=>button(co.name,'select-due',key,state.selected===key?'primary':'ghost')).join('')}</div>${matches.length?'':`<div class="empty res-empty">没有匹配的演示主体，请修改关键词。</div>`}</div></section>
+      <div class="res-benchmark-status"><span><strong>${e(c.full)}</strong> <span class="muted">${e(c.sector)}</span></span><span class="res-status-right">${badge(c.risks.length ? `${c.risks.length} 项待核验线索`:'无演示风险记录',c.risks.length?'orange':'neutral')}${button('查看投研','go-research',state.selected)}</span></div>
+      ${tabset(choices,state.diligenceTab,'diligence-tab','企业尽调功能')}<div class="stack res-view">${view()}</div>`;
+  };
+
+  function researchSection(tab) { state.researchTab = tab; render(); }
+  function diligenceSection(tab) { state.diligenceTab = tab; render(); }
+  function selectDue(id, tab = 'ownership') {
+    state.selected = id;
+    state.riskFilter = '全部';
+    state.diligenceTab = tab;
+  }
+  function localSave() {
+    try { localStorage.setItem('ct-research-v2',JSON.stringify({reports:state.reports, dueReports:state.dueReports, scratch:state.scratch, peers:state.peers})); }
+    catch (_) { return; }
+  }
+  try {
+    const stored = JSON.parse(localStorage.getItem('ct-research-v2') || '{}');
+    for (const key of ['reports','dueReports','scratch','peers']) if (stored[key]) state[key] = stored[key];
+  } catch (_) { /* A blocked storage origin still supports the current session. */ }
+
+  actions['res-research-tab'] = el => researchSection(el.dataset.id);
+  actions['res-industry-search'] = (form,evt) => {
+    evt.preventDefault();
+    state.industryQuery = form.elements.keyword.value.trim();
+    state.industryArea = form.elements.area.value;
+    render();
+  };
+  actions['res-industry-clear'] = () => { state.industryQuery = ''; state.industryArea = '全部'; render(); };
+  actions['res-industry-detail'] = el => {
+    const report = industryReports.find(entry=>entry.id===el.dataset.id);
+    if (!report) return;
+    const [label,tone,accessNote] = industryAccess[report.access];
+    showDialog({title:report.title,body:`<div class="stack"><div class="detail-grid"><div><span class="muted">发布机构 / 日期</span><strong>${e(report.provider)} · ${report.date}</strong></div><div><span class="muted">研究领域</span><strong>${e(report.area)}</strong></div></div><div>${badge(label,tone)}</div><p>${e(accessNote)}</p>${report.excerpt?`<div class="res-callout"><strong>演示摘录</strong><p>${e(report.excerpt)}</p></div>`:''}<label class="field"><span>引用信息</span><input readonly value="${e(`[${report.id}] ${report.provider}，《${report.title}》，${report.date}，演示样例`)}"></label></div>`});
+  };
+  actions['res-diligence-tab'] = el => diligenceSection(el.dataset.id);
+  actions['res-select-company'] = el => { state.company = el.value; render(); };
+  actions['res-metric'] = el => { state.metric = el.value; render(); };
+  actions['res-company'] = el => { state.company = el.dataset.id; render(); };
+  actions['res-select-due'] = el => { selectDue(el.dataset.id); render(); };
+  actions['res-clear-search'] = () => { state.search = ''; render(); };
+  actions['res-go-due'] = el => {
+    const id = el.dataset.id;
+    state.search = '';
+    selectDue(id,state.dueReports[id]?'report':'ownership');
+    navigate('diligence');
+  };
+  actions['res-go-research'] = el => {
+    state.company = el.dataset.id;
+    state.researchTab = 'finance';
+    navigate('research');
+  };
+  actions['res-go-report'] = el => {
+    state.company = el.dataset.id;
+    state.researchTab = 'report';
+    navigate('research');
+  };
+  actions['res-search'] = (form,evt) => {
+    evt.preventDefault();
+    state.search = form.elements.query.value.trim();
+    const results = Object.entries(companies).filter(([key,c]) => `${c.full} ${c.name} ${c.sector}`.includes(state.search));
+    if (state.search && results.length === 1) selectDue(results[0][0]);
+    render();
+  };
+  actions['res-peers'] = () => showDialog({title:'选择同业对照样本',body:`<form class="stack" data-action="res-save-peers"><p class="muted">选择用于 2023–2025 年 ROE 比较的演示主体。</p>${Object.entries(companies).filter(([id])=>id!==state.company).map(([id,c])=>`<label class="res-check"><input type="checkbox" name="peer" value="${id}"${state.peers.includes(id)?' checked':''}><span><strong>${e(c.name)}</strong><small>${e(c.sector)}</small></span></label>`).join('')}<button class="btn primary" type="submit">应用同业样本</button></form>`});
+  actions['res-save-peers'] = (form,evt) => {
+    evt.preventDefault();
+    state.peers = [state.company,...new FormData(form).getAll('peer')];
+    localSave(); closeDialog(); render();
+  };
+
+  actions['res-edit-kpi'] = () => showDialog({title:'录入财务简报数据',wide:true,body:`<form class="stack" data-action="res-save-kpi"><p class="muted">可逐项录入，或粘贴形如“营收 11.8 亿元，净利润 1.04 亿元，经营性现金流 1.26 亿元”的简报文本，提取后人工复核。预算与实际单位均为亿元。</p><label class="field"><span>简报文本</span><textarea name="brief" rows="3" placeholder="营收 11.8 亿元，净利润 1.04 亿元，经营性现金流 1.26 亿元"></textarea></label><div class="toolbar">${button('提取实际数据','extract-kpi')}</div><div class="res-kpi-form">${availableKpi().map(([budget,actual],i)=>`<div class="res-kpi-field"><strong>${dimensions[i]}</strong><label class="field"><span>阶段预算</span><input name="budget${i}" type="number" step="any" value="${budget}" required></label><label class="field"><span>实际数据</span><input name="actual${i}" type="number" step="any" value="${actual}" required></label></div>`).join('')}</div><button class="btn primary" type="submit">确认并比对</button></form>`});
+  actions['res-extract-kpi'] = el => {
+    const form = el.closest('form'), text = form.elements.brief.value.replace(/−/g,'-');
+    const patterns = ['营业收入|营收','归母净利润|净利润','经营活动现金流净额|经营性现金流|经营现金流'];
+    let matches = 0;
+    patterns.forEach((pattern,i) => {
+      const match = text.match(new RegExp(`(?:${pattern})\\s*(?:为|达|[:：=])?\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*(亿元|万元|元)?`));
+      if (!match) return;
+      const scale = {亿元:1,万元:10000,元:100000000}[match[2]] || 1;
+      form.elements[`actual${i}`].value = Number(match[1])/scale;
+      matches++;
+    });
+    toast(matches ? `已提取 ${matches} 项，请核对后确认` : '未识别到预设财务指标，请按示例格式录入');
+  };
+  actions['res-save-kpi'] = (form,evt) => {
+    evt.preventDefault();
+    state.scratch[state.company] = dimensions.map((_,i) => [form.elements[`budget${i}`].valueAsNumber, form.elements[`actual${i}`].valueAsNumber]);
+    localSave(); closeDialog(); render(); toast('预算偏差已重新计算');
+  };
+
+  actions['res-build-report'] = (form,evt) => {
+    evt.preventDefault();
+    const template = form.elements.template.value;
+    const old = state.reports[state.company];
+    function replaceDraft() {
+      state.template = template;
+      state.reports[state.company] = {template,text:buildReportText(template)};
+      localSave(); render(); toast('已生成报告初稿');
+    }
+    if (!old) { replaceDraft(); return; }
+    showDialog({title:'重新生成报告初稿',body:`<p>重新生成会以当前数据替换已生成的报告内容。</p>`,footer:`${button('保留当前报告','dismiss')}${button('重新生成','replace-report',template,'primary')}`});
+  };
+  actions['res-replace-report'] = el => {
+    state.template = el.dataset.id;
+    state.reports[state.company] = {template:state.template,text:buildReportText(state.template)};
+    localSave(); closeDialog(); render(); toast('已重新生成报告初稿');
+  };
+  actions['res-dismiss'] = () => closeDialog();
+  actions['res-save-report'] = (form,evt) => {
+    evt.preventDefault();
+    state.reports[state.company].text = form.elements.draft.value;
+    localSave(); toast('投研报告已保存');
+  };
+  actions['res-download-report'] = el => {
+    const report = state.reports[state.company];
+    if (report) downloadText(`${active().name}-${templateNames[report.template]}.md`,el.closest('form').elements.draft.value);
+  };
+
+  actions['res-risk-filter'] = el => { state.riskFilter = ['全部','行政处罚','民事诉讼','失信执行'][Number(el.dataset.id)]; render(); };
+  actions['res-risk-detail'] = el => {
+    const item = selected().risks[el.dataset.id];
+    if (!item) return;
+    showDialog({title:item[2],body:`<div class="stack"><div class="detail-grid"><div><span class="muted">日期</span><strong>${item[0]}</strong></div><div><span class="muted">涉及方 / 类型</span><strong>${item[1]} / ${item[3]}</strong></div></div><p>${e(item[5])}</p>${source('risk','查看扫描口径')}</div>`});
+  };
+  actions['res-create-due'] = () => {
+    const c = selected(), id = `DD-20260914-${{east:'01',yuan:'02',yun:'03'}[state.selected]}`;
+    const overlap = Object.values(c.counterparties).flat().filter(x=>c.associates.includes(x));
+    const risks = c.risks.map(item=>`- ${item[0]}｜${item[1]}｜${item[2]}：${item[5]}`).join('\n');
+    const lines = [`# ${c.full}｜主体尽调报告`,`${id} · ${asOf} · 演示记录`, '## 1. 主体与股权',`成立于 ${c.since}。股权链为 ${[c.name,...c.holdings].join(' ← ')}，逐层持股比例 ${c.shares.map(x=>`${x}%`).join(' / ')}。历史股权变动：${c.change} [DD-OWN]`, '## 2. 交易对手交叉核验',`${overlap.length ? `前五客户及供应商名单命中 ${overlap.length} 个名称：${overlap.join('、')}。` : '当前演示名单未命中重叠名称。'} 需进一步核验名称、工商识别信息及关联交易披露。[DD-SUPPLY]`, '## 3. 近三个月负面线索',`${risks || '当前演示数据未命中记录，需复核实际公开源覆盖情况。'}\n[DD-RISK]`, '## 4. 下一步核验', '核实交易对手主体、实际控制协议、处罚或诉讼有效文书，并补齐截至审议日的增量风险记录。'];
+    state.dueReports[state.selected] = {id,text:lines.join('\n\n')};
+    localSave(); diligenceSection('report'); toast('主体尽调报告已生成');
+  };
+  actions['res-download-due'] = () => {
+    const report = state.dueReports[state.selected];
+    if (report) downloadText(`${selected().name}-主体尽调报告.md`,report.text);
+  };
+
+  actions['res-evidence'] = el => {
+    const key = el.dataset.id;
+    const item = reportsFromBrokers.find(r=>r[0]===key);
+    if (item) {
+      showDialog({title:`${item[2]}｜研报摘录`,body:`<div class="stack"><div class="detail-grid"><div><span class="muted">发布日期</span><strong>${item[1]}</strong></div><div><span class="muted">观点标签</span><strong>${item[10]}</strong></div></div><p>${item[3]}｜机构研报摘录样例。</p><ol class="res-evidence-list">${item.slice(11).map(x=>`<li>${e(x)}</li>`).join('')}</ol><span class="res-footnote">来源编号 RF-BROKER-${key.slice(1)} · 预测年度 2026 年。</span></div>`});
+      return;
+    }
+    const record = evidenceTypes[key];
+    if (!record) return;
+    const code = {finance:'RF-FIN',budget:'RF-KPI',owner:'DD-OWN',supply:'DD-SUPPLY',risk:'DD-RISK',broker:'RF-BROKER'}[key];
+    showDialog({title:record[0],body:`<div class="stack"><div class="detail-grid"><div><span class="muted">来源类型</span><strong>${e(record[1])}</strong></div><div><span class="muted">数据截止</span><strong>${record[2]}</strong></div></div><p>${e(record[3])}</p><span class="res-footnote">来源编号 ${code} · 演示数据。</span></div>`});
+  };
+}());
+
+
+(function () {
+  'use strict';
+
+  const chains = {
+    'equipment': {name:'高端装备', root:'华东智造', stages:['精密零件','控制及总装','装备及售后服务']},
+    'materials': {name:'先进材料', root:'远浦新材', stages:['化工及复材原料','制材与成型','工业制品应用']},
+    'electric': {name:'新能源设备', root:'云岚电驱', stages:['控制及结构件','电驱系统','终端设备集成']}
+  };
+  const leads = [
+    {id:'S-01',chain:'equipment',side:0,name:'森禾工业',product:'订单融资',score:87,reason:'零件采购订单与交付周期出现阶段性资金需求线索。',verification:'核验采购合同、连续交付记录及回款主体。'},
+    {id:'S-02',chain:'equipment',side:2,name:'卓兴装备',product:'应收账款融资',score:82,reason:'装备供货周期较长，存在账期类产品线索。',verification:'复核应收账款确权、验收节点及资金回收路径。'},
+    {id:'S-03',chain:'materials',side:0,name:'东港复材',product:'订单融资',score:85,reason:'样例台账有持续性采购记录，交付需备货。',verification:'确认订单真实性、历史履约和样例覆盖。'},
+    {id:'S-04',chain:'materials',side:2,name:'山海工程',product:'应收账款融资',score:78,reason:'项目建设形成阶段性验收和结算线索。',verification:'核验项目合同、验收及付款方资信。'},
+    {id:'S-05',chain:'electric',side:0,name:'白塔控制',product:'订单融资',score:89,reason:'样例台账存在配套订单，同时命中关联方名单。',verification:'核验关联关系、交易定价及与独立第三方的可比性。'},
+    {id:'S-06',chain:'electric',side:2,name:'蔚杉智造',product:'应收账款融资',score:80,reason:'样例展示为下游集成客户，有账期需求待核实。',verification:'核验合同支付条件、应收确权和回款能力。'}
+  ];
+  const state = {chain:'equipment',side:'all',work:{}};
+  try { state.work = JSON.parse(localStorage.getItem('ct-supply-v2') || '{}'); } catch (_) { /* continue without persisted data */ }
+
+  const sides = [['all','全部环节'],['0','上游'],['1','中游'],['2','下游']];
+  const status = id => state.work[id] || {owner:'未分配',review:'待核查',note:''};
+  const badgeTone = review => ({已复核:'green',需补资料:'orange',待核查:'neutral'})[review] || 'neutral';
+  const leadButton = id => `<button type="button" class="text-button" data-action="sup-detail" data-id="${id}">查看线索</button>`;
+
+  pages.supply = () => {
+    const active = chains[state.chain];
+    const items = leads.filter(lead=>lead.chain===state.chain && (state.side==='all' || lead.side===Number(state.side)));
+    const controls = `<label class="field">产业链<select data-action="sup-chain">${Object.entries(chains).map(([id,chain])=>`<option value="${id}"${id===state.chain?' selected':''}>${e(chain.name)}</option>`).join('')}</select></label>`;
+    return `${pageHeader('供应链拓客','查看样例产业链、业务线索和人工复核状态。',controls)}
+      <div class="notice">原型扩展模块 · 本轮需求评估表未列为交付范围。以下评分及交易关系均为演示样本。</div>
+      <section class="panel sup-panel"><div class="panel-head"><div><h3>${e(active.name)}产业链</h3><p>样例锚点为 ${e(active.root)}，可按环节筛选关联线索。</p></div>${badge('演示样本','blue')}</div><div class="panel-body sup-stages">${active.stages.map((text,i)=>`<button type="button" class="sup-stage${String(i)===state.side?' selected':''}" data-action="sup-side-toggle" data-id="${i}" aria-pressed="${String(i)===state.side}"><small>${sides[i+1][1]}</small><strong>${e(text)}</strong><span>${i===1?`锚点 · ${e(active.root)}`:`${leads.filter(lead=>lead.chain===state.chain&&lead.side===i).length} 条样例线索`}</span></button>`).join('')}</div></section>
+      <section class="panel sup-panel"><div class="panel-head"><div><h3>拓客线索</h3><p>线索分配和复核记录保存于当前浏览器。</p></div><label class="field">按环节筛选<select data-action="sup-side">${sides.map(([id,label])=>`<option value="${id}"${id===state.side?' selected':''}>${e(label)}</option>`).join('')}</select></label></div>${items.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>企业</th><th>环节</th><th>产品场景</th><th>线索评分</th><th>负责人</th><th>复核状态</th><th>操作</th></tr></thead><tbody>${items.map(lead=>{const task=status(lead.id);return `<tr><td><strong>${e(lead.name)}</strong></td><td>${sides[lead.side+1][1]}</td><td>${e(lead.product)}</td><td>${badge(`${lead.score} / 100`,'blue')}</td><td>${e(task.owner)}</td><td>${badge(task.review,badgeTone(task.review))}</td><td>${leadButton(lead.id)}</td></tr>`;}).join('')}</tbody></table></div>`:`<div class="empty">该链条环节没有可用的演示线索。</div>`}</section>`;
+  };
+  actions['sup-chain'] = el => { state.chain=el.value; state.side='all'; render(); };
+  actions['sup-side'] = el => { state.side=el.value; render(); };
+  actions['sup-side-toggle'] = el => { state.side=state.side===el.dataset.id?'all':el.dataset.id; render(); };
+  actions['sup-detail'] = el => {
+    const lead = leads.find(entry=>entry.id===el.dataset.id);
+    if (!lead) return;
+    const task = status(lead.id);
+    showDialog({title:`${lead.name}｜线索详情`,body:`<form id="sup-review" class="stack" data-action="sup-review" data-id="${lead.id}"><div class="detail-grid"><div><span class="muted">线索编号 / 评分</span><strong>${lead.id} / ${lead.score}</strong></div><div><span class="muted">候选产品场景</span><strong>${e(lead.product)}</strong></div></div><p><strong>线索依据</strong> ${e(lead.reason)}</p><p><strong>人工核验事项</strong> ${e(lead.verification)}</p><div class="form-grid"><label class="field">演示负责人<select name="owner">${['未分配','投资经理','投研分析师','风控合规'].map(value=>`<option${value===task.owner?' selected':''}>${value}</option>`).join('')}</select></label><label class="field">复核状态<select name="review">${['待核查','需补资料','已复核'].map(value=>`<option${value===task.review?' selected':''}>${value}</option>`).join('')}</select></label></div><label class="field">复核意见<textarea name="note" rows="3" maxlength="500">${e(task.note)}</textarea></label><p class="notice">该状态记录线索核查进展。融资申请及审批需在实际业务系统办理。</p></form>`,footer:'<button type="submit" form="sup-review" class="btn primary">保存复核记录</button>'});
+  };
+  actions['sup-review'] = (form,evt) => {
+    evt.preventDefault();
+    const entry = new FormData(form);
+    state.work[form.dataset.id] = {owner:String(entry.get('owner')),review:String(entry.get('review')),note:String(entry.get('note')).trim()};
+    try { localStorage.setItem('ct-supply-v2',JSON.stringify(state.work)); } catch (_) { /* this session keeps the record */ }
+    closeDialog(); render(); toast('线索复核记录已保存');
+  };
+}());
+
+
+init();
+</script>
+</body>
+</html>
