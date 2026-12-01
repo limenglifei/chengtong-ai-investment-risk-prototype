@@ -1,0 +1,53 @@
+.op-page { display:grid; gap:20px; min-width:0 }
+.op-page h1, .op-page h2, .op-page h3, .op-page p { margin:0 }
+.op-page h1 { font-size:clamp(25px,2.6vw,34px); letter-spacing:-.05em; line-height:1.3 }
+.op-page h2,.op-dialog h3 { font-size:18px; line-height:1.5 }
+.op-page h3 { font-size:16px }
+.op-title p,.op-explain,.op-caption { color:#596982; line-height:1.7 }
+.op-title p { margin-top:6px; font-size:15px }
+.op-tabs { display:flex; gap:4px; border-bottom:1px solid #dce3ed; overflow-x:auto }
+.op-tabs button { color:#4c5c74; background:transparent; padding:10px 16px 12px; white-space:nowrap; border:0; border-bottom:3px solid transparent; font:inherit; cursor:pointer }
+.op-tabs button.active { border-color:#2863cb; color:#1b4f9e; font-weight:700 }
+.op-box { border:1px solid #dde4ee; background:white; border-radius:12px; padding:22px; min-width:0 }
+.op-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.op-stat { border:1px solid #dde4ee; border-radius:10px; background:white; padding:15px 19px }
+.op-stat span { display:block; color:#586a84; font-size:14px }
+.op-stat strong { display:block; font-size:25px; margin-top:6px; color:#172f52; font-variant-numeric:tabular-nums }
+.op-head,.op-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.op-head { justify-content:space-between; margin-bottom:15px }
+.op-cols { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:16px; align-items:start }
+.op-stack,.op-dialog { display:grid; gap:13px }
+.op-note,.op-result { background:#f4f7fb; border:1px solid #e0e7f1; border-radius:8px; padding:12px 14px; color:#3c506c; overflow-wrap:anywhere; line-height:1.65 }
+.op-result p { margin:5px 0 0 }
+.op-meta { color:#5f728d; font-size:13px; line-height:1.65 }
+.op-badge { background:#e8eff9; color:#2d5c9d; border-radius:5px; padding:3px 8px; font-size:13px; font-weight:600; white-space:nowrap }
+.op-badge.warn { color:#965300; background:#fff0d6 }
+.op-badge.ok { color:#126955; background:#e2f4ed }
+.op-scroll { overflow:auto }
+.op-page table { width:100%; font-size:14px; text-align:left; border-collapse:collapse }
+.op-page th { background:#f5f7fa; font-weight:600; color:#55667e }
+.op-page th,.op-page td { padding:11px 10px; border-bottom:1px solid #e5eaf1; white-space:nowrap }
+.op-page td b,.op-page td small { display:block }
+.op-page td small { white-space:normal }
+.op-link { cursor:pointer; font:inherit; border:0; padding:4px 0; color:#2259aa; background:transparent }
+.op-link:hover { text-decoration:underline }
+.op-page label,.op-dialog label { display:grid; gap:6px; font-weight:600; font-size:14px; color:#344860 }
+.op-page input:not([type=checkbox]),.op-page select,.op-page textarea,.op-dialog input,.op-dialog textarea,.op-dialog select { box-sizing:border-box; width:100%; padding:10px 12px; border:1px solid #cfd9e6; border-radius:7px; background:white; color:#172f4c; font:inherit; min-width:0 }
+.op-page textarea,.op-dialog textarea { resize:vertical; line-height:1.65; font-size:15px; font-weight:400 }
+.op-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.op-list { border-top:1px solid #e3e9f0 }
+.op-entry { padding:13px 0; border-bottom:1px solid #e3e9f0; display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
+.op-entry h3,.op-entry p { margin-bottom:4px }
+.op-entry p,.op-entry small { font-size:14px; color:#586b83; line-height:1.6 }
+.op-entry .btn { flex-shrink:0 }
+.op-doc { min-height:220px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; font-size:15px }
+.op-find { color:#8d4127; background:#fff6ee; border-left:3px solid #d18b44; padding:12px; border-radius:4px }
+.op-find strong { display:block }
+.op-extract .op-caption { font-size:14px }
+.op-mail { font:inherit; width:100%; text-align:left; cursor:pointer; border:1px solid #dde4ee; background:white; border-radius:8px; color:#243b58; padding:14px }
+.op-mail[aria-pressed=true] { background:#edf3fd; border-color:#8aaee9 }
+.op-mail span,.op-mail b { display:block }
+.op-mail span { font-size:13px; color:#596e8c; margin:6px 0 0 }
+.op-empty { color:#65768b; padding:20px 0; text-align:center }
+@media(max-width:1000px){.op-cols{grid-template-columns:1fr}}
+@media(max-width:650px){.op-box{padding:15px}.op-stat{padding:12px}.op-stat strong{font-size:20px}.op-tabs button{padding:9px 10px}.op-row{grid-template-columns:1fr}.op-stats{gap:6px}}
