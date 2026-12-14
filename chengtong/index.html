@@ -76,8 +76,8 @@
                 <label class="block text-sm font-medium text-primary-100 mb-1">密码</label>
                 <input type="password" id="password" autocomplete="off" value="password" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="请输入密码"/>
             </div>
-            <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-400 hover:to-primary-500 text-white font-semibold rounded-lg shadow-lg transform transition hover:scale-[1.02]">
-                <i class="fas fa-sign-in-alt mr-2"></i>登录
+            <button id="loginSubmit" type="submit" disabled class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-400 hover:to-primary-500 text-white font-semibold rounded-lg shadow-lg transform transition hover:scale-[1.02]">
+                <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i><span id="loginCaption">正在加载工作台…</span>
             </button>
         </form>
         <div class="mt-6 text-center text-xs text-primary-300">
@@ -2038,7 +2038,7 @@ function backToDueDiligence() {
 <script src="./task-description.js?v=20261214-minute-hint"></script>
 <script src="./workflows.js?v=20261214-exit-price"></script>
 <script src="./reader.js?v=20261214-industry-report"></script>
-<script src="./app.js?v=20261214-source-chat"></script>
+<script src="./app.js?v=20261214-login-ready"></script>
 <script src="./monitoring.js?v=20261214-exit-price"></script>
 <script src="./monitoring-fx.js?v=20261214-convert"></script>
 <script src="./monitoring-events.js?v=20261214-dates"></script>

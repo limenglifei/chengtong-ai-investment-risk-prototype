@@ -210,6 +210,8 @@ function escapeMarkup(value) {
         try{sessionStorage.setItem('ct.platform.open','1');}catch{}
         id('loginScreen').classList.add('hidden');id('mainApp').classList.remove('hidden');render();
     });
+    id('loginCaption').textContent='登录';
+    id('loginSubmit').disabled=false;
     try { if(sessionStorage.getItem('ct.platform.open')==='1'){id('loginScreen').classList.add('hidden');id('mainApp').classList.remove('hidden');} } catch {}
     render();
 })();
