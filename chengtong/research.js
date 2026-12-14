@@ -1,0 +1,458 @@
+/* Interactive writing workspace and knowledge assets, using the original page controls. */
+(() => {
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const value = id => byId(id).value.trim();
+    const option = id => byId(id).selectedOptions[0].textContent;
+    const node = (tag, text, className) => {
+        const el = document.createElement(tag);
+        if (text !== undefined) el.textContent = text;
+        if (className) el.className = className;
+        return el;
+    };
+    const labelButton = (label, callback) => {
+        const button = node('button', label, 'px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium hover:bg-primary-100');
+        button.type = 'button';
+        button.addEventListener('click', callback);
+        return button;
+    };
+    function makeClickable(el, callback) {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+        el.addEventListener('click', callback);
+        el.addEventListener('keydown', e => {
+            if (e.target === el && ['Enter',' '].includes(e.key)) {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    }
+    const style = node('style');
+    style.textContent = `
+    .work-outline {width:100%;padding:.55rem .75rem;border:1px solid #cbd5e1;border-radius:.5rem;background:transparent;color:inherit}
+    .work-details {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem 1.5rem;padding:1rem 0;font-size:.9rem}
+    .work-details dt {color:#64748b}.work-details dd {margin:0;overflow-wrap:anywhere}
+    #reportEditor table {border-collapse:collapse;width:100%;margin:1em 0}
+    #reportEditor td,#reportEditor th {border:1px solid #cbd5e1;padding:.4em}
+    #page-knowledgeBase .tab-btn[aria-pressed=true] {border-bottom:2px solid currentColor;color:#2563eb}
+    .work-asset[role=button]:focus-visible,.template-card[role=button]:focus-visible {outline:2px solid #2563eb;outline-offset:3px}
+    @media(max-width:800px) {#smart-step4>div[style] {height:auto!important;display:block!important}
+    #reportEditor {min-height:18rem;max-height:65vh}#kbResults {max-height:12rem}
+    #page-knowledgeBase input[placeholder="搜索资产..."] {min-width:0;width:7.5rem}
+    #page-knowledgeBase .tab-btn {white-space:nowrap;padding:.25rem}}
+    `;
+    document.head.append(style);
+
+    const plans = {
+        'industry-weekly': ['市场表现与本周事件','供需与价格跟踪','下周关注事项'],
+        'company-deep': ['业务结构与竞争格局','财务表现与估值假设','投资逻辑与验证事项'],
+        'financial-review': ['收入及利润变动','现金流与资产质量','关键指标与风险'],
+        'peer-benchmark': ['样本与比较口径','经营表现与估值对比','差异原因与后续核验'],
+        'post-investment': ['项目进展与里程碑','经营及财务监控','风险事项与退出安排'],
+        'ipo-analysis': ['发行主体与上市路径','业绩质量及可比估值','审核关注点与发行窗口']
+    };
+    const guidance = {
+        'industry-weekly': ['记录本周的重要事件及其影响范围，标明信息发布日期。','对照供给、需求和价格变化，注明统计期间与数据口径。','把待披露数据、行业会议及公司公告列入跟踪清单。'],
+        'company-deep': ['梳理主营业务、客户结构和主要竞争者，逐项附上披露来源。','对齐历史财报的收入、利润和自由现金流口径，列明估值假设。','分别记录支撑判断的证据、反例与后续验证时间。'],
+        'financial-review': ['以可比期间财报为依据，区分产品结构、价格及销量因素。','核对经营现金流与净利润差异，梳理应收账款和存货变化。','列示需核验的指标及同比、环比比较口径。'],
+        'peer-benchmark': ['确认样本所属行业、会计期间、币种及数据来源。','按选定维度对齐各家披露口径，缺失数据留待补充。','区分业务结构与周期因素，记录验证差异所需的材料。'],
+        'post-investment': ['回顾上一期计划，按企业披露和项目访谈核对里程碑。','结合预算与实际结果解释指标变动，注明期间和审计口径。','记录风险负责人、应对措施和下次检查日期。'],
+        'ipo-analysis': ['整理发行主体、拟上市市场及披露进度，记录已取得文件。','核对报告期利润、现金流与同行业样本的估值口径。','以公开问询与公司披露为依据，逐项记录尚待确认的问题。']
+    };
+    let templateType;
+    let editorSource = 'smart';
+    const editor = byId('reportEditor');
+    const stage = byId('smart-step4');
+    const templates = all('.template-card');
+    for (const card of templates) {
+        const key = card.getAttribute('onclick').match(/'([^']+)'/)[1];
+        card.dataset.template = key;
+        card.removeAttribute('onclick');
+        makeClickable(card, () => window.selectTemplate(key));
+    }
+    window.selectTemplate = key => {
+        if (!plans[key]) return;
+        templateType = key;
+        for (const card of templates) {
+            const active = card.dataset.template === key;
+            card.setAttribute('aria-pressed', String(active));
+            for (const cls of ['border-primary-400','bg-primary-50','dark:bg-primary-900/20']) card.classList.toggle(cls, active);
+        }
+        byId('template-form').classList.toggle('hidden', key === 'peer-benchmark');
+        byId('benchmark-form').classList.toggle('hidden', key !== 'peer-benchmark');
+        byId('benchPeerDropdown').classList.add('hidden');
+    };
+    function smartStep(step) {
+        byId('panel-smart').append(stage);
+        for (let i = 1; i <= 4; i++) {
+            byId('smart-step'+i).classList.toggle('hidden', i !== step);
+            const indicator = byId('step'+i+'-indicator');
+            indicator.classList.remove('step-active','step-pending','step-completed');
+            indicator.classList.add(i === step ? 'step-active' : i < step ? 'step-completed' : 'step-pending');
+            if (i < 4) {
+                byId('line'+i).classList.toggle('bg-primary-500', i < step);
+                byId('line'+i).classList.toggle('bg-secondary-200', i >= step);
+                byId('line'+i).classList.toggle('dark:bg-secondary-600', i >= step);
+            }
+        }
+        byId('step-label').textContent = ['输入主题','反向确认','确认大纲','编辑报告'][step-1];
+    }
+    window.aiAnalyzeIntent = () => {
+        if (!value('smartTopic')) { byId('smartTopic').focus(); return; }
+        smartStep(2);
+        byId('aiIntentSummary').textContent = '本次研究主题为「'+value('smartTopic')+'」。请确认目标读者、分析方法与目标篇幅后生成可编辑大纲。';
+    };
+    window.backToStep1 = () => smartStep(1);
+    window.backToStep2 = () => smartStep(2);
+    window.generateOutline = () => {
+        smartStep(3);
+        const outline = byId('outlineContainer');
+        outline.replaceChildren();
+        const sections = ['研究范围与核心问题', value('smartTopic')+'的事实与证据', option('confirmMethod')+'与情景假设','风险因素与后续跟踪'];
+        sections.forEach((title, index) => {
+            const label = node('label','第 '+(index+1)+' 节','block text-xs text-secondary-500');
+            const input = node('input',undefined,'work-outline');
+            input.value = title;
+            label.append(input);
+            outline.append(label);
+        });
+    };
+    const originModeSwitch = window.switchWriteMode;
+    window.switchWriteMode = mode => {
+        originModeSwitch(mode);
+        if (mode === 'smart' && stage.parentNode !== byId('panel-smart')) {
+            smartStep(1);
+            templates[0].parentElement.classList.remove('hidden');
+            if (templateType) window.selectTemplate(templateType);
+        }
+    };
+    function closeReport() {
+        if (editorSource === 'template') {
+            smartStep(1);
+            originModeSwitch('template');
+            templates[0].parentElement.classList.remove('hidden');
+            window.selectTemplate(templateType);
+        } else {
+            smartStep(3);
+        }
+    }
+    const actions = stage.querySelector('button').parentElement;
+    actions.prepend(labelButton('返回写作',closeReport));
+    function showReport(title, meta, sections, notes, peers) {
+        if (editorSource === 'smart') smartStep(4);
+        else {
+            byId('panel-template').append(stage);
+            templates[0].parentElement.classList.add('hidden');
+            ['template-form','benchmark-form'].forEach(id => byId(id).classList.add('hidden'));
+            stage.classList.remove('hidden');
+        }
+        editor.replaceChildren(node('h1',title),node('p',meta));
+        if (notes) editor.append(node('h2','研究要点'),node('p',notes));
+        sections.forEach(([heading, text], i) => {
+            editor.append(node('h2',(i+1)+'. '+heading),node('p',text));
+            if (peers && i===1) editor.append(createTable([['对标企业','比较维度','数据及来源'],...peers.map(peer => [peer,notes,'待补充'])]));
+        });
+        editor.append(node('p','本地生成的研究草稿，数值及结论需补充来源并经核验。'));
+        stage.scrollIntoView({block:'start'});
+    }
+    function generateTemplate(benchmark) {
+        const key = benchmark ? 'peer-benchmark' : templateType;
+        if (!plans[key]) return;
+        const titleId = benchmark ? 'benchTitle' : 'templateTitle';
+        const title = value(titleId);
+        const subject = value(benchmark ? 'benchTarget' : 'templateSubject');
+        const points = value(benchmark ? 'benchPoints' : 'templatePoints');
+        const peers = benchmark && all('#benchPeerDropdown input:checked').map(cb => cb.value);
+        if (!title) { alert('请填写报告标题'); byId(titleId).focus(); return; }
+        if (benchmark && (!subject || !peers.length || !points)) { alert('请填写标的公司、选择对标公司并说明比较维度'); return; }
+        const name = templates.find(card=>card.dataset.template===key).querySelector('h4').textContent;
+        editorSource = 'template';
+        showReport(title,name+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),plans[key].map((heading,i)=>[heading,guidance[key][i]]),points,peers);
+    }
+    window.generateTemplateReport = () => generateTemplate(false);
+    window.generateBenchmarkReport = () => generateTemplate(true);
+    window.generateSmartReport = () => {
+        const headings = all('#outlineContainer input').map(input=>input.value.trim()).filter(Boolean);
+        if (!headings.length) { alert('请至少保留一个章节标题'); return; }
+        const paragraphs = ['界定研究对象、比较基准及时间范围，列出需要回答的关键问题。','从披露文件、会议纪要和知识库中选取证据，区分已知事实与待核验信息。','按所选方法列出分析假设、敏感变量及替代解释。','将关键风险与跟踪指标对应，明确补充材料和下次复核事项。'];
+        editorSource = 'smart';
+        showReport(value('smartTopic'),[option('confirmAudience'),option('confirmStyle'),option('confirmMethod'),'目标 '+value('confirmWords')+' 字'].join(' · '),headings.map((heading,i)=>[heading,paragraphs[i%paragraphs.length]]));
+    };
+    function createTable(rows) {
+        const table = node('table');
+        rows.forEach((cells,i) => {
+            const tr = node('tr');
+            cells.forEach(content=>tr.append(node(i ? 'td' : 'th',content)));
+            table.append(tr);
+        });
+        return table;
+    }
+    let selectionRange = null;
+    document.addEventListener('selectionchange',()=>{
+        const sel = getSelection();
+        if (sel.rangeCount && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) selectionRange = sel.getRangeAt(0).cloneRange();
+    });
+    function restoreSelection() {
+        editor.focus();
+        let range = selectionRange?.cloneRange();
+        if (!range || !editor.contains(range.commonAncestorContainer)) {
+            range = document.createRange();
+            range.selectNodeContents(editor);
+            range.collapse(false);
+        }
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return range;
+    }
+    function insertNode(item) {
+        const range = restoreSelection();
+        range.deleteContents();
+        range.insertNode(item);
+        range.setStartAfter(item);
+        range.collapse(true);
+        selectionRange = range.cloneRange();
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }
+    window.editorFormat = cmd => {
+        restoreSelection();
+        if (['h1','h2'].includes(cmd)) document.execCommand('formatBlock',false,cmd);
+        else document.execCommand(cmd==='ul'?'insertUnorderedList':cmd,false,null);
+    };
+    editor.addEventListener('paste',event=>{
+        event.preventDefault();
+        document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
+    });
+    editor.addEventListener('drop',event=>event.preventDefault());
+    window.insertTable = () => insertNode(createTable([['指标','本期','对比期'],['指标名称','待填写','待填写'],['指标名称','待填写','待填写']]));
+    window.insertChart = () => {
+        const counts = ['doc','data'].map(type=>[...assets.values()].filter(asset=>asset.type===type).length);
+        const figure = node('figure');
+        figure.append(node('figcaption','知识底座资产分类（当前展示条目数）'));
+        counts.forEach((count,i)=>figure.append(node('p',(i ? '数据源 ' : '文档 ' )+'▇'.repeat(Math.min(30,count))+' '+count+' 项')));
+        insertNode(figure);
+    };
+    window.insertKBContent = title => insertNode(node('span','〔引用：'+title+'〕','text-primary-600'));
+    function exportContent() {
+        const clean = document.createElement('article');
+        const tags = new Set('H1 H2 H3 P DIV B STRONG EM I UL OL LI SPAN TABLE TBODY THEAD TR TH TD FIGURE FIGCAPTION BR'.split(' '));
+        function copy(input, parent) {
+            if (input.nodeType===Node.TEXT_NODE) { parent.append(document.createTextNode(input.data)); return; }
+            if (input.nodeType!==Node.ELEMENT_NODE) return;
+            const target = tags.has(input.tagName) ? node(input.tagName.toLowerCase()) : null;
+            if (target) parent.append(target);
+            for (const child of input.childNodes) copy(child,target||parent);
+        }
+        for (const child of editor.childNodes) copy(child,clean);
+        return clean;
+    }
+    window.exportReport = format => {
+        const clean = exportContent();
+        const title = clean.querySelector('h1')?.textContent || '投研报告';
+        const css = 'body{font:12pt/1.7 Arial,"Microsoft YaHei",sans-serif;color:#17324f}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:6px}h1{font-size:22pt}h2{font-size:15pt}@page{margin:20mm}';
+        if (format === 'pdf') {
+            const view = window.open('','_blank');
+            if (!view) { alert('请允许打开打印窗口后重试'); return; }
+            view.opener = null;
+            view.document.title=title;
+            view.document.head.append(node('style',css));
+            view.document.body.append(view.document.importNode(clean,true));
+            view.focus();
+            view.setTimeout(()=>view.print(),200);
+            return;
+        }
+        const data = new Blob(['\ufeff<!doctype html><meta charset="utf-8"><style>',css,'</style>',clean.outerHTML],{type:'application/msword'});
+        const link = node('a');
+        link.download = title.replace(/[\\/:*?"<>|]/g,'_').slice(0,90)+'.doc';
+        link.href = URL.createObjectURL(data);
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    };
+    const assetGrid = byId('assetGrid');
+    const assets = new Map();
+    const assetSearch = document.querySelector('#page-knowledgeBase input[placeholder="搜索资产..."]');
+    let assetType = 'all';
+    const empty = node('p','没有匹配的知识资产','text-sm text-secondary-500 p-4');
+    empty.hidden = true;
+    assetGrid.after(empty);
+    function updateAssets() {
+        const needle = assetSearch.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        for (const asset of assets.values()) {
+            const match = (assetType==='all' || asset.type===assetType) && [asset.title,...asset.fields.map(pair=>pair[1])].join(' ').toLocaleLowerCase().includes(needle);
+            asset.card.classList.toggle('hidden',!match);
+            if (match) visible++;
+        }
+        empty.hidden = !!visible;
+    }
+    window.switchAssetTab = (btn,type) => {
+        assetType = type;
+        for (const tab of all('#page-knowledgeBase .tab-btn')) {
+            tab.setAttribute('aria-pressed',String(tab===btn));
+            tab.classList.toggle('active',btn===tab);
+        }
+        updateAssets();
+    };
+    assetSearch.addEventListener('input',updateAssets);
+    const assetTabs = all('#page-knowledgeBase .tab-btn');
+    assetTabs[0].setAttribute('aria-pressed','true');
+    function registerAsset(asset) {
+        assets.set(asset.id,asset);
+        asset.card.classList.add('work-asset');
+        asset.card.dataset.assetId=asset.id;
+        makeClickable(asset.card,()=>{
+            if (typeof window.navigateApp==='function') window.navigateApp('knowledgeBase/'+asset.id);
+            else window.openAssetDetail(asset.id);
+        });
+    }
+    for (const [i,card] of [...assetGrid.children].entries()) {
+        const title = card.querySelector('h4').textContent.trim();
+        const category = card.firstElementChild.querySelector('span').textContent.trim();
+        const type = category==='数据源' ? 'data' : 'doc';
+        const [a,b] = [...card.lastElementChild.children].map(el=>el.textContent.trim());
+        const metadata = type==='data'
+          ? [['资产类别',category],['数据范围',card.querySelector('p').textContent.trim()],['同步状态',a],['日均处理量',b]]
+          : [['资产类别',category],['分类标签',all('div.flex.flex-wrap span',card).map(el=>el.textContent.trim()).join('、')],['文件大小',a],['更新日期',b]];
+        registerAsset({id:'asset-'+(i+1),title,type,fields:metadata,card});
+    }
+    window.openAssetDetail = id => {
+        const asset = assets.get(id);
+        if (!asset) return false;
+        const body = node('section',undefined,'p-6 dark:text-white');
+        body.setAttribute('role','dialog');
+        body.setAttribute('aria-modal','true');
+        body.setAttribute('aria-label',asset.title);
+        body.append(node('p','知识资产详情','text-xs text-primary-600 mb-2'),node('h3',asset.title,'text-lg font-semibold'));
+        const details = node('dl',undefined,'work-details');
+        for (const [label,content] of asset.fields) details.append(node('dt',label),node('dd',content));
+        const back = labelButton('返回知识底座',()=>window.closeModal());
+        body.append(details,back);
+        byId('modalContent').replaceChildren(body);
+        byId('modalOverlay').classList.remove('hidden');
+        back.focus();
+        return true;
+    };
+    const assetStore = 'ai-invest.knowledge-assets.v1';
+    let customAssets = [];
+    try {
+        const saved = JSON.parse(localStorage.getItem(assetStore) || '[]');
+        if (Array.isArray(saved)) customAssets = saved.filter(item=>item && typeof item.id==='string' && /^local-[a-z0-9-]+$/.test(item.id) && ['doc','data'].includes(item.type) && typeof item.title==='string' && Array.isArray(item.fields) && item.fields.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string')));
+    } catch {}
+    function renderCustom(asset) {
+        const card = assetGrid.firstElementChild.cloneNode(false);
+        card.append(node('span',asset.type==='doc'?'文档':'数据源','text-xs text-primary-600'),node('h4',asset.title,'text-sm font-medium mt-2 mb-2 dark:text-white'),node('p',asset.fields[1][1],'text-xs text-secondary-500'));
+        assetGrid.append(card);
+        registerAsset({...asset,card});
+    }
+    customAssets.forEach(renderCustom);
+    const originalIngest = window.selectIngestMethod;
+    let ingestFile;
+    window.selectIngestMethod = method => {
+        originalIngest(method);
+        const form = byId('ingest-form');
+        form.dataset.method = method;
+        ingestFile = null;
+        const hint = node('p','接入配置保存在当前浏览器。','text-xs text-secondary-500 mt-2');
+        if (method === 'file') {
+            const zone = form.firstElementChild;
+            const file = node('input');
+            file.type='file';
+            file.accept='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';
+            file.style.display='none';
+            zone.after(file);
+            function choose(next) {
+                if (!next || !/\.(pdf|docx?|xlsx?|pptx?|txt)$/i.test(next.name)) { alert('请选择 PDF、Word、Excel、PPT 或 TXT 文件'); return; }
+                ingestFile=next;
+                zone.querySelector('p').textContent=next.name;
+            }
+            makeClickable(zone,()=>file.click());
+            file.addEventListener('change',()=>choose(file.files[0]));
+            zone.addEventListener('dragover',e=>e.preventDefault());
+            zone.addEventListener('drop',e=>{ e.preventDefault(); choose(e.dataTransfer.files[0]); });
+            hint.textContent='仅在当前浏览器登记文件名称、分类和大小。';
+        } else if (method === 'api') {
+            const secret=form.querySelector('input[type=password]');
+            if (secret) {
+                secret.disabled=true;
+                secret.placeholder='静态演示无需填写密钥';
+            }
+        }
+        form.append(hint);
+    };
+    window.confirmIngest = () => {
+        const form=byId('ingest-form');
+        const method=form.dataset.method;
+        const selects=all('select',form).map(input=>input.value);
+        let title,type,fields;
+        if (method==='file') {
+            if (!ingestFile) { alert('请先选择文件'); return; }
+            type='doc';
+            title=ingestFile.name;
+            fields=[['资产类别','本地文件'],['文档分类',selects[0]],['文件大小',Math.max(1,Math.ceil(ingestFile.size/1024))+' KB'],['登记状态','文件信息已登记']];
+        } else if (method==='api'||method==='crawl') {
+            const inputs=all('input[type=text]',form).map(input=>input.value.trim());
+            let endpoint;
+            try {
+                endpoint=new URL(inputs[method==='api'?1:0]);
+                if (!['http:','https:'].includes(endpoint.protocol)) throw Error();
+            } catch { alert('请填写有效的 HTTP 或 HTTPS 地址'); return; }
+            if (method==='api'&&!inputs[0]) { alert('请填写数据源名称'); return; }
+            type='data';
+            title = method==='api' ? inputs[0] : endpoint.hostname+' 网页采集';
+            fields=[['资产类别',method==='api'?'API 数据源':'网页采集'],['接入站点',endpoint.origin],['登记状态','配置已登记，待连接服务']];
+            if (method==='api') fields.push(['认证方式',selects[0]],['更新频率',selects[1]]);
+            else fields.push(['采集规则',selects[0]],['采集频率',selects[1]],['数据类型',selects[2]]);
+        } else return;
+        const item={id:'local-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),title,type,fields};
+        const next=[...customAssets,item];
+        try { localStorage.setItem(assetStore,JSON.stringify(next)); }
+        catch { alert('当前浏览器无法保存接入记录，请检查存储空间或权限'); return; }
+        customAssets=next;
+        renderCustom(item);
+        assetSearch.value='';
+        window.switchAssetTab(assetTabs[0],'all');
+        window.closeModal();
+        if (typeof window.navigateApp==='function') window.navigateApp('knowledgeBase/'+item.id);
+        else window.openAssetDetail(item.id);
+    };
+    const kbResults=byId('kbResults');
+    const defaultRefs = [...kbResults.children].map(card=>({title:card.children[0].textContent.trim(),detail:card.children[1].textContent.trim()}));
+    function referenceMatches(query) {
+        const refs=[...defaultRefs,...[...assets.values()].map(asset=>({title:asset.title,detail:asset.fields.slice(0,2).map(pair=>pair[1]).join(' · ')}))];
+        return refs.filter(ref=>(ref.title+' '+ref.detail).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+    }
+    function renderReferences(refs) {
+        kbResults.replaceChildren();
+        if (!refs.length) kbResults.append(node('p','未找到相关资料','text-xs text-secondary-500 p-2'));
+        for (const ref of refs) {
+            const card=node('button',undefined,'w-full text-left p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg');
+            card.type='button';
+            card.append(node('p',ref.title,'text-xs font-medium dark:text-white'),node('p',ref.detail,'text-xs text-secondary-400'));
+            card.addEventListener('click',()=>window.insertKBContent(ref.title));
+            kbResults.append(card);
+        }
+    }
+    window.searchKB = () => {
+        const q=value('kbSearchInput');
+        renderReferences(q ? referenceMatches(q) : defaultRefs);
+    };
+    window.askKB = () => {
+        const q=value('kbChatInput');
+        if (!q) return;
+        const refs=referenceMatches(q);
+        const chat=byId('kbChat');
+        const response=refs.length ? '找到 '+refs.length+' 项相关资产。点击资料标题可将引用插入当前报告。' : '现有资料没有匹配到该问题，请尝试企业名、行业名或文档关键词。';
+        chat.append(node('p',q,'text-xs text-primary-600 text-right mb-1'),node('p',response,'text-xs text-secondary-500 p-2'));
+        byId('kbChatInput').value='';
+        byId('kbSearchInput').value=q;
+        renderReferences(refs);
+        chat.scrollTop=chat.scrollHeight;
+    };
+    renderReferences(defaultRefs);
+})();
+

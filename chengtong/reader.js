@@ -1,0 +1,362 @@
+(() => {
+    'use strict';
+    const profiles = {
+        bp: { name: '项目BP', icon: 'lightbulb', dims: [
+            ['产品与痛点', '产品 方案 痛点 客户需求 平台 技术 服务 替代'], ['市场与客户', '市场 客户 用户 订单 复购 客群 渠道 付费'], ['商业模式', '商业模式 收入 收费 订阅 单价 定价 毛利 盈利 营收'],
+            ['团队与壁垒', '团队 创始 专利 壁垒 核心成员 研发 优势'], ['融资与用途', '融资 募资 投资额 资金用途 估值 轮次 本轮 募集'], ['风险与验证', '风险 依赖 尚未 不确定 认证 待验证 竞争 流失']
+        ], sample: '示例材料｜岸禾设备巡检项目 BP\n产品：为中小工厂提供设备巡检软件，解决纸质记录难追踪的问题。\n客户：当前有 8 家试点工厂，其中 3 家签订年度服务合同。\n收入模式：按产线收取年度订阅费，硬件接入另行报价。\n团队：两位创始成员分别负责工业软件研发与交付。\n本轮拟融资 600 万元，主要用于产品迭代和区域交付团队建设。\n风险：试点客户集中在同一地区，续费情况仍待验证。' },
+        plan: { name: '项目计划书', icon: 'list-check', dims: [
+            ['目标与范围', '目标 范围 建设 交付内容 覆盖 立项'], ['实施路径', '实施 阶段 部署 试点 联调 上线 方案'],
+            ['进度与里程碑', '进度 里程碑 月 季度 周 截止 工期 交付日期'], ['预算与资源', '预算 万元 资源 人员 人月 配置 成本'],
+            ['责任与验收', '负责 责任 验收 指标 通过率 达标 牵头'], ['依赖与风险', '依赖 风险 延期 前置 预案 应对 约束']
+        ], sample: '示例材料｜园区能耗监测试点计划书\n目标：首期覆盖园区 3 栋办公楼，交付分项能耗看板。\n实施分为设备盘点、采集联调和试运行三个阶段。\n里程碑：3 月完成设备清单，5 月完成试运行。\n项目预算为 80 万元，配置实施工程师 2 人。\n验收由运营部牵头，连续 14 天数据完整率达到 98% 后签收。\n风险：旧表计协议不一致，需提前确认转换设备。' },
+        industry: { name: '行业分析', icon: 'chart-line', dims: [
+            ['行业与产业链', '行业定义 产业链 上游 中游 下游 细分 环节 供应链'], ['市场规模与增速', '规模 增速 增长率 复合增长 渗透率 市场容量 CAGR'],
+            ['竞争格局', '竞争 格局 市占率 份额 头部 厂商 集中度 龙头'], ['供需与驱动', '需求 供给 供需 产能 驱动 价格 政策 订单'],
+            ['趋势与机会', '趋势 机会 替代 未来 展望 新兴 国产化'], ['风险与假设', '风险 假设 口径 不确定 瓶颈 波动 样本 限制']
+        ], sample: '示例材料｜工业传感器细分行业观察\n产业链上游为敏感元件制造，下游主要为自动化设备厂商。\n本材料样本企业的销售增速为 12%，统计口径限于受访企业。\n竞争格局较分散，头部厂商在精度与寿命上具有优势。\n产线改造带动存量设备替换需求，交付周期影响采购节奏。\n国产化替代为本地售后服务商带来机会。\n风险包括原材料价格波动与样本覆盖不完整。' }
+    };
+    const el = id => document.getElementById(id);
+    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const maxChars = 400000;
+    const key = 'ct-invest.reader.v1';
+    const reader = el('page-reader');
+    let mode = 'bp', imported = null, result = null;
+    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && profiles[saved.mode] && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
+    const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
+    reader.innerHTML = '<section class="rd-wrap"><header class="rd-head"><h2>AI研报伴读</h2><p>按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><h3>提取维度</h3><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></section>';
+    const setStatus = msg => { el('rdStatus').textContent = msg; };
+    function setMode(k) {
+        mode = k;
+        reader.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode === k)));
+        el('rdDims').innerHTML = profiles[k].dims.map(([name])=>'<li>'+name+'</li>').join('');
+        if (imported?.sample && imported.mode !== k) { el('rdText').value = ''; imported = null; }
+        count(); setStatus('');
+    }
+    function count() { el('rdCount').textContent = el('rdText').value.length.toLocaleString('zh-CN')+' 字'; }
+    reader.querySelector('.rd-types').addEventListener('click', e=>{const b=e.target.closest('button'); if (b) setMode(b.dataset.mode);});
+    el('rdExample').onclick = () => { const p=profiles[mode]; imported={sample:true,mode,title:p.sample.split('\n')[0]}; el('rdText').value=p.sample; count(); setStatus('已载入示例，可编辑后提取。'); };
+    el('rdText').addEventListener('input',()=>{imported=null; count(); setStatus('');});
+    function chunks(text, where='') {
+        return text.replace(/\r\n?/g,'\n').split(/\n+/).map(s=>s.trim()).filter(Boolean).map((s,i)=>({text:s,loc:where || '第 '+(i+1)+' 段'}));
+    }
+    function xmlParagraphs(bytes) {
+        const doc = new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');
+        if (doc.querySelector('parsererror')) throw Error('文档结构无法解析，请重新另存为标准 Office 文件。');
+        return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(s=>s.trim());
+    }
+    // PDF.js requests only the Adobe CMaps actually used by the document.
+    let cmapArchive;
+    class PackedCMapReader {
+        async fetch({name}) {
+            if (!cmapArchive) {
+                cmapArchive = fetch(new URL('assets/pdf-cmaps.zip', document.baseURI))
+                    .then(response => {
+                        if (!response.ok) throw Error('中文字体映射资源加载失败。');
+                        return response.arrayBuffer();
+                    })
+                    .then(buffer => new Uint8Array(buffer))
+                    .catch(error => { cmapArchive = null; throw error; });
+            }
+            const member = name + '.bcmap';
+            const maps = fflate.unzipSync(await cmapArchive, {filter: entry => entry.name === member});
+            if (!maps[member]) throw Error('缺少 PDF 字体映射。');
+            return {cMapData: maps[member], isCompressed: true};
+        }
+    }
+    function officeParts(zip, wanted, maxSize) {
+        let size = 0;
+        return fflate.unzipSync(zip, {filter: entry => {
+            if (!wanted.has(entry.name)) return false;
+            size += entry.originalSize;
+            if (size > maxSize) throw Error('文档正文过大，请分段导入。');
+            return true;
+        }});
+    }
+    function presentationSlides(zip) {
+        const main = 'ppt/presentation.xml';
+        const rels = 'ppt/_rels/presentation.xml.rels';
+        const parts = officeParts(zip, new Set([main, rels]), 4 * 1024 * 1024);
+        function parsePart(name) {
+            if (!parts[name]) throw Error('缺少演示文稿的页面索引。');
+            const xml = new DOMParser().parseFromString(new TextDecoder().decode(parts[name]), 'application/xml');
+            if (xml.querySelector('parsererror')) throw Error('演示文稿的页面索引无法解析。');
+            return xml;
+        }
+        const byId = new Map();
+        const packageBase = new URL('https://package.invalid/' + main);
+        for (const relation of parsePart(rels).getElementsByTagNameNS('*','Relationship')) {
+            if (relation.getAttribute('TargetMode') === 'External' || !relation.getAttribute('Type')?.endsWith('/slide')) continue;
+            const target = new URL(relation.getAttribute('Target'), packageBase);
+            if (target.origin === packageBase.origin) byId.set(relation.getAttribute('Id'), decodeURIComponent(target.pathname.slice(1)));
+        }
+        const list = parsePart(main).getElementsByTagNameNS('*','sldIdLst')[0];
+        if (!list) throw Error('未找到演示文稿的幻灯片。');
+        return [...list.children].filter(slide => slide.localName === 'sldId').map(slide => {
+            // The namespaced r:id points to the slide part. Its numeric id is independent.
+            const id = [...slide.attributes].find(attr => attr.localName === 'id' && attr.namespaceURI)?.value;
+            const path = byId.get(id);
+            if (!path) throw Error('幻灯片关联文件缺失。');
+            return path;
+        });
+    }
+    async function readFile(file) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (file.size > 15*1024*1024) throw Error('文件超过 15 MB，请分段导入。');
+        if (['txt','md'].includes(ext)) return chunks(await file.text());
+        if (['docx','pptx'].includes(ext)) {
+            const zip = new Uint8Array(await file.arrayBuffer());
+            const keys = ext === 'docx' ? ['word/document.xml'] : presentationSlides(zip);
+            const files = officeParts(zip, new Set(keys), 24 * 1024 * 1024);
+            if (keys.some(k => !files[k])) throw Error('未找到文档正文。');
+            return keys.flatMap((k,i)=>xmlParagraphs(files[k]).map((text,j)=>({text,loc:ext==='docx'?'第 '+(j+1)+' 段':'幻灯片 '+(i+1)})));
+        }
+        if (ext === 'pdf') {
+            const pdfjs = await import('./assets/pdf.min.mjs');
+            pdfjs.GlobalWorkerOptions.workerSrc = new URL('assets/pdf.worker.min.mjs',document.baseURI).href;
+            const pdf = await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true,useWorkerFetch:false,CMapReaderFactory:PackedCMapReader,cMapPacked:true}).promise;
+            const blocks=[];
+            let size=0;
+            try {
+                for (let i=1;i<=pdf.numPages;i++) {
+                    setStatus('正在读取 PDF · 第 '+i+' / '+pdf.numPages+' 页');
+                    const page=await pdf.getPage(i); const content=await page.getTextContent();
+                    const lines=content.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').replace(/([\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'$1');
+                    size+=lines.length; if (size>maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
+                    blocks.push(...chunks(lines,'第 '+i+' 页')); page.cleanup();
+                }
+                return blocks;
+            } finally { await pdf.destroy(); }
+        }
+        throw Error('请选择 PDF、DOCX、PPTX、TXT 或 MD 格式。');
+    }
+    el('rdFile').onchange = async e => {
+        const file=e.target.files[0]; if (!file) return;
+        const locks=[el('rdRun'),el('rdExample'),el('rdText'),el('rdFile'),...reader.querySelectorAll('[data-mode]')];locks.forEach(n=>n.disabled=true);
+        setStatus('正在读取 '+file.name);
+        try {
+            const blocks=await readFile(file), text=blocks.map(b=>b.text).join('\n');
+            if (!text.trim()) throw Error('未读到文字。扫描件或图片版材料请先做 OCR，再导入文字。');
+            if (text.length>maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
+            imported={title:file.name,blocks};el('rdText').value=text;count();setStatus('已读取 '+file.name+'，可核对正文后提取。');
+        } catch(err) {
+            setStatus(err.name==='PasswordException'?'PDF 受密码保护，请导入解锁副本。': '导入失败。'+(err.message||'请检查文件或粘贴正文。'));
+        } finally {locks.forEach(n=>n.disabled=false); e.target.value='';}
+    };
+    const phraseHints = {
+        '产品与痛点': '解决 替代人工 效率低 重复录入 软件 设备巡检 SaaS',
+        '市场与客户': '签约 客单价 续约 试点工厂 采购方 留存率 付费率',
+        '商业模式': '授权费 订阅费 年费 分成 按年 按次 佣金 回款 服务费 收入构成',
+        '团队与壁垒': '联合创办 发明人 自研 技术负责人 核心人员 知识产权 技术积累',
+        '融资与用途': '天使轮 投前估值 投后估值 资金将用于 资金主要用于 拟募 股权融资',
+        '风险与验证': '过于集中 续费情况 仍待 尚待 单一来源 不及预期 尚无',
+        '目标与范围': '一期 首期 涵盖 建成 项目边界 建设内容',
+        '实施路径': '分批 分步 迁移 改造 试运行 试点推广 部署顺序',
+        '进度与里程碑': '排期 交付时间 完工 开工 竣工 试运行时间 完成时间',
+        '预算与资源': '经费 报价 拨款 工程师 编制 费用 人力 投入',
+        '责任与验收': '签收 移交 评审 签字 检测标准 完整率 达到标准',
+        '依赖与风险': '前提 兼容性 未到位 待审批 可能影响 阻塞 如期',
+        '行业与产业链': '原材料供应 终端应用 价值链 经销商 制造环节',
+        '市场规模与增速': '同比 环比 销售额 市场总量 年均增长 年复合 同期增长',
+        '竞争格局': '头部企业 排名 前五家 前三家 前三名 领先者 替代厂商 CR3 CR5 CR10',
+        '供需与驱动': '供不应求 库存 开工率 产量 扩产 采购 交付周期',
+        '趋势与机会': '有望 新增长点 放量 渗透加快 国产替代 增量市场',
+        '风险与假设': '敏感性 情景 样本范围 尚待 不足以 不代表 下行 不及预期'
+    };
+    const factual = /(?:提供|解决|实现|采用|开发|覆盖|完成|签订|签约|获得|上升|下降|提高|增长|下滑|减少|预计|计划|将于|用于|通过|负责|试点|分为|包括|带动|主要|依赖|可能|影响|具有|集中在|需[要先]|尚[无待存]|不足|受限|未|仍|占|为|约|按|已|由|达|较)/;
+    const quantity = /(?:\d[\d,.]*(?:\.\d+)?\s*(?:[%％]|亿元|万元|元|家|人|套|吨|天|周|个月|月|年|个|倍|条|栋|份)|百分之[零〇一二两三四五六七八九十百千万]+)/;
+    const calendar = /(?:(?:\d{2,4}\s*年\s*)?(?:\d{1,2}|[一二三四五六七八九十]+)\s*(?:月|周)|[上下一二三四]季度|[上下]半年|第[一二三四\d]+季度)/;
+    const timing = /完成|通过|开工|完工|竣工|验收|上线|交付|启动|投产|收尾|试运行|截止/;
+    const carry = /^(?:[“「（(]?)(?:其中|该项|该项目|该指标|对此|上述|这项|因此|由此|分别为|较上期|同比|环比)/;
+    function sectionHeading(text) {
+        if (text.length > 52 || /[。！？!?；;]/.test(text)) return false;
+        if (/[:：]$/.test(text) || /^#{1,6}\s/.test(text)) return true;
+        if (/[,，：:]/.test(text) || factual.test(text) || quantity.test(text)) return false;
+        return text.length <= 28;
+    }
+    function sentenceEvidence(text) {
+        return factual.test(text) || quantity.test(text) || /[:：].{6,}/.test(text);
+    }
+    // Return exact slices of the source, bounding oversized OCR lines before scoring.
+    function sourceSentences(text) {
+        const units = [];
+        const pattern = /[^。！？!?；;\n]+[。！？!?；;]*[”’」』]?/g;
+        for (const match of text.matchAll(pattern)) {
+            let start = match.index, end = start + match[0].length;
+            while (end - start > 460) {
+                const area = text.slice(start + 250, start + 460);
+                const delimiter = area.search(/[，、：,:\s](?!\d)/);
+                let cut = start + (delimiter < 0 ? 360 : 251 + delimiter);
+                // Keep complete financial amounts, dates and identifiers together.
+                while (cut < end && /[A-Za-z0-9.,%％]/.test(text[cut - 1]) && /[A-Za-z0-9.,%％]/.test(text[cut])) cut++;
+                units.push({start, end:cut});
+                start = cut;
+            }
+            if (start < end) units.push({start, end});
+        }
+        return units;
+    }
+    function matchFeatures(text, dimension) {
+        const found = new Set(text.toLowerCase().match(dimension.pattern) || []);
+        if (dimension.label === '进度与里程碑' && calendar.test(text) && timing.test(text)) found.add('时间与节点');
+        return [...found];
+    }
+    function bigrams(text) {
+        const result = new Set();
+        for (const [word] of text.toLowerCase().matchAll(/[\u3400-\u9fff]+|[a-z][a-z0-9]+|\d+(?:[.,]\d+)*%?/g)) {
+            if (/^[\u3400-\u9fff]/.test(word)) {
+                for (let i=0; i+1<word.length && result.size<100; i++) result.add(word.slice(i,i+2));
+            } else result.add(word);
+            if (result.size>=100) break;
+        }
+        return result;
+    }
+    // Weighted overlap for a sparse, bounded sentence graph. IDF dampens shared boilerplate.
+    function rankGraph(pool) {
+        if (pool.length < 2) return;
+        const counts = new Map();
+        for (const c of pool) {
+            c.tokens = bigrams(c.item.text);
+            for (const token of c.tokens) counts.set(token, (counts.get(token)||0)+1);
+        }
+        const weights = new Map([...counts].map(([t,n])=>[t, Math.pow(1+Math.log((pool.length+1)/(n+1)),2)]));
+        const norms = pool.map(c=>Math.sqrt([...c.tokens].reduce((sum,t)=>sum+weights.get(t),0))||1);
+        const edges = pool.map(()=>[]), totals = pool.map(()=>0);
+        for (let i=0; i<pool.length; i++) {
+            for (let j=0; j<i; j++) {
+                let dot = 0;
+                const [small,large] = pool[i].tokens.size < pool[j].tokens.size ? [pool[i].tokens,pool[j].tokens] : [pool[j].tokens,pool[i].tokens];
+                for (const token of small) if (large.has(token)) dot+=weights.get(token);
+                const weight = dot / (norms[i]*norms[j]);
+                if (weight < 0.10) continue;
+                edges[i].push([j,weight]); edges[j].push([i,weight]);
+                totals[i]+=weight; totals[j]+=weight;
+            }
+        }
+        let rank = pool.map(()=>1);
+        for (let turn=0; turn<8; turn++) {
+            const spill = rank.reduce((sum,val,i)=>sum+(totals[i]?0:val),0)/rank.length;
+            rank = edges.map(links=>0.15+0.85*(spill+links.reduce((sum,[j,w])=>sum+rank[j]*w/totals[j],0)));
+        }
+        pool.forEach((c,i)=>{ c.score *= 1+0.16*Math.min(1.8,rank[i]); });
+    }
+    function duplicate(candidate, prior) {
+        const a = candidate.item, b = prior.item;
+        if (a.text === b.text || (a.pos === b.pos && (a.text.includes(b.text) || b.text.includes(a.text)))) return true;
+        const nums = s => (s.match(/\d+(?:[.,]\d+)*%?/g)||[]).join('/');
+        if (nums(a.text)!==nums(b.text)) return false;
+        const ta = candidate.tokens ||= bigrams(a.text), tb = prior.tokens ||= bigrams(b.text);
+        if (!ta.size || !tb.size) return false;
+        let shared = 0;
+        for (const t of ta) if (tb.has(t)) shared++;
+        return shared/(ta.size + tb.size - shared) >= 0.72;
+    }
+    function extract(blocks,dims) {
+        const dimensions = dims.map(([label,terms])=>{
+            const vocabulary = [...new Set((terms+' '+(phraseHints[label]||'')).toLowerCase().split(/\s+/))].filter(term=>term.length>=2);
+            vocabulary.sort((a,b)=>b.length-a.length);
+            return {label, pattern:new RegExp(vocabulary.join('|'),'g'), freq:new Map(), candidates:[]};
+        });
+        let section = null, ordinal = 0, count = 0;
+        blocks.forEach((block,pos)=>{
+            let previous = null;
+            for (const unit of sourceSentences(block.text)) {
+                const text = block.text.slice(unit.start,unit.end).trim();
+                if (text.length <= 70 && !/[。！？!?；;：:，,]/.test(text) && (/^示例材料[｜|]/.test(text) || /(?:项目\s*BP|计划书|商业计划书|行业观察|年度报告|行业简报|研究报告|分析报告|目录)$/i.test(text))) {
+                    section = null; previous = null; continue;
+                }
+                if (sectionHeading(text)) {
+                    section = {label:text.replace(/^#+\s*/,''), hits:dimensions.map(d=>matchFeatures(text,d)), until:ordinal+4};
+                    previous = null;
+                    continue;
+                }
+                ordinal++;
+                if (text.length < 6 || !sentenceEvidence(text)) { previous=null; continue; }
+                const current = {pos, start:unit.start, end:unit.end, text};
+                let item = current;
+                if (previous && carry.test(text) && current.end-previous.start <= 260) {
+                    item = {...current, start:previous.start, paired:true, text:block.text.slice(previous.start,current.end).trim()};
+                }
+                previous = current;
+                const matches = dimensions.map(d=>matchFeatures(item.text,d));
+                const hasOwn = matches.some(terms=>terms.length);
+                count++;
+                dimensions.forEach((dimension,i)=>{
+                    const direct = matches[i];
+                    const contextual = section && ordinal<=section.until && section.hits[i].length && (!hasOwn||direct.length) ? section : null;
+                    if (!direct.length && !contextual) return;
+                    for (const t of direct) dimension.freq.set(t,(dimension.freq.get(t)||0)+1);
+                    dimension.candidates.push({item, direct, context:contextual?.label||'', order:ordinal});
+                });
+            }
+        });
+        const pools = dimensions.map(d=>{
+            for (const c of d.candidates) {
+                const hits = c.direct.map(term=>(1+Math.log((count+1)/((d.freq.get(term)||0)+1))*0.45) * (term.length>=3 ? 1.25 : 1));
+                c.score = hits.reduce((a,b)=>a+b,0) + (c.context ? 1.6 : 0);
+                if (c.context && c.direct.length) c.score *= 1.35;
+                if (c.item.paired) c.score *= 1.20;
+                c.score *= 1+(quantity.test(c.item.text)?0.20:0)+(factual.test(c.item.text)?0.12:0);
+                if(c.item.text.length>240) c.score *= 0.82;
+            }
+            const candidates = d.candidates.sort((a,b)=>b.score-a.score || a.order-b.order);
+            // Keep repeated boilerplate from consuming the bounded graph pool.
+            const pool=[], seen=new Set();
+            for(const c of candidates) {
+                const fingerprint=c.item.text.toLowerCase().replace(/[\s。！？!?；;，,、]/g,'');
+                if(seen.has(fingerprint)) continue;
+                seen.add(fingerprint); pool.push(c);
+                if(pool.length===40) break;
+            }
+            rankGraph(pool);
+            return pool.sort((a,b)=>b.score-a.score || a.order-b.order);
+        });
+        const chosen=dimensions.map(()=>[]), used=[];
+        // Assign high-confidence matches first. Seek evidence for every dimension before adding second or third quotes.
+        for(let turn=0;turn<3;turn++) {
+            const eligible=pools.map((pool,i)=>({i,pool})).filter(({i})=>chosen[i].length===turn);
+            while(eligible.length) {
+                const options=eligible.map(({i,pool},slot)=>({i,slot,c:pool.find(c=>!used.some(prior=>duplicate(c,prior)))})).filter(o=>o.c);
+                if(!options.length) break;
+                options.sort((a,b)=>b.c.score-a.c.score || a.c.order-b.c.order || a.i-b.i);
+                const {i,slot,c}=options[0];
+                eligible.splice(slot,1);
+                chosen[i].push(c); used.push(c);
+            }
+        }
+        return dimensions.map((d,i)=>({label:d.label,items:chosen[i].sort((a,b)=>a.order-b.order).map(c=>({
+            text:c.item.text,pos:c.item.pos,
+            basis:[c.direct.length?'原文线索「'+c.direct.slice(0,3).join('、')+'」':'',c.context?'小节「'+c.context+'」':''].filter(Boolean).join(' · ')
+        }))}));
+    }
+    el('rdRun').onclick = () => {
+        const text=el('rdText').value.trim();
+        if (!text) { setStatus('请先导入文件、粘贴正文或使用示例。'); el('rdText').focus();return; }
+        const blocks=imported?.blocks||chunks(text);
+        result={mode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,profiles[mode].dims)};
+        try {sessionStorage.setItem(key,JSON.stringify(result));} catch {try{sessionStorage.removeItem(key);}catch{}}
+        window.navigateApp('reader/result');
+    };
+    const detail=el('page-readerResult');
+    window.renderReaderResult = function() {
+        if(!result) return false;
+        const matches=result.groups.filter(g=>g.items.length);
+        detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+profiles[result.mode].name+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
+        return true;
+    };
+    detail.onclick = e => {
+        const b=e.target.closest('button');if(!b)return;
+        if(b.hasAttribute('data-return')) window.navigateApp('reader');
+        if(b.hasAttribute('data-source')) {
+            detail.querySelector('.rd-highlight')?.classList.remove('rd-highlight');
+            const target=el('rd-source-'+b.dataset.source);target.classList.add('rd-highlight');target.scrollIntoView({block:'nearest'});el('rdSourceBody').focus({preventScroll:true});
+        }
+        if(b.hasAttribute('data-export')) {
+            const text=[result.title,profiles[result.mode].name,...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
+            const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
+            a.href=url;a.download='伴读要点-'+result.title.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+        }
+    };
+    if (result) {mode=result.mode;imported={title:result.title,blocks:result.blocks};el('rdText').value=result.blocks.map(b=>b.text).join('\n');}
+    setMode(mode);
+})();
