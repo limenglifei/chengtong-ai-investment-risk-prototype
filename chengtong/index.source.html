@@ -1,0 +1,2015 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>诚通深改 · 投研风控工作台</title>
+    <link rel="stylesheet" href="./assets/platform.css">
+    <link rel="stylesheet" href="./assets/icons.css">
+    <link rel="stylesheet" href="./interface.css?v=20261214-event-stock">
+    <link rel="stylesheet" href="./reader-settings.css">
+    <link rel="stylesheet" href="./research-chat.css?v=20261214-source-chat">
+    <link rel="stylesheet" href="./monitoring.css?v=20261214-exit-price">
+    <link rel="stylesheet" href="./monitoring-events.css?v=20261214-event-stock">
+    <link rel="stylesheet" href="./task-description.css?v=20261214-minute-hint">
+    <link rel="stylesheet" href="./research-analysis.css?v=20261214-source-chat">
+    <link rel="stylesheet" href="./data-governance.css?v=20261214-compliance-qa">
+    <style>
+        * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+        .sidebar-item { transition: all 0.2s ease; }
+        .sidebar-item:hover { background: rgba(59, 130, 246, 0.1); }
+        .sidebar-item.active { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0,0,0,0.15); }
+        .pulse-dot { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .typing-cursor::after { content: '|'; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .table-row-hover:hover { background: rgba(59,130,246,0.05); }
+        .chat-message { animation: messageSlide 0.3s ease-out; }
+        @keyframes messageSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .toggle-switch { position: relative; width: 44px; height: 24px; display: inline-block; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 24px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .toggle-slider { background-color: #2563eb; }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .dark .toggle-slider { background-color: #475569; }
+        .step-active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+        .step-completed { background: #22c55e; color: white; }
+        .step-pending { background: #e2e8f0; color: #64748b; }
+        .dark .step-pending { background: #334155; color: #94a3b8; }
+        .report-editor { min-height: 400px; outline: none; line-height: 1.8; }
+        .report-editor h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0; }
+        .report-editor h2 { font-size: 1.25rem; font-weight: 600; margin: 0.75rem 0; }
+        .report-editor p { margin: 0.5rem 0; }
+        .report-editor ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .tab-btn { transition: all 0.2s; border-bottom: 2px solid transparent; }
+        .tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; }
+        .dark .tab-btn.active { color: #60a5fa; border-bottom-color: #60a5fa; }
+        .modal-tab { transition: all 0.2s; }
+        .modal-tab.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+    </style>
+    <link rel="stylesheet" href="./business.css">
+    <link rel="stylesheet" href="./assets/login.css">
+</head>
+<body class="bg-secondary-50 text-secondary-900 dark:bg-secondary-900 dark:text-secondary-100 transition-colors duration-300">
+
+<!-- Login Screen -->
+<div id="loginScreen">
+    <header class="ct-auth-brand">
+        <span class="brand-mark" aria-hidden="true">诚</span><strong>诚通深改</strong>
+        <span class="ct-auth-product">投研风控工作台</span>
+    </header>
+    <main class="ct-auth-main"><section class="ct-auth-panel" aria-labelledby="loginTitle">
+        <h1 id="loginTitle">工作台登录</h1>
+        <form id="loginForm">
+            <div><label for="username">账号</label><input type="text" id="username" autocomplete="off" value="invest_manager" placeholder="请输入账号"></div>
+            <div><label for="password">密码</label><input type="password" id="password" autocomplete="off" value="password" placeholder="请输入密码"></div>
+            <button id="loginSubmit" type="submit" disabled><span id="loginCaption">正在加载工作台…</span></button>
+        </form>
+        <p class="ct-auth-note"><span>演示账号</span>invest_manager / password</p>
+    </section></main>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="hidden h-screen flex overflow-hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-white dark:bg-secondary-800 border-r border-secondary-200 dark:border-secondary-700 flex flex-col transition-all duration-300 z-20">
+        <div class="sidebar-brand p-4 border-b border-secondary-200 dark:border-secondary-700">
+            <div class="flex items-center gap-3">
+                <span class="brand-mark w-10 h-10 rounded-lg flex items-center justify-center bg-primary-700 text-white font-bold" aria-hidden="true">诚</span>
+                <div class="sidebar-text">
+                    <p class="brand-caption text-xs text-secondary-500 dark:text-secondary-400">诚通深改</p>
+                    <h1 class="brand-name font-bold text-sm text-secondary-900 dark:text-white leading-tight">投研风控工作台</h1>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+            <div class="sidebar-text text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2 px-3">业务导航</div>
+            <a class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium" data-page="compliance" href="#/compliance">
+                <i class="fas fa-shield-alt w-5 text-center"></i>
+                <span class="sidebar-text">合规核查</span>
+            </a>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="monitoring" href="#/monitoring">
+                <i class="fas fa-satellite-dish w-5 text-center"></i>
+                <span class="sidebar-text">智能监测</span>
+            </a>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="research" href="#/research">
+                <i class="fas fa-flask w-5 text-center"></i>
+                <span class="sidebar-text">投研赋能</span>
+            </a>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="dueDiligence" href="#/dueDiligence">
+                <i class="fas fa-building-shield w-5 text-center"></i>
+                <span class="sidebar-text">企业尽调</span>
+            </a>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="knowledgeBase" href="#/knowledgeBase">
+                <i class="fas fa-database w-5 text-center"></i>
+                <span class="sidebar-text">知识底座</span>
+            </a>
+            <div class="sidebar-text text-xs font-semibold text-secondary-400 uppercase tracking-wider mt-6 mb-2 px-3">系统</div>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="settings" href="#/settings">
+                <i class="fas fa-cog w-5 text-center"></i>
+                <span class="sidebar-text">设置</span>
+            </a>
+        </nav>
+        <div class="p-4 border-t border-secondary-200 dark:border-secondary-700">
+            <div class="flex items-center gap-3">
+                <span class="profile-avatar w-9 h-9" aria-hidden="true">张</span>
+                <div class="sidebar-text flex-1 min-w-0">
+                    <p class="text-sm font-medium truncate dark:text-white">张投资经理</p>
+                    <p class="text-xs text-secondary-500">投资经理 · 一级权限</p>
+                </div>
+                <button id="toggleSidebar" aria-label="折叠或展开导航" class="p-1.5 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-lg transition">
+                    <i class="fas fa-chevron-left text-secondary-400"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <button id="drawerBackdrop" aria-label="关闭导航"></button>
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 bg-white/80 dark:bg-secondary-800/80 backdrop-blur-md border-b border-secondary-200 dark:border-secondary-700 flex items-center justify-between px-6 z-10">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuBtn" aria-label="主菜单" aria-controls="sidebar" aria-expanded="false" class="lg:hidden p-2 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-lg">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 id="pageTitle" class="text-lg font-semibold dark:text-white">合规核查</h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="themeToggle" aria-label="切换主题" class="p-2 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-lg transition">
+                    <i class="fas fa-moon dark:text-yellow-400 text-secondary-600"></i>
+                </button>
+                <button id="notificationBell" aria-label="查看通知" class="p-2 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-lg transition relative">
+                    <i class="fas fa-bell text-secondary-600 dark:text-secondary-300"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger-500 rounded-full"></span>
+                </button>
+                <span class="workspace-environment hidden md:block text-xs text-secondary-500 dark:text-secondary-400">演示环境</span>
+            </div>
+        </header>
+
+        <div id="contentArea" class="flex-1 overflow-y-auto p-6">
+
+            <!-- ==================== COMPLIANCE PAGE ==================== -->
+            <div id="page-compliance" class="page-content fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold dark:text-white">合规核查</h2>
+                        <p class="text-sm text-secondary-500 mt-1">查看文件审查结果，按制度库核对适用条款。</p>
+                    </div>
+                    <button onclick="showModal(&#39;complianceActions&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
+                        <i class="fas fa-tasks mr-2" aria-hidden="true"></i>合规稽查
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-secondary-500">制度文档总数</span>
+                            <i class="fas fa-book text-primary-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold dark:text-white">186</div>
+                        <div class="text-xs text-success-600 mt-1">+12 本月新增</div>
+                    </div>
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-secondary-500">条款互斥风险</span>
+                            <i class="fas fa-exclamation-triangle text-danger-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-danger-600">3</div>
+                        <div class="text-xs text-danger-600 mt-1">待处理冲突</div>
+                    </div>
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-secondary-500">合规检查通过率</span>
+                            <i class="fas fa-check-circle text-success-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-success-600">97.8%</div>
+                        <div class="text-xs text-secondary-500 mt-1">本月累计检查 156 次</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex justify-between items-center">
+                            <div><h3 class="font-semibold dark:text-white">上传文件校验清单</h3><p class="text-xs text-secondary-500 mt-0.5">选择文件查看适用规则、批注意见及处理进度。</p></div>
+                            <span class="text-xs text-secondary-400">共 4 个文件 · 8 处批注</span>
+                        </div>
+                        <div class="compliance-doc-list divide-y divide-secondary-100 dark:divide-secondary-700">
+                            <div class="p-5 hover:bg-secondary-50 dark:hover:bg-secondary-700/30 transition">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 bg-danger-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-file-pdf text-danger-500"></i></div>
+                                    <div class="compliance-doc-info flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h4 class="font-medium dark:text-white">投资管理办法 <span class="text-xs text-secondary-400 font-normal">v2.1 · PDF · 2.8MB</span></h4>
+                                                <p class="text-sm text-secondary-500 mt-1">上传校验 · 2小时前 · 执行校验规则 23 项 · 耗时 46 秒</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-danger-100 text-danger-700 text-xs rounded-full">3 处批注</span>
+                                        </div>
+                                        <div class="flex gap-4 mt-3 text-xs text-secondary-500">
+                                            <span><i class="fas fa-tag mr-1"></i>高风险 1 · 中风险 2</span>
+                                            <span><i class="fas fa-user mr-1"></i>上传人：张投资经理</span>
+                                        </div>
+                                        <div class="flex gap-2 mt-3">
+                                            <button onclick="showAnnotationReport(0)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-lines mr-1"></i>查看批注报告</button>
+                                            <button class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">重新校验</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 hover:bg-secondary-50 dark:hover:bg-secondary-700/30 transition">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 bg-warning-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-file-word text-warning-500"></i></div>
+                                    <div class="compliance-doc-info flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h4 class="font-medium dark:text-white">关联交易管理制度 <span class="text-xs text-secondary-400 font-normal">v1.5 · Word · 1.6MB</span></h4>
+                                                <p class="text-sm text-secondary-500 mt-1">上传校验 · 1天前 · 执行校验规则 19 项 · 耗时 38 秒</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-warning-100 text-warning-700 text-xs rounded-full">2 处批注</span>
+                                        </div>
+                                        <div class="flex gap-4 mt-3 text-xs text-secondary-500">
+                                            <span><i class="fas fa-tag mr-1"></i>中风险 2</span>
+                                            <span><i class="fas fa-user mr-1"></i>上传人：刘合规</span>
+                                        </div>
+                                        <div class="flex gap-2 mt-3">
+                                            <button onclick="showAnnotationReport(1)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-lines mr-1"></i>查看批注报告</button>
+                                            <button class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">重新校验</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 hover:bg-secondary-50 dark:hover:bg-secondary-700/30 transition">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-file-pdf text-primary-500"></i></div>
+                                    <div class="compliance-doc-info flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h4 class="font-medium dark:text-white">备案管理办法 <span class="text-xs text-secondary-400 font-normal">v2.0 · PDF · 3.1MB</span></h4>
+                                                <p class="text-sm text-secondary-500 mt-1">上传校验 · 3天前 · 执行校验规则 17 项 · 耗时 41 秒</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded-full">3 处批注</span>
+                                        </div>
+                                        <div class="flex gap-4 mt-3 text-xs text-secondary-500">
+                                            <span><i class="fas fa-tag mr-1"></i>中风险 3 · 外部差异</span>
+                                            <span><i class="fas fa-user mr-1"></i>上传人：刘合规</span>
+                                        </div>
+                                        <div class="flex gap-2 mt-3">
+                                            <button onclick="showAnnotationReport(2)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-lines mr-1"></i>查看批注报告</button>
+                                            <button class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">重新校验</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 hover:bg-secondary-50 dark:hover:bg-secondary-700/30 transition">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 bg-success-50 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-file-word text-success-500"></i></div>
+                                    <div class="compliance-doc-info flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h4 class="font-medium dark:text-white">风险控制制度 <span class="text-xs text-secondary-400 font-normal">v1.8 · Word · 2.2MB</span></h4>
+                                                <p class="text-sm text-secondary-500 mt-1">上传校验 · 3天前 · 执行校验规则 21 项 · 耗时 44 秒</p>
+                                            </div>
+                                            <span class="px-2 py-1 bg-success-100 text-success-700 text-xs rounded-full">校验通过</span>
+                                        </div>
+                                        <div class="flex gap-4 mt-3 text-xs text-secondary-500">
+                                            <span><i class="fas fa-check-circle mr-1"></i>未发现风险批注</span>
+                                            <span><i class="fas fa-user mr-1"></i>上传人：孙风控</span>
+                                        </div>
+                                        <div class="flex gap-2 mt-3">
+                                            <button onclick="showAnnotationReport(3)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-lines mr-1"></i>查看批注报告</button>
+                                            <button class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">重新校验</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 flex flex-col" style="height: 600px;">
+                        <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold dark:text-white">合规智能问答</h3>
+                            <p class="text-xs text-secondary-500 mt-1">按所选制度知识库答复，可查看适用范围和条款出处。</p>
+                            <div class="dg-library-row">
+                                <label for="complianceLibrary">制度知识库</label>
+                                <select id="complianceLibrary"><option value="all">全部制度</option></select>
+                            </div>
+                        </div>
+                        <div id="complianceChat" class="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-label="合规问答记录" aria-live="polite"></div>
+                        <form id="complianceQuestionForm" class="p-4 border-t border-secondary-100 dark:border-secondary-700">
+                            <div class="flex gap-2">
+                                <input type="text" id="complianceQuestion" aria-label="合规问题" placeholder="输入合规问题…" class="min-w-0 flex-1 px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"/>
+                                <button type="submit" aria-label="发送合规问题" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                            </div>
+                            <div id="complianceQuickQuestions" class="flex flex-wrap gap-2 mt-2" role="group" aria-label="常见问题"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ANNOTATION REPORT PAGE ==================== -->
+            <div id="page-annotationReport" class="page-content hidden fade-in">
+                <div id="annotationReportBody"></div>
+            </div>
+
+            <!-- ==================== MONITORING PAGE ==================== -->
+            <div id="page-monitoring" class="page-content hidden fade-in">
+                <div class="monitor-page-head">
+                    <div>
+                        <h2 class="text-xl font-bold dark:text-white">智能监测</h2>
+                        <p class="text-sm text-secondary-500 mt-1">跟踪关键事件与持仓异动</p>
+                    </div>
+                    <button onclick="showModal(&#39;addMonitorTask&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
+                        <i class="fas fa-plus mr-2"></i>新增监控任务
+                    </button>
+                </div>
+
+                <section class="monitor-quotes" aria-label="行情快照 · 示例数据">
+                    <div class="monitor-quotes-caption"><i class="fas fa-chart-line" aria-hidden="true"></i><div><h3>行情快照</h3><p>示例数据</p></div></div>
+                    <dl class="monitor-quote-list">
+                        <div class="monitor-quote"><dt>上证指数</dt><dd><strong>3,245.67</strong><span class="quote-up">+0.82%</span></dd></div>
+                        <div class="monitor-quote"><dt>创业板指</dt><dd><strong>2,108.34</strong><span class="quote-down">−1.24%</span></dd></div>
+                        <div class="monitor-quote"><dt>美元指数</dt><dd><strong>103.45</strong><span class="quote-steady">0.00%</span></dd></div>
+                        <div class="monitor-quote"><dt>黄金现货</dt><dd><strong>2,456.80</strong><span class="quote-up">+0.56%</span></dd></div>
+                    </dl>
+                </section>
+
+                <section id="monitorEventsCard" aria-labelledby="mev-heading" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
+                    <div id="monitorEvents"></div>
+                </section>
+
+                <div class="monitor-analysis-grid">
+                    <div id="monitorHoldingsCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                        <div class="monitor-stock-header">
+                            <h3 id="monitorHoldingsTitle" class="font-semibold dark:text-white">持仓股异动监测</h3>
+                            <span id="monitorStockCount" class="text-xs text-secondary-500 dark:text-secondary-300">示例持仓</span>
+                        </div>
+                        <div class="overflow-x-auto monitor-stock-scroll" tabindex="0" role="region" aria-labelledby="monitorHoldingsTitle">
+                            <table class="monitor-stocks w-full text-sm">
+                                <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                    <tr><th class="px-4 py-2 text-left">标的名称</th><th class="px-4 py-2 text-right">最新价</th><th class="px-4 py-2 text-right">涨跌幅</th><th class="px-4 py-2 text-right">成交量</th><th class="px-4 py-2 text-center">预警状态</th><th class="px-4 py-2 text-center">操作</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-secondary-100 dark:divide-secondary-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="monitor-side-stack">
+                        <div id="monitorMacroCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">宏观指标监测</h3>
+                            <div id="monitorMacroSignals"></div>
+                        </div>
+                        <div id="monitorFundingCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">资金汇率监测</h3>
+                            <div id="monitorLiquiditySignals"></div>
+                            <section id="monitorFxConverter" aria-labelledby="fxHeading">
+                                <h4 id="fxHeading">汇率换算</h4>
+                                <div class="fx-pair">
+                                    <label>从<select id="fxFrom"></select></label>
+                                    <button type="button" id="fxSwap" title="交换币种，保留输入金额" aria-label="交换币种"><i class="fas fa-right-left" aria-hidden="true"></i></button>
+                                    <label>换成<select id="fxTo"></select></label>
+                                </div>
+                                <label class="fx-amount">金额<input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"></label>
+                                <div class="fx-answer"><output id="fxResult" for="fxAmount fxFrom fxTo fxCustomRate" aria-live="polite"></output><p id="fxFormula"></p><small id="fxRateNote"></small></div>
+                                <details class="fx-custom"><summary>自填汇率</summary>
+                                    <label><span id="fxCustomLabel">换算汇率</span><input id="fxCustomRate" type="number" min="0" step="any" inputmode="decimal"></label>
+                                </details>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 项目退出提醒 -->
+                <div id="monitorExitCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold dark:text-white">项目退出提醒</h3>
+                        <button onclick="showModal(&#39;addExitTask&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium hover:bg-primary-100 transition">
+                            <i class="fas fa-plus mr-1"></i>新建任务
+                        </button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="p-3 border border-warning-200 dark:border-warning-800 rounded-lg bg-warning-50 dark:bg-warning-900/10">
+                            <div class="flex justify-between items-start">
+                                <div><p class="text-sm font-medium dark:text-warning-300">XX科技</p><p class="text-xs text-secondary-500">对赌业绩即将到期</p></div>
+                                <span class="px-2 py-0.5 bg-warning-100 text-warning-700 text-xs rounded-full">30天内</span>
+                            </div>
+                        </div>
+                        <div class="p-3 border border-primary-200 dark:border-primary-800 rounded-lg bg-primary-50 dark:bg-primary-900/10">
+                            <div class="flex justify-between items-start">
+                                <div><p class="text-sm font-medium dark:text-primary-300">YY生物</p><p class="text-xs text-secondary-500">上市解禁期临近</p></div>
+                                <span class="px-2 py-0.5 bg-primary-100 text-primary-700 text-xs rounded-full">60天内</span>
+                            </div>
+                        </div>
+                        <div class="p-3 border border-secondary-200 dark:border-secondary-700 rounded-lg">
+                            <div class="flex justify-between items-start">
+                                <div><p class="text-sm font-medium dark:text-white">ZZ半导体</p><p class="text-xs text-secondary-500">估值达到目标区间</p></div>
+                                <span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 text-xs rounded-full">已触发</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ==================== RESEARCH PAGE ==================== -->
+            <div id="page-research" class="page-content hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold dark:text-white">投研赋能</h2>
+                        <p class="text-sm text-secondary-500 mt-1">起草投资报告，比较同业财务指标，核对项目材料中的关键事实。</p>
+                    </div>
+                </div>
+
+                <nav class="research-nav" aria-label="投研赋能工具">
+                    <a data-research-view="writing" href="#/research" aria-controls="research-writing" aria-current="page"><i class="fas fa-pen-nib" aria-hidden="true"></i>AI 写作</a>
+                    <a data-research-view="reader" href="#/research/reader" aria-controls="page-reader page-readerResult"><i class="fas fa-book-open-reader" aria-hidden="true"></i>AI 伴读</a>
+                </nav>
+                <section id="research-writing" aria-label="AI 写作">
+                <div class="research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
+                    <div class="research-workbench-head writing-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <div>
+                            <h3 class="research-workbench-title font-semibold dark:text-white">报告写作</h3>
+                            <p class="research-workbench-description text-xs text-secondary-500 mt-1">选择业务场景起草初稿，或从研究主题开始拟定大纲。</p>
+                        </div>
+                        <button id="researchKnowledgeToggle" type="button" aria-controls="researchKnowledgeChat" aria-expanded="false">知识库问答</button>
+                    </div>
+                    <div class="writing-layout">
+                    <div id="researchWritingMain" class="p-5">
+                        <div class="flex gap-1 mb-6 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit">
+                            <button onclick="switchWriteMode(&#39;template&#39;)" id="btn-template" class="px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">
+                                <i class="fas fa-file-alt mr-2"></i>场景写作
+                            </button>
+                            <button onclick="switchWriteMode(&#39;smart&#39;)" id="btn-smart" class="px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">
+                                <i class="fas fa-magic mr-2"></i>智能写作
+                            </button>
+
+                        </div>
+
+                        <div id="panel-template" class="write-panel">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div onclick="selectTemplate(&#39;industry-weekly&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-primary-200"><i class="fas fa-chart-bar text-primary-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">行业周报</h4>
+                                    <p class="text-xs text-secondary-500">本周事件、供需变化与下周关注事项</p>
+                                </div>
+                                <div onclick="selectTemplate(&#39;company-deep&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-success-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-success-200"><i class="fas fa-building text-success-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">公司深度</h4>
+                                    <p class="text-xs text-secondary-500">商业模式、竞争格局、财务分析、估值模型</p>
+                                </div>
+                                <div onclick="selectTemplate(&#39;financial-review&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-accent-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-accent-200"><i class="fas fa-calculator text-accent-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">财务点评</h4>
+                                    <p class="text-xs text-secondary-500">三大报表分析、关键指标解读、同业对比</p>
+                                </div>
+                                <div onclick="selectTemplate(&#39;peer-benchmark&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-warning-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-warning-200"><i class="fas fa-scale-balanced text-warning-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">同行对标</h4>
+                                    <p class="text-xs text-secondary-500">选定标的公司与同行企业，多维度对标分析</p>
+                                </div>
+                                <div onclick="selectTemplate(&#39;post-investment&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-secondary-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-secondary-200"><i class="fas fa-clipboard-check text-secondary-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">投后管理报告</h4>
+                                    <p class="text-xs text-secondary-500">项目进展跟踪、财务监控、风险预警、退出建议</p>
+                                </div>
+                                <div onclick="selectTemplate(&#39;ipo-analysis&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
+                                    <div class="w-10 h-10 bg-danger-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-danger-200"><i class="fas fa-rocket text-danger-600"></i></div>
+                                    <h4 class="font-medium dark:text-white mb-1">IPO分析报告</h4>
+                                    <p class="text-xs text-secondary-500">上市可行性、估值分析、发行窗口、风险提示</p>
+                                </div>
+                            </div>
+                            <div id="template-form" class="mt-6 hidden">
+                                <div class="p-4 bg-secondary-50 dark:bg-secondary-700/30 rounded-xl">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div><label class="block text-sm font-medium mb-1 dark:text-white">报告标题</label><input type="text" id="templateTitle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="输入报告标题"/></div>
+                                        <div><label class="block text-sm font-medium mb-1 dark:text-white">标的/行业</label><input type="text" id="templateSubject" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代 / 新能源汽车"/></div>
+                                    </div>
+                                    <div class="mb-4"><label class="block text-sm font-medium mb-1 dark:text-white">核心要点（选填）</label><textarea id="templatePoints" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="输入关键数据、核心观点..."></textarea></div>
+                                    <div id="scenarioSourceOptions"></div>
+                                    <button onclick="generateTemplateReport()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700"><i class="fas fa-magic mr-2"></i>按场景生成报告</button>
+                                </div>
+                            </div>
+                            <!-- 同行对标专属表单 -->
+                            <div id="benchmark-form" class="mt-6 hidden">
+                                <div class="p-4 bg-secondary-50 dark:bg-secondary-700/30 rounded-xl">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                        <div><label class="block text-sm font-medium mb-1 dark:text-white">报告标题</label><input type="text" id="benchTitle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代与同行企业对标分析"/></div>
+                                        <div><label class="block text-sm font-medium mb-1 dark:text-white">标的公司</label><input type="text" id="benchTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代"/></div>
+                                    </div>
+                                    <div class="mb-4 relative">
+                                        <label class="block text-sm font-medium mb-1 dark:text-white">对标公司（推荐同行企业，可多选）</label>
+                                        <div id="benchPeerTags" class="flex flex-wrap items-center gap-1.5 px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 cursor-pointer min-h-[42px]" onclick="toggleBenchPeerDropdown(event)">
+                                            <span class="text-sm text-secondary-400" id="benchPeerPlaceholder">点击选择同行企业...</span>
+                                            <i class="fas fa-chevron-down text-xs text-secondary-400 ml-auto"></i>
+                                        </div>
+                                        <div id="benchPeerDropdown" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-secondary-700 border border-secondary-200 dark:border-secondary-600 rounded-lg shadow-lg overflow-hidden">
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="比亚迪" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">比亚迪</span><span class="ml-auto text-xs text-secondary-400">002594.SZ</span></label>
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="亿纬锂能" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">亿纬锂能</span><span class="ml-auto text-xs text-secondary-400">300014.SZ</span></label>
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="国轩高科" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">国轩高科</span><span class="ml-auto text-xs text-secondary-400">002074.SZ</span></label>
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="中创新航" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">中创新航</span><span class="ml-auto text-xs text-secondary-400">03931.HK</span></label>
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="欣旺达" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">欣旺达</span><span class="ml-auto text-xs text-secondary-400">300207.SZ</span></label>
+                                            <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="LG新能源" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">LG新能源</span><span class="ml-auto text-xs text-secondary-400">海外对标</span></label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-4"><label class="block text-sm font-medium mb-1 dark:text-white">核心要点</label><textarea id="benchPoints" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="请写明对标维度，如：估值指标（PE/PB/PS）、盈利能力（毛利率/净利率/ROE）、成长能力（营收/利润增速）、营运能力（存货/应收周转率）、研发投入强度、市场份额等..."></textarea></div>
+                                    <button onclick="generateBenchmarkReport()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700"><i class="fas fa-scale-balanced mr-2"></i>生成对标分析报告</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="panel-smart" class="write-panel hidden">
+                            <div class="flex items-center mb-6">
+                                <div id="step1-indicator" class="step-active w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                                <div class="w-12 h-0.5 bg-secondary-200 dark:bg-secondary-600" id="line1"></div>
+                                <div id="step2-indicator" class="step-pending w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                                <div class="w-12 h-0.5 bg-secondary-200 dark:bg-secondary-600" id="line2"></div>
+                                <div id="step3-indicator" class="step-pending w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                                <div class="w-12 h-0.5 bg-secondary-200 dark:bg-secondary-600" id="line3"></div>
+                                <div id="step4-indicator" class="step-pending w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">4</div>
+                                <div class="ml-4 text-sm text-secondary-500" id="step-label">输入主题</div>
+                            </div>
+
+                            <div id="smart-step1" class="smart-step">
+                                <label class="block text-sm font-medium mb-2 dark:text-white">研究主题与写作要求</label>
+                                <textarea id="smartTopic" class="w-full px-4 py-3 border border-secondary-200 dark:border-secondary-600 rounded-xl dark:bg-secondary-700 dark:text-white h-24 resize-none text-base" placeholder="例如：分析宁德时代在固态电池领域的竞争优势及未来三年的投资价值..."></textarea>
+                                <div class="flex gap-2 mt-3">
+                                    <span class="text-xs text-secondary-400">示例：</span>
+                                    <button onclick="setSmartTopic(&#39;分析比亚迪在东南亚市场的扩张策略与投资机会&#39;)" class="text-xs text-primary-600 hover:underline">比亚迪东南亚扩张</button>
+                                    <button onclick="setSmartTopic(&#39;光伏行业2026年下半年景气度研判与龙头选股逻辑&#39;)" class="text-xs text-primary-600 hover:underline">光伏行业研判</button>
+                                    <button onclick="setSmartTopic(&#39;迈瑞医疗出海业务的成长空间与风险分析&#39;)" class="text-xs text-primary-600 hover:underline">迈瑞医疗出海</button>
+                                </div>
+                                <button onclick="aiAnalyzeIntent()" class="mt-4 px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"><i class="fas fa-list-check mr-2" aria-hidden="true"></i>分析写作要求</button>
+                            </div>
+
+                            <div id="smart-step2" class="smart-step hidden">
+                                <div class="bg-secondary-50 dark:bg-secondary-700/30 rounded-xl p-5 mb-4">
+                                    <p class="text-sm text-secondary-600 dark:text-secondary-300 mb-3">确认报告篇幅、目标读者和分析方法。</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">报告字数</label><select id="confirmWords" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="2000">约 2,000 字（简版）</option><option value="5000" selected="">约 5,000 字（标准版）</option><option value="10000">约 10,000 字（深度版）</option><option value="20000">约 20,000 字（完整版）</option></select></div>
+                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">写作风格</label><select id="confirmStyle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="academic">学术严谨型</option><option value="practical" selected="">投资实务型</option><option value="concise">简明扼要型</option><option value="story">叙事逻辑型</option></select></div>
+                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">面向人群</label><select id="confirmAudience" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="committee">内部投委会</option><option value="lp">外部LP/投资人</option><option value="industry">行业交流</option><option value="internal">内部研究团队</option></select></div>
+                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">核心分析方法论</label><select id="confirmMethod" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="swot">SWOT分析</option><option value="porter">波特五力模型</option><option value="financial">财务模型驱动</option><option value="chain">产业链分析</option><option value="mixed" selected="">混合方法论</option></select></div>
+                                    </div>
+                                    <div class="mt-4 p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-200 dark:border-secondary-600"><p class="text-xs text-secondary-500 mb-1">写作要求摘要</p><p class="text-sm dark:text-white" id="aiIntentSummary">正在分析...</p></div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="backToStep1()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">上一步</button>
+                                    <button onclick="generateOutline()" class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"><i class="fas fa-list-alt mr-2"></i>生成大纲</button>
+                                </div>
+                            </div>
+
+                            <div id="smart-step3" class="smart-step hidden">
+                                <p class="text-sm text-secondary-600 dark:text-secondary-300 mb-3"><i class="fas fa-check-circle text-success-500 mr-2"></i>核对章节顺序，可直接编辑大纲。</p>
+                                <div id="outlineContainer" class="bg-secondary-50 dark:bg-secondary-700/30 rounded-xl p-5 mb-4 space-y-2"></div>
+                                <div class="flex gap-2">
+                                    <button onclick="backToStep2()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">上一步</button>
+                                    <button onclick="generateSmartReport()" class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"><i class="fas fa-file-alt mr-2"></i>生成完整报告</button>
+                                </div>
+                            </div>
+
+                            <div id="smart-step4" class="smart-step hidden">
+                                <div class="flex justify-between items-center mb-3">
+                                    <p class="text-sm text-secondary-600 dark:text-secondary-300"><i class="fas fa-edit text-primary-500 mr-2"></i>报告已生成，请编辑完善后导出</p>
+                                    <div class="flex gap-2">
+                                        <button onclick="exportReport(&#39;word&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-word mr-1"></i>导出Word</button>
+                                        <button onclick="exportReport(&#39;pdf&#39;)" class="px-3 py-1.5 bg-danger-50 text-danger-600 rounded-lg text-xs font-medium hover:bg-danger-100"><i class="fas fa-file-pdf mr-1"></i>导出PDF</button>
+                                    </div>
+                                </div>
+                                <!-- 报告编辑器 -->
+                                <div class="writing-editor-layout">
+                                    <div class="flex-1 border border-secondary-200 dark:border-secondary-600 rounded-xl overflow-hidden flex flex-col">
+                                        <div class="bg-secondary-50 dark:bg-secondary-700/50 px-4 py-2 border-b border-secondary-200 dark:border-secondary-600 flex gap-2">
+                                            <button onclick="editorFormat(&#39;bold&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="加粗"><i class="fas fa-bold"></i></button>
+                                            <button onclick="editorFormat(&#39;italic&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="斜体"><i class="fas fa-italic"></i></button>
+                                            <button onclick="editorFormat(&#39;h1&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="标题1"><i class="fas fa-heading"></i></button>
+                                            <button onclick="editorFormat(&#39;h2&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="标题2"><i class="fas fa-heading text-xs"></i></button>
+                                            <button onclick="editorFormat(&#39;ul&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="列表"><i class="fas fa-list-ul"></i></button>
+                                            <div class="w-px h-6 bg-secondary-300 dark:bg-secondary-600 mx-1"></div>
+                                            <button onclick="insertChart()" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="插入图表"><i class="fas fa-chart-bar"></i></button>
+                                            <button onclick="insertTable()" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="插入表格"><i class="fas fa-table"></i></button>
+                                        </div>
+                                        <div id="reportEditor" class="report-editor p-6 bg-white dark:bg-secondary-800 dark:text-white flex-1 overflow-y-auto" contenteditable="true"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <aside id="researchKnowledgeChat" aria-label="投研知识库问答"></aside>
+                    </div>
+                </div>
+                </section>
+                <section id="page-reader" aria-label="AI 伴读" hidden></section>
+                <section id="page-readerResult" aria-label="伴读结果" hidden></section>
+            </div>
+
+            <!-- ==================== DUE DILIGENCE PAGE ==================== -->
+            <div id="page-dueDiligence" class="page-content hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold dark:text-white">企业尽调</h2>
+                        <p class="text-sm text-secondary-500 mt-1">按企业名称或统一社会信用代码查找档案，查看风险事项和尽调报告。</p>
+                    </div>
+                    <button onclick="showModal(&#39;addDdTask&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
+                        <i class="fas fa-plus mr-2"></i>新建尽调任务
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center gap-2 mb-2"><i class="fas fa-folder-open text-primary-500"></i><span class="text-xs text-secondary-500">尽调任务总数</span></div>
+                        <div class="text-xl font-bold dark:text-white">24</div>
+                        <div class="text-xs text-success-600 mt-1">+6 本月新增</div>
+                    </div>
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center gap-2 mb-2"><i class="fas fa-spinner text-warning-500"></i><span class="text-xs text-secondary-500">进行中</span></div>
+                        <div class="text-xl font-bold dark:text-white">5</div>
+                        <div class="text-xs text-secondary-500 mt-1">平均耗时 2.3 天</div>
+                    </div>
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center gap-2 mb-2"><i class="fas fa-triangle-exclamation text-danger-500"></i><span class="text-xs text-secondary-500">高风险企业</span></div>
+                        <div class="text-xl font-bold text-danger-600">3</div>
+                        <div class="text-xs text-danger-600 mt-1">需重点关注</div>
+                    </div>
+                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
+                        <div class="flex items-center gap-2 mb-2"><i class="fas fa-file-circle-check text-success-500"></i><span class="text-xs text-secondary-500">已出报告</span></div>
+                        <div class="text-xl font-bold text-success-600">19</div>
+                        <div class="text-xs text-secondary-500 mt-1">报告完成率 79%</div>
+                    </div>
+                </div>
+
+                <!-- 企业查询 -->
+                <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
+                    <h3 class="font-semibold mb-3 dark:text-white">企业查询</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="ddSearchInput" placeholder="输入企业名称 / 统一社会信用代码，如：华翔精密制造股份有限公司" class="flex-1 px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" onkeypress="if(event.key===&#39;Enter&#39;)searchEnterprise()"/>
+                        <button onclick="searchEnterprise()" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition"><i class="fas fa-search mr-1"></i>查询企业</button>
+                    </div>
+                    <div id="ddSearchResult" class="hidden mt-4 p-4 border border-primary-200 dark:border-primary-800 bg-primary-50/50 dark:bg-primary-900/10 rounded-xl">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-semibold dark:text-white">华翔精密制造股份有限公司 <span class="ml-1 px-2 py-0.5 bg-success-100 text-success-700 text-xs rounded-full">存续</span></h4>
+                                <p class="text-xs text-secondary-500 mt-1">91310000XXXXXXXX2A · 汽车零部件制造 · 上海市嘉定区</p>
+                            </div>
+                            <button onclick="showDdReport(0)" class="px-3 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-medium hover:bg-primary-700"><i class="fas fa-file-invoice mr-1"></i>查看尽调报告</button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div class="p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-400 mb-1">工商信息</p><p class="text-secondary-700 dark:text-secondary-200">注册资本 5,000万 · 成立 2010 · 参保 356人</p></div>
+                            <div class="p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-400 mb-1">司法风险</p><p class="text-secondary-700 dark:text-secondary-200">涉诉 12 · 被执行 <span class="text-success-600 font-medium">0</span> · 失信 0</p></div>
+                            <div class="p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-400 mb-1">经营风险</p><p class="text-secondary-700 dark:text-secondary-200">行政处罚 1 · 股权出质 2 · 经营异常 0</p></div>
+                            <div class="p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-400 mb-1">知识产权</p><p class="text-secondary-700 dark:text-secondary-200">专利 86 · 商标 24 · 软著 15</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 尽调任务列表 -->
+                <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <h3 class="font-semibold dark:text-white">尽调任务列表</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                <tr><th class="px-4 py-3 text-left font-medium">企业名称</th><th class="px-4 py-3 text-left font-medium">所属行业</th><th class="px-4 py-3 text-left font-medium">尽调类型</th><th class="px-4 py-3 text-left font-medium">进度</th><th class="px-4 py-3 text-center font-medium">风险等级</th><th class="px-4 py-3 text-center font-medium">报告状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-secondary-100 dark:divide-secondary-700">
+                                <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">华翔精密制造股份有限公司</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">汽车零部件</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">贷前尽调</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5"><div class="bg-success-500 h-1.5 rounded-full" style="width:100%"></div></div><span class="text-xs text-secondary-500">100%</span></div></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-warning-100 text-warning-700 rounded-full text-xs">中风险</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-success-100 text-success-700 rounded-full text-xs">已生成</span></td><td class="px-4 py-3 text-center"><button onclick="showDdReport(0)" class="text-primary-600 hover:text-primary-700 text-xs font-medium">查看报告</button></td></tr>
+                                <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">明晟新能源科技有限公司</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">动力电池材料</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">贷前尽调</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5"><div class="bg-success-500 h-1.5 rounded-full" style="width:100%"></div></div><span class="text-xs text-secondary-500">100%</span></div></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-success-100 text-success-700 rounded-full text-xs">低风险</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-success-100 text-success-700 rounded-full text-xs">已生成</span></td><td class="px-4 py-3 text-center"><button onclick="showDdReport(1)" class="text-primary-600 hover:text-primary-700 text-xs font-medium">查看报告</button></td></tr>
+                                <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">恒通物流集团有限公司</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">物流运输</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">贷后复查</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5"><div class="bg-success-500 h-1.5 rounded-full" style="width:100%"></div></div><span class="text-xs text-secondary-500">100%</span></div></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-danger-100 text-danger-700 rounded-full text-xs">高风险</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-success-100 text-success-700 rounded-full text-xs">已生成</span></td><td class="px-4 py-3 text-center"><button onclick="showDdReport(2)" class="text-primary-600 hover:text-primary-700 text-xs font-medium">查看报告</button></td></tr>
+                                <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">瑞和电子科技有限公司</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">消费电子</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">贷前尽调</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5"><div class="bg-primary-500 h-1.5 rounded-full" style="width:65%"></div></div><span class="text-xs text-secondary-500">65%</span></div></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 rounded-full text-xs">评估中</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 rounded-full text-xs">生成中</span></td><td class="px-4 py-3 text-center"><button class="text-secondary-400 text-xs cursor-not-allowed">待生成</button></td></tr>
+                                <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">宏远食品科技有限公司</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">食品加工</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">年度复查</td><td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-20 bg-secondary-100 dark:bg-secondary-700 rounded-full h-1.5"><div class="bg-primary-500 h-1.5 rounded-full" style="width:30%"></div></div><span class="text-xs text-secondary-500">30%</span></div></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 rounded-full text-xs">评估中</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 rounded-full text-xs">生成中</span></td><td class="px-4 py-3 text-center"><button class="text-secondary-400 text-xs cursor-not-allowed">待生成</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DUE DILIGENCE REPORT PAGE ==================== -->
+            <div id="page-ddReport" class="page-content hidden fade-in">
+                <div id="ddReportBody"></div>
+            </div>
+
+            <p id="noMenuAccess" class="page-content hidden text-sm text-secondary-500" role="status">当前角色没有可访问的菜单。</p>
+
+            <!-- ==================== KNOWLEDGE BASE PAGE ==================== -->
+            <div id="page-knowledgeBase" class="page-content hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold dark:text-white">知识底座</h2>
+                        <p class="text-sm text-secondary-500 mt-1">浏览五类资料目录、文档和数据接入记录。目录规模与更新计划为示例。</p>
+                    </div>
+                    <button onclick="showModal(&#39;ingestData&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i>接入数据
+                    </button>
+                </div>
+
+                <div class="knowledge-catalog grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">企业库</span><i class="fas fa-building text-secondary-400" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold dark:text-white">6,000万+</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">工商 · 经营 · 知产 · 舆情 · 荣誉</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：实时 / 每日</div>
+                    </div>
+                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">产业链库</span><i class="fas fa-diagram-project text-secondary-400" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold dark:text-white">10 大产业链</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">6,832 个产业节点</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：每季度</div>
+                    </div>
+                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">政策库</span><i class="fas fa-landmark text-secondary-400" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold dark:text-white">12,680+</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">六部门政策文件</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">国家、省、市、区县</div>
+                    </div>
+                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">新闻舆情库</span><i class="fas fa-newspaper text-secondary-400" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold dark:text-white">862.5万+</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">舆情事件、关联主体</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：分钟级</div>
+                    </div>
+                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">合规制度库</span><i class="fas fa-shield-alt text-secondary-400" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold dark:text-white">186</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">内部制度 · 行业规范</div>
+                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：每日</div>
+                    </div>
+                </div>
+
+                <!-- 数据采集能力 -->
+                <div class="bg-white dark:bg-secondary-800 rounded-xl px-5 py-3.5 border border-secondary-100 dark:border-secondary-700 mb-6 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-secondary-600 dark:text-secondary-300 mr-1"><i class="fas fa-satellite-dish mr-1.5 text-primary-500"></i>资料接入与整理</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">网页来源</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">API 系统对接</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">本地文件上传</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">扫描件 OCR</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">资料分类</span>
+                    <span class="px-2.5 py-1 bg-secondary-50 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 text-xs rounded-full">字段整理</span>
+                </div>
+
+                <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex justify-between items-center">
+                        <div class="flex gap-4">
+                            <button class="tab-btn active px-3 py-1.5 text-sm font-medium" onclick="switchAssetTab(this, &#39;all&#39;)">全部资产</button>
+                            <button class="tab-btn px-3 py-1.5 text-sm font-medium text-secondary-600 dark:text-secondary-300" onclick="switchAssetTab(this, &#39;doc&#39;)">文档资料</button>
+                            <button class="tab-btn px-3 py-1.5 text-sm font-medium text-secondary-600 dark:text-secondary-300" onclick="switchAssetTab(this, &#39;data&#39;)">数据接入</button>
+                        </div>
+                        <input type="text" placeholder="搜索资产..." class="px-3 py-1.5 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 w-48"/>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="assetGrid">
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center"><i class="fas fa-file-pdf text-primary-600"></i></div><span class="text-xs px-2 py-0.5 bg-primary-50 text-primary-600 rounded-full">文档</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white line-clamp-2">私募投资基金监督管理暂行办法</h4>
+                                <div class="flex flex-wrap gap-1 mb-3"><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">监管法规</span><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">基金备案</span></div>
+                                <div class="flex justify-between items-center text-xs text-secondary-400"><span>2.3MB</span><span>2026-01-15</span></div>
+                            </div>
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-success-50 rounded-lg flex items-center justify-center"><i class="fas fa-server text-success-600"></i></div><span class="text-xs px-2 py-0.5 bg-success-50 text-success-600 rounded-full">数据源</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white">投资管理系统</h4>
+                                <p class="text-xs text-secondary-500 mb-2">项目、交易与持仓台账</p>
+                                <div class="flex justify-between items-center text-xs"><span class="text-success-600"><i class="fas fa-circle mr-1" style="font-size:6px"></i>运行中</span><span class="text-secondary-400">12,456条/日</span></div>
+                            </div>
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-accent-50 rounded-lg flex items-center justify-center"><i class="fas fa-chart-line text-accent-600"></i></div><span class="text-xs px-2 py-0.5 bg-success-50 text-success-600 rounded-full">数据源</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white">行情终端</h4>
+                                <p class="text-xs text-secondary-500 mb-2">行情快照与财务数据</p>
+                                <div class="flex justify-between items-center text-xs"><span class="text-success-600"><i class="fas fa-circle mr-1" style="font-size:6px"></i>运行中</span><span class="text-secondary-400">89,234条/日</span></div>
+                            </div>
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-warning-50 rounded-lg flex items-center justify-center"><i class="fas fa-file-word text-warning-600"></i></div><span class="text-xs px-2 py-0.5 bg-primary-50 text-primary-600 rounded-full">文档</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white">2026年Q2宏观经济分析报告</h4>
+                                <div class="flex flex-wrap gap-1 mb-3"><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">宏观</span><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">季度报告</span></div>
+                                <div class="flex justify-between items-center text-xs text-secondary-400"><span>5.6MB</span><span>2026-07-01</span></div>
+                            </div>
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-danger-50 rounded-lg flex items-center justify-center"><i class="fas fa-newspaper text-danger-600"></i></div><span class="text-xs px-2 py-0.5 bg-warning-50 text-warning-600 rounded-full">数据源</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white">舆情系统</h4>
+                                <p class="text-xs text-secondary-500 mb-2">新闻报道与舆情事件</p>
+                                <div class="flex justify-between items-center text-xs"><span class="text-warning-600"><i class="fas fa-circle mr-1" style="font-size:6px"></i>同步延迟</span><span class="text-secondary-400">45,678条/日</span></div>
+                            </div>
+                            <div class="p-4 border border-secondary-100 dark:border-secondary-700 rounded-xl bg-white dark:bg-secondary-800 hover:shadow-md transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-3"><div class="w-10 h-10 bg-secondary-50 rounded-lg flex items-center justify-center"><i class="fas fa-microphone text-secondary-600"></i></div><span class="text-xs px-2 py-0.5 bg-primary-50 text-primary-600 rounded-full">文档</span></div>
+                                <h4 class="text-sm font-medium mb-2 dark:text-white">宁德时代深度调研纪要</h4>
+                                <div class="flex flex-wrap gap-1 mb-3"><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">新能源</span><span class="px-2 py-0.5 bg-secondary-50 text-secondary-600 text-xs rounded">调研</span></div>
+                                <div class="flex justify-between items-center text-xs text-secondary-400"><span>1.2MB</span><span>2026-08-08</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SETTINGS PAGE ==================== -->
+            <div id="page-settings" class="page-content hidden fade-in">
+                <h2 class="text-xl font-bold mb-6 dark:text-white">系统设置</h2>
+                <div class="max-w-4xl space-y-6">
+                    <div class="flex gap-1 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit mb-4">
+                        <button onclick="switchSettingTab(&#39;general&#39;)" id="tab-general" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">通用</button>
+                        <button onclick="switchSettingTab(&#39;compliance-rules&#39;)" id="tab-compliance-rules" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">合规规则</button>
+                        <button onclick="switchSettingTab(&#39;monitor-tasks&#39;)" id="tab-monitor-tasks" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">监控任务</button>
+                        <button onclick="switchSettingTab(&#39;notifications&#39;)" id="tab-notifications" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">通知</button>
+                        <button onclick="switchSettingTab(&#39;security&#39;)" id="tab-security" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">安全</button>
+                        <button onclick="switchSettingTab(&#39;org&#39;)" id="tab-org" class="setting-tab px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">用户与权限</button>
+                    </div>
+
+                    <div id="setting-general" class="setting-content">
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl p-6 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">外观设置</h3>
+                            <div class="flex items-center justify-between py-3 border-b border-secondary-100 dark:border-secondary-700">
+                                <div><p class="text-sm font-medium dark:text-white">深色模式</p><p class="text-xs text-secondary-500">切换系统深色/浅色主题</p></div>
+                                <button id="darkModeToggle" class="w-12 h-6 bg-secondary-200 dark:bg-primary-600 rounded-full relative transition-colors"><span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform dark:translate-x-6"></span></button>
+                            </div>
+                            <div class="flex items-center justify-between py-3">
+                                <div><p class="text-sm font-medium dark:text-white">紧凑模式</p><p class="text-xs text-secondary-500">减小页面元素间距</p></div>
+                                <button class="w-12 h-6 bg-secondary-200 rounded-full relative transition-colors"><span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"></span></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="setting-compliance-rules" class="setting-content hidden">
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                            <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex justify-between items-center">
+                                <div><h3 class="font-semibold dark:text-white">合规规则设定</h3><p class="text-xs text-secondary-500 mt-0.5">维护文件审查使用的规则与触发阈值</p></div>
+                                <button onclick="showModal(&#39;addRule&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium hover:bg-primary-100 transition"><i class="fas fa-plus mr-1"></i>新增规则</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                        <tr><th class="px-4 py-3 text-left font-medium">规则名称</th><th class="px-4 py-3 text-left font-medium">规则类型</th><th class="px-4 py-3 text-left font-medium">校验对象</th><th class="px-4 py-3 text-left font-medium">阈值/条件</th><th class="px-4 py-3 text-center font-medium">风险等级</th><th class="px-4 py-3 text-center font-medium">状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-secondary-100 dark:divide-secondary-700" id="settingsRulesTable">
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-percentage text-primary-500"></i><span class="font-medium dark:text-white">单一标的投资集中度限制</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">投资限制</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">单项目投资金额 / 基金净资产</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs font-mono dark:text-white">≤ 20%</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-danger-100 text-danger-700 rounded-full text-xs font-medium">高</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(0)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(0)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-industry text-primary-500"></i><span class="font-medium dark:text-white">单一行业投资集中度限制</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">投资限制</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">单一行业投资金额 / 基金净资产</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs font-mono dark:text-white">≤ 30%</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-danger-100 text-danger-700 rounded-full text-xs font-medium">高</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(1)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(1)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-user-slash text-primary-500"></i><span class="font-medium dark:text-white">禁止投资领域检查</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">禁止性规定</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">投资标的行业分类</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs dark:text-white">房地产/ P2P / 虚拟货币</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-danger-100 text-danger-700 rounded-full text-xs font-medium">高</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(2)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(2)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-link text-primary-500"></i><span class="font-medium dark:text-white">关联交易投资限制</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">关联交易</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">关联方投资金额 / 基金净资产</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs font-mono dark:text-white">≤ 10%</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-warning-100 text-warning-700 rounded-full text-xs font-medium">中</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(3)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(3)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-handshake text-primary-500"></i><span class="font-medium dark:text-white">关联交易审批流程完整性</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">流程合规</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">关联交易项目审批记录</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs dark:text-white">需风控+合规双签</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-warning-100 text-warning-700 rounded-full text-xs font-medium">中</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(4)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(4)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-file-signature text-primary-500"></i><span class="font-medium dark:text-white">投资协议必备条款检查</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">合同合规</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">项目投资协议文本</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs dark:text-white">对赌/回购/优先清算</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-warning-100 text-warning-700 rounded-full text-xs font-medium">中</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(5)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(5)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3"><div class="flex items-center gap-2"><i class="fas fa-clock text-primary-500"></i><span class="font-medium dark:text-white">投后报告提交及时性</span></div></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">投后管理</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">投后报告提交时间</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-secondary-100 dark:bg-secondary-700 rounded text-xs font-mono dark:text-white">季度≤15工作日</span></td><td class="px-4 py-3 text-center"><span class="px-2 py-0.5 bg-secondary-100 text-secondary-700 rounded-full text-xs font-medium">低</span></td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleRule(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editRule(6)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteRule(6)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="setting-monitor-tasks" class="setting-content hidden">
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                            <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex justify-between items-center">
+                                <div><h3 class="font-semibold dark:text-white">监控任务设定</h3><p class="text-xs text-secondary-500 mt-0.5">配置市场监测任务、推送频率与信源</p></div>
+                                <button onclick="showModal(&#39;addMonitorTask&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium hover:bg-primary-100 transition"><i class="fas fa-plus mr-1"></i>新增任务</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                        <tr><th class="px-4 py-3 text-left font-medium">任务名称</th><th class="px-4 py-3 text-left font-medium">监控指标</th><th class="px-4 py-3 text-left font-medium">推送频率</th><th class="px-4 py-3 text-left font-medium">监控信源</th><th class="px-4 py-3 text-center font-medium">状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-secondary-100 dark:divide-secondary-700">
+                                        <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">持仓股异动监控</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs">股价</span> <span class="px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs">成交量</span></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">实时</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">行情终端</td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleMonitorTask(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editMonitorTask(0)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteMonitorTask(0)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">宏观指标跟踪</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-success-50 text-success-600 rounded text-xs">GDP</span> <span class="px-2 py-0.5 bg-success-50 text-success-600 rounded text-xs">CPI</span></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">每日</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">宏观数据库</td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleMonitorTask(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editMonitorTask(1)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteMonitorTask(1)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                        <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">政策舆情监控</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-accent-50 text-accent-600 rounded text-xs">政策发布</span> <span class="px-2 py-0.5 bg-accent-50 text-accent-600 rounded text-xs">舆情情感</span></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">实时</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">舆情系统、政策库</td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleMonitorTask(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editMonitorTask(2)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteMonitorTask(2)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="setting-notifications" class="setting-content hidden">
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl p-6 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">通知设置</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between"><div><p class="text-sm font-medium dark:text-white">预警推送</p><p class="text-xs text-secondary-500">市场异动与合规风险通知</p></div><input type="checkbox" checked="" class="w-5 h-5 rounded text-primary-600"/></div>
+                                <div class="flex items-center justify-between"><div><p class="text-sm font-medium dark:text-white">邮件通知</p><p class="text-xs text-secondary-500">每日/每周数据报告邮件</p></div><input type="checkbox" checked="" class="w-5 h-5 rounded text-primary-600"/></div>
+                                <div class="flex items-center justify-between"><div><p class="text-sm font-medium dark:text-white">退出提醒</p><p class="text-xs text-secondary-500">项目退出条件触发提醒</p></div><input type="checkbox" checked="" class="w-5 h-5 rounded text-primary-600"/></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="setting-security" class="setting-content hidden">
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl p-6 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">数据安全</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between"><div><p class="text-sm font-medium dark:text-white">操作审计日志</p><p class="text-xs text-secondary-500">设置数据访问与操作日志记录偏好</p></div><input type="checkbox" checked="" class="w-5 h-5 rounded text-primary-600"/></div>
+                                <div class="flex items-center justify-between"><div><p class="text-sm font-medium dark:text-white">数据导出审批</p><p class="text-xs text-secondary-500">敏感数据导出需审批</p></div><input type="checkbox" checked="" class="w-5 h-5 rounded text-primary-600"/></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="setting-org" class="setting-content hidden">
+                        <!-- 组织架构与用户管理 -->
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
+                            <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex justify-between items-center">
+                                <div><h3 class="font-semibold dark:text-white">组织与用户管理</h3><p class="text-xs text-secondary-500 mt-0.5">维护部门架构、用户账号与角色分配</p></div>
+                                <button onclick="showModal(&#39;addUser&#39;)" class="px-3 py-1.5 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition"><i class="fas fa-user-plus mr-1"></i>新增用户</button>
+                            </div>
+                            <div class="flex">
+                                <!-- 左侧部门树 -->
+                                <div class="w-52 flex-shrink-0 border-r border-secondary-100 dark:border-secondary-700 p-3">
+                                    <p class="text-xs font-semibold text-secondary-400 uppercase tracking-wider px-2 mb-2">组织架构</p>
+                                    <div id="deptTree" class="space-y-1">
+                                        <button onclick="filterUsersByDept(&#39;all&#39;, this)" class="dept-node w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"><i class="fas fa-building mr-2"></i>诚通深改<span class="float-right text-xs opacity-70" id="dept-count-all">8</span></button>
+                                        <button onclick="filterUsersByDept(&#39;投资管理部&#39;, this)" class="dept-node w-full text-left px-3 py-2 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700"><i class="fas fa-briefcase mr-2"></i>投资管理部<span class="float-right text-xs text-secondary-400">3</span></button>
+                                        <button onclick="filterUsersByDept(&#39;研究部&#39;, this)" class="dept-node w-full text-left px-3 py-2 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700"><i class="fas fa-flask mr-2"></i>研究部<span class="float-right text-xs text-secondary-400">2</span></button>
+                                        <button onclick="filterUsersByDept(&#39;风控合规部&#39;, this)" class="dept-node w-full text-left px-3 py-2 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700"><i class="fas fa-shield-alt mr-2"></i>风控合规部<span class="float-right text-xs text-secondary-400">2</span></button>
+                                        <button onclick="filterUsersByDept(&#39;综合管理部&#39;, this)" class="dept-node w-full text-left px-3 py-2 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700"><i class="fas fa-users mr-2"></i>综合管理部<span class="float-right text-xs text-secondary-400">1</span></button>
+                                    </div>
+                                </div>
+                                <!-- 右侧用户表 -->
+                                <div class="flex-1 overflow-x-auto">
+                                    <table class="w-full text-sm">
+                                        <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                            <tr><th class="px-4 py-3 text-left font-medium">用户</th><th class="px-4 py-3 text-left font-medium">账号</th><th class="px-4 py-3 text-left font-medium">所属部门</th><th class="px-4 py-3 text-left font-medium">角色</th><th class="px-4 py-3 text-center font-medium">状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
+                                        </thead>
+                                        <tbody id="userTableBody" class="divide-y divide-secondary-100 dark:divide-secondary-700"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 菜单权限配置 -->
+                        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+                            <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                                <h3 class="font-semibold dark:text-white">菜单权限配置</h3>
+                                <p class="text-xs text-secondary-500 mt-0.5">按角色设置菜单及投研工具的可见权限，保存后生效</p>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex flex-wrap gap-2 mb-5" id="roleSelector">
+                                    <button onclick="selectPermissionRole(&#39;系统管理员&#39;, this)" class="role-btn px-4 py-2 rounded-lg text-sm font-medium bg-primary-600 text-white shadow-sm">系统管理员</button>
+                                    <button onclick="selectPermissionRole(&#39;投资经理&#39;, this)" class="role-btn px-4 py-2 rounded-lg text-sm font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200">投资经理</button>
+                                    <button onclick="selectPermissionRole(&#39;研究员&#39;, this)" class="role-btn px-4 py-2 rounded-lg text-sm font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200">研究员</button>
+                                    <button onclick="selectPermissionRole(&#39;合规专员&#39;, this)" class="role-btn px-4 py-2 rounded-lg text-sm font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200">合规专员</button>
+                                    <button onclick="selectPermissionRole(&#39;访客&#39;, this)" class="role-btn px-4 py-2 rounded-lg text-sm font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200">访客</button>
+                                </div>
+                                <div class="border border-secondary-200 dark:border-secondary-600 rounded-xl overflow-hidden">
+                                    <table class="w-full text-sm">
+                                        <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
+                                            <tr><th class="px-4 py-3 text-left font-medium">功能菜单</th><th class="px-4 py-3 text-left font-medium">菜单说明</th><th class="px-4 py-3 text-center font-medium">可见</th><th class="px-4 py-3 text-center font-medium">可操作</th></tr>
+                                        </thead>
+                                        <tbody id="menuPermTable" class="divide-y divide-secondary-100 dark:divide-secondary-700"></tbody>
+                                    </table>
+                                </div>
+                                <div class="flex justify-end gap-2 mt-4">
+                                    <button onclick="resetRolePermissions()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50"><i class="fas fa-rotate-left mr-1"></i>重置</button>
+                                    <button onclick="saveMenuPermissions()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700"><i class="fas fa-save mr-1"></i>保存权限配置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modals -->
+<div id="modalOverlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div id="modalContent" role="dialog" aria-modal="true" aria-label="操作窗口" class="bg-white dark:bg-secondary-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"></div>
+</div>
+
+<script>
+let currentPage = 'compliance';
+let sidebarCollapsed = false;
+let isDark = false;
+let currentWriteMode = 'template';
+let selectedTemplate = null;
+
+// 上传文件校验 → 批注报告数据（按文件维度组织）
+const fileReports = [
+    {
+        name: '投资管理办法', version: 'v2.1', format: 'PDF · 2.8MB',
+        uploadedBy: '张投资经理', checkedAt: '2小时前', rules: 23, duration: '46秒',
+        summary: '本次校验共执行 23 项合规规则，发现 3 处批注：1 处高风险条款互斥、2 处中风险提示。建议优先处理第12条条款互斥问题，修订后重新校验。',
+        annotations: [
+            { level: '高', type: '条款互斥', loc: '第12条 投资集中度限制', quote: '投资于单一标的的金额不得超过基金资产净值的25%。', note: '本条与《风险控制制度》v1.8 第8条「单一标的投资比例不得超过20%」规定不一致，属条款互斥。投资决策时标准模糊，可能引发超比例投资的合规风险。', suggestion: '建议召开制度修订会议，统一两个制度中的投资集中度口径，采用更严格的 20% 上限，修订后重新校验。' },
+            { level: '中', type: '表述模糊', loc: '第15条 投资决策流程', quote: '重大投资项目由投资经理发起，报投资委员会审议。', note: '未明确「重大投资」的金额门槛，实践中易与第18条一般项目审议流程混用，存在越权决策隐患。', suggestion: '补充重大投资认定标准（如单笔金额超过基金净资产 5%），并明确对应审议层级与时限。' },
+            { level: '中', type: '制度缺失', loc: '第21条 信息披露', quote: '定期向投资人披露基金运作情况。', note: '未规定披露频率与最低内容要求，低于证监会《私募投资基金信息披露管理办法》的季度披露要求。', suggestion: '明确季度披露频率、披露内容清单及延期披露审批流程，与监管要求对齐。' }
+        ]
+    },
+    {
+        name: '关联交易管理制度', version: 'v1.5', format: 'Word · 1.6MB',
+        uploadedBy: '刘合规', checkedAt: '1天前', rules: 19, duration: '38秒',
+        summary: '本次校验共执行 19 项合规规则，发现 2 处中风险批注，集中在关联方认定标准与审批留痕两方面，建议补充完善后重新校验。',
+        annotations: [
+            { level: '中', type: '制度缺失', loc: '第3条 关联方认定', quote: '关联交易指公司与关联方之间发生的转移资源或义务的事项。', note: '缺少对关联方认定标准的具体条款，未列举关联自然人、关联法人的认定条件，实际操作中难以准确识别关联交易，存在合规漏洞。', suggestion: '补充关联方认定标准章节，参考证监会《上市公司信息披露管理办法》明确持股 5% 以上主体、董监高及其关系密切家庭成员等认定条件。' },
+            { level: '中', type: '流程合规', loc: '第7条 审批程序', quote: '关联交易经部门负责人审批后执行。', note: '审批链条缺少风控与合规双签环节，与《投资管理办法》要求的关联交易双签机制不匹配。', suggestion: '增加「风控 + 合规」双签节点，重大关联交易应提交投委会审议并留存书面记录。' }
+        ]
+    },
+    {
+        name: '备案管理办法', version: 'v2.0', format: 'PDF · 3.1MB',
+        uploadedBy: '刘合规', checkedAt: '3天前', rules: 17, duration: '41秒',
+        summary: '本次校验共执行 17 项合规规则，发现 3 处中风险批注，均源于与证监会最新《私募投资基金备案指引（2026年修订）》的外部差异，建议对照修订。',
+        annotations: [
+            { level: '中', type: '外部差异', loc: '第5条 备案材料清单', quote: '备案材料包括基金合同、招募说明书、风险揭示书。', note: '与最新备案指引相比，缺少「投资者适当性匹配说明」和「托管协议」两项必备材料。', suggestion: '对照 2026 年修订版备案指引更新材料清单，补充缺失的两项材料要求。' },
+            { level: '中', type: '外部差异', loc: '第8条 备案时限', quote: '基金募集完毕后 30 个工作日内办理备案。', note: '最新指引已将备案时限缩短为 20 个工作日，本办法沿用旧规，存在逾期备案风险。', suggestion: '将备案时限修订为 20 个工作日，并设置内部提前 5 个工作日的预警机制。' },
+            { level: '中', type: '外部差异', loc: '第12条 重大事项变更', quote: '基金管理人变更应事后向协会报告。', note: '最新指引要求管理人变更须事前提交重大事项变更申请，而非事后报告。', suggestion: '修订为事前申请机制，明确申请材料与审批流程。' }
+        ]
+    },
+    {
+        name: '风险控制制度', version: 'v1.8', format: 'Word · 2.2MB',
+        uploadedBy: '孙风控', checkedAt: '3天前', rules: 21, duration: '44秒',
+        summary: '本次校验共执行 21 项合规规则，未发现风险批注，全部校验项通过。制度条款逻辑一致，与外部法规无差异。',
+        annotations: []
+    }
+];
+
+// Sidebar Toggle
+ document.getElementById('toggleSidebar').addEventListener('click', function() {
+    sidebarCollapsed = !sidebarCollapsed;
+    const sidebar = document.getElementById('sidebar');
+    const texts = document.querySelectorAll('.sidebar-text');
+    const icon = this.querySelector('i');
+    if (sidebarCollapsed) {
+        sidebar.style.width = '5rem';
+        texts.forEach(t => t.classList.add('hidden'));
+        icon.classList.remove('fa-chevron-left'); icon.classList.add('fa-chevron-right');
+    } else {
+        sidebar.style.width = '16rem';
+        texts.forEach(t => t.classList.remove('hidden'));
+        icon.classList.remove('fa-chevron-right'); icon.classList.add('fa-chevron-left');
+    }
+});
+
+// Modal System
+function showModal(type) {
+    const overlay = document.getElementById('modalOverlay');
+    const content = document.getElementById('modalContent');
+
+    const modals = {
+        complianceActions: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">合规稽查</h3>
+                <div class="space-y-5">
+                    <!-- 字段一：上传文件 -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 dark:text-white">上传制度文件</label>
+                        <div class="border-2 border-dashed border-secondary-300 dark:border-secondary-600 rounded-xl p-6 text-center hover:border-primary-400 transition cursor-pointer mb-3">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-secondary-400 mb-2"></i>
+                            <p class="text-sm text-secondary-600 dark:text-secondary-300">点击或拖拽文件至此处上传</p>
+                            <p class="text-xs text-secondary-400 mt-1" id="complianceFormatHint">支持 PDF、Word、Excel、PPT 格式</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-secondary-500 mb-1">文档分类</label>
+                                <select id="complianceDocCategory" onchange="updateComplianceFormatHint()" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm">
+                                    <option>合规制度</option><option>投研报告</option><option>会议纪要</option><option>财务模型</option><option>其他</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-secondary-500 mb-1">所属部门</label>
+                                <select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm">
+                                    <option>风控合规部</option><option>投资管理部</option><option>研究部</option><option>综合管理部</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-secondary-100 dark:border-secondary-700 pt-4">
+                        <label class="block text-sm font-medium mb-3 dark:text-white">检查项配置</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700">
+                                <input type="checkbox" checked class="w-4 h-4 text-primary-600"><div><p class="text-sm font-medium dark:text-white">制度逻辑自证</p><p class="text-xs text-secondary-500">检查制度条款间逻辑一致性</p></div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700">
+                                <input type="checkbox" checked class="w-4 h-4 text-primary-600"><div><p class="text-sm font-medium dark:text-white">条款互斥排查</p><p class="text-xs text-secondary-500">识别不同制度间冲突条款</p></div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700">
+                                <input type="checkbox" checked class="w-4 h-4 text-primary-600"><div><p class="text-sm font-medium dark:text-white">外部合规校验</p><p class="text-xs text-secondary-500">比对内部制度与外部法规差异</p></div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700">
+                                <input type="checkbox" class="w-4 h-4 text-primary-600"><div><p class="text-sm font-medium dark:text-white">投资项目合规检查</p><p class="text-xs text-secondary-500">检查在管项目合规状态</p></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="runComplianceCheck()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">上传并检查</button>
+                </div>
+            </div>
+        `,
+        ingestData: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-1 dark:text-white">接入数据</h3>
+                <p class="text-xs text-secondary-500 mb-4">选择来源类型，登记文件或填写连接配置。</p>
+                <div class="grid grid-cols-1 gap-3 mb-6">
+                    <button onclick="selectIngestMethod('file')" id="ingest-file" class="ingest-option p-4 border-2 border-secondary-200 dark:border-secondary-600 rounded-xl text-left hover:border-primary-400 transition flex items-center gap-4">
+                        <div class="w-12 h-12 bg-primary-50 rounded-lg flex items-center justify-center"><i class="fas fa-file-upload text-primary-600 text-xl"></i></div>
+                        <div><p class="font-medium dark:text-white">本地文件上传</p><p class="text-xs text-secondary-500">支持 PDF、Word、Excel、PPT、图片等格式</p></div>
+                    </button>
+                    <button onclick="selectIngestMethod('api')" id="ingest-api" class="ingest-option p-4 border-2 border-secondary-200 dark:border-secondary-600 rounded-xl text-left hover:border-primary-400 transition flex items-center gap-4">
+                        <div class="w-12 h-12 bg-success-50 rounded-lg flex items-center justify-center"><i class="fas fa-plug text-success-600 text-xl"></i></div>
+                        <div><p class="font-medium dark:text-white">API 对接</p><p class="text-xs text-secondary-500">登记接口地址与更新频率</p></div>
+                    </button>
+                    <button onclick="selectIngestMethod('crawl')" id="ingest-crawl" class="ingest-option p-4 border-2 border-secondary-200 dark:border-secondary-600 rounded-xl text-left hover:border-primary-400 transition flex items-center gap-4">
+                        <div class="w-12 h-12 bg-accent-50 rounded-lg flex items-center justify-center"><i class="fas fa-spider text-accent-600 text-xl"></i></div>
+                        <div><p class="font-medium dark:text-white">网页采集</p><p class="text-xs text-secondary-500">登记网页地址与采集规则</p></div>
+                    </button>
+                </div>
+                <div id="ingest-form" class="hidden"></div>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="confirmIngest()" id="btn-confirm-ingest" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700 hidden">确认接入</button>
+                </div>
+            </div>
+        `,
+        addRule: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新增合规规则</h3>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">规则名称</label><input type="text" id="newRuleName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：单一标的投资上限"></div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">规则类型</label>
+                        <select id="newRuleType" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>投资限制</option><option>禁止性规定</option><option>关联交易</option><option>流程合规</option><option>合同合规</option><option>投后管理</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">校验对象</label><input type="text" id="newRuleTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：单项目投资金额 / 基金净资产"></div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">阈值/条件</label>
+                        <div class="flex gap-2">
+                            <select id="newRuleOperator" class="px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>≤</option><option>≥</option><option>=</option><option>≠</option><option>包含</option><option>不包含</option></select>
+                            <input type="text" id="newRuleValue" class="flex-1 px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：20%">
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">风险等级</label>
+                        <select id="newRuleLevel" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>高</option><option>中</option><option>低</option></select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="saveNewRule()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">保存规则</button>
+                </div>
+            </div>
+        `,
+        addMonitorTask: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新增监控任务</h3>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">任务名称</label><input type="text" id="newTaskName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：动力电池企业产能跟踪"></div>
+                    <div id="taskDescriptionField">
+                        <label for="newTaskDesc" class="block text-sm font-medium mb-1 dark:text-white">任务描述</label>
+                        <textarea id="newTaskDesc" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" rows="3" placeholder="填写关注对象、监测事项和预警条件，也可从附件或会议纪要追加内容。"></textarea>
+                        <div id="taskDescriptionTools"></div>
+                        <p id="taskSaveStatus" class="text-xs text-secondary-500 mt-1" role="status"></p>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">监控指标（可多选）</label>
+                        <div class="grid grid-cols-2 gap-2" id="taskIndicatorGroup">
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="股价" class="rounded text-primary-600"><span class="text-sm dark:text-white">股价</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="成交量" class="rounded text-primary-600"><span class="text-sm dark:text-white">成交量</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="宏观指标" class="rounded text-primary-600"><span class="text-sm dark:text-white">宏观指标</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="汇率" class="rounded text-primary-600"><span class="text-sm dark:text-white">汇率</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="研报评级" class="rounded text-primary-600"><span class="text-sm dark:text-white">研报评级</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="政策舆情" class="rounded text-primary-600"><span class="text-sm dark:text-white">政策舆情</span></label>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">监控标的 / 目标实体</label><input type="text" id="newTaskTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代、动力电池行业"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">推送频率</label>
+                            <select id="newTaskFreq" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select>
+                        </div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">预警阈值</label><input type="text" id="newTaskThreshold" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：涨跌幅≥±5%"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">信源站点（可多选）</label>
+                        <div class="flex flex-wrap gap-2" id="taskSourceGroup">
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="36氪" class="rounded text-primary-600"><span class="text-sm dark:text-white">36氪</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="财新网" class="rounded text-primary-600"><span class="text-sm dark:text-white">财新网</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="TechCrunch" class="rounded text-primary-600"><span class="text-sm dark:text-white">TechCrunch</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="彭博社" class="rounded text-primary-600"><span class="text-sm dark:text-white">彭博社</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="Reuters" class="rounded text-primary-600"><span class="text-sm dark:text-white">Reuters</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="华尔街见闻" class="rounded text-primary-600"><span class="text-sm dark:text-white">华尔街见闻</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="证券时报" class="rounded text-primary-600"><span class="text-sm dark:text-white">证券时报</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="证监会官网" class="rounded text-primary-600"><span class="text-sm dark:text-white">证监会官网</span></label>
+                        </div>
+                        <div class="mt-2"><input type="text" id="newTaskCustomSource" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="自定义信源站点 URL，多个用逗号分隔..."></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">分类标签</label>
+                        <div class="flex flex-wrap gap-2" id="taskTagGroup">
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="技术升级" class="rounded text-primary-600"><span class="text-sm dark:text-white">技术升级</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="商业化落地" class="rounded text-primary-600"><span class="text-sm dark:text-white">商业化落地</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="融资动态" class="rounded text-primary-600"><span class="text-sm dark:text-white">融资动态</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="战略合作" class="rounded text-primary-600"><span class="text-sm dark:text-white">战略合作</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="应用场景" class="rounded text-primary-600"><span class="text-sm dark:text-white">应用场景</span></label>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">关键词（多个用空格分隔）</label><input type="text" id="newTaskKeywords" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：产能 扩产 项目投产"></div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="saveMonitorTask()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">生成监测方案</button>
+                </div>
+            </div>
+        `,
+        addBenchmark: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新建同业对标</h3>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">对标标的</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代"></div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">可比公司（可多选）</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">比亚迪</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">亿纬锂能</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">国轩高科</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">中创新航</span></label>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">对比维度</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">估值指标</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">盈利能力</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">成长能力</span></label>
+                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">营运能力</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="closeModal()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">生成对标分析</button>
+                </div>
+            </div>
+        `,
+        addExitTask: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新建退出提醒任务</h3>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white" for="exitProjectName">项目名称</label><input id="exitProjectName" type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：XX科技"></div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white" for="exitReminderType">提醒类型</label>
+                        <select id="exitReminderType" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white">
+                            <option>对赌业绩到期</option><option>上市解禁期</option><option>估值达标</option><option>持有期届满</option><option>投资协议退出条款触发</option><option value="股价涨跌阈值">股价涨跌阈值</option><option>自定义</option>
+                        </select>
+                    </div>
+                    <div id="exitPriceControls" hidden>
+                        <div class="exit-price-grid">
+                            <label>监测股票<select id="exitStock"></select></label>
+                            <label id="exitSymbolCustom" hidden>自定义标的代码<input id="exitCustomCode" maxlength="32" placeholder="如 600000.SH"></label>
+                            <label>基准价（元/股）<input id="exitPriceBase" type="number" min="0.01" step="0.01" placeholder="持仓成本或参考价"></label>
+                            <label id="exitInitialQuoteField" hidden>当前观察价（元/股）<input id="exitInitialQuote" type="number" min="0.01" step="0.01"></label>
+                        </div>
+                        <label class="exit-price-unit">阈值口径<select id="exitPriceUnit"><option value="percent">较基准价涨跌幅（%）</option><option value="price">目标股价（元/股）</option></select></label>
+                        <div class="exit-price-grid">
+                            <label><span id="exitUpLabel">上涨幅度（%）</span><input id="exitUpValue" type="number" min="0.01" step="0.01" placeholder="选填"></label>
+                            <label><span id="exitDownLabel">下跌幅度（%）</span><input id="exitDownValue" type="number" min="0.01" step="0.01" placeholder="选填"></label>
+                        </div>
+                        <p class="exit-price-hint">至少填写一个方向。观察价达到或越过阈值时，在本页显示提醒。</p>
+                        <p id="exitRulePreview" class="exit-price-preview" role="status"></p>
+                    </div>
+                    <div id="exitDateControls" class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提醒日期</label><input id="exitReminderDate" type="date" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提前提醒（天）</label><input id="exitReminderDays" type="number" value="30" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">备注</label><textarea id="exitReminderNote" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="补充说明..."></textarea></div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button id="saveExitReminder" type="button" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">保存任务</button>
+                </div>
+            </div>
+        `,
+        addUser: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新增用户</h3>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">姓名</label><input type="text" id="newUserName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：李明"></div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">登录账号</label><input type="text" id="newUserAccount" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：li_ming"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">所属部门</label>
+                            <select id="newUserDept" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>投资管理部</option><option>研究部</option><option>风控合规部</option><option>综合管理部</option></select>
+                        </div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">角色</label>
+                            <select id="newUserRole" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>投资经理</option><option>研究员</option><option>合规专员</option><option>系统管理员</option><option>访客</option></select>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">邮箱</label><input type="email" id="newUserEmail" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="name@example.com"></div>
+                    <p class="text-xs text-secondary-400"><i class="fas fa-info-circle mr-1"></i>创建成功后，初始密码将通过邮件发送给用户，菜单权限按所选角色自动继承</p>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="saveNewUser()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">创建用户</button>
+                </div>
+            </div>
+        `,
+        addDdTask: `
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">新建尽调任务</h3>
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">企业名称 / 统一社会信用代码</label><input type="text" id="ddTaskName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：华翔精密制造股份有限公司"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">尽调类型</label>
+                            <select id="ddTaskType" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>贷前尽调</option><option>贷后复查</option><option>年度复查</option><option>专项尽调</option></select>
+                        </div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">关联信贷业务</label>
+                            <select id="ddTaskBiz" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>流动资金贷款</option><option>固定资产贷款</option><option>供应链金融</option><option>银行承兑汇票</option><option>保函业务</option></select>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">尽调维度（可多选）</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">工商与股权结构</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">司法涉诉风险</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">经营与行政处罚</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">财务与偿债能力</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">知识产权</span></label>
+                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">舆情与声誉风险</span></label>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">备注</label><textarea class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-16 resize-none text-sm" placeholder="补充尽调关注点..."></textarea></div>
+                </div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
+                    <button onclick="saveDdTask()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">发起尽调</button>
+                </div>
+            </div>
+        `,
+    };
+
+    content.innerHTML = modals[type] || '<div class="p-6">功能开发中...</div>';
+    overlay.classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.add('hidden');
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// 批注报告页：进入 / 返回
+function showAnnotationReport(index) {
+    const file = fileReports[index];
+    const levelStyle = { '高': 'bg-danger-100 text-danger-700', '中': 'bg-warning-100 text-warning-700' };
+    const countBy = lv => file.annotations.filter(a => a.level === lv).length;
+    const high = countBy('高'), mid = countBy('中');
+
+    const annotationCards = file.annotations.length ? file.annotations.map((a, i) => `
+        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+            <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold ${levelStyle[a.level]}">${i + 1}</span>
+                    <h4 class="font-medium dark:text-white">${a.loc}</h4>
+                </div>
+                <div class="flex gap-2">
+                    <span class="px-2 py-0.5 ${levelStyle[a.level]} text-xs rounded-full">${a.level}风险</span>
+                    <span class="px-2 py-0.5 bg-secondary-100 text-secondary-600 dark:bg-secondary-700 dark:text-secondary-300 text-xs rounded-full">${a.type}</span>
+                </div>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="p-3 bg-secondary-50 dark:bg-secondary-700/30 rounded-lg border-l-4 border-secondary-300 dark:border-secondary-500">
+                    <p class="text-xs text-secondary-400 mb-1"><i class="fas fa-quote-left mr-1"></i>原文条款</p>
+                    <p class="text-sm text-secondary-700 dark:text-secondary-200">${a.quote}</p>
+                </div>
+                <div class="p-3 bg-warning-50 dark:bg-warning-900/10 rounded-lg border-l-4 border-warning-400">
+                    <p class="text-xs text-warning-600 mb-1"><i class="fas fa-highlighter mr-1"></i>AI 批注</p>
+                    <p class="text-sm text-secondary-700 dark:text-secondary-200">${a.note}</p>
+                </div>
+                <div class="p-3 bg-primary-50 dark:bg-primary-900/10 rounded-lg border-l-4 border-primary-400">
+                    <p class="text-xs text-primary-600 mb-1"><i class="fas fa-lightbulb mr-1"></i>处理建议</p>
+                    <p class="text-sm text-secondary-700 dark:text-secondary-200">${a.suggestion}</p>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="alert('批注 ${i + 1} 已标记为已处理')" class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">标记已处理</button>
+                </div>
+            </div>
+        </div>
+    `).join('') : `
+        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 p-10 text-center">
+            <div class="w-14 h-14 mx-auto mb-3 bg-success-100 rounded-full flex items-center justify-center"><i class="fas fa-check text-success-600 text-xl"></i></div>
+            <p class="font-medium dark:text-white">全部校验项通过</p>
+            <p class="text-sm text-secondary-500 mt-1">本文件未发现风险批注，条款逻辑一致，与外部法规无差异。</p>
+        </div>
+    `;
+
+    document.getElementById('annotationReportBody').innerHTML = `
+        <div class="flex items-center gap-3 mb-6">
+            <button onclick="backToCompliance()" class="px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50 dark:hover:bg-secondary-700 transition"><i class="fas fa-arrow-left mr-1"></i>返回合规核查</button>
+            <div class="flex-1">
+                <h2 class="text-xl font-bold dark:text-white">合规批注报告：《${file.name}》${file.version}</h2>
+                <p class="text-sm text-secondary-500 mt-1">${file.format} · 上传人 ${file.uploadedBy} · 校验于 ${file.checkedAt}</p>
+            </div>
+            <button onclick="alert('正在导出《${file.name}》批注报告（PDF）...')" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition"><i class="fas fa-file-export mr-2"></i>导出报告</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-500 mb-1">执行校验规则</p><p class="text-xl font-bold dark:text-white">${file.rules} 项</p></div>
+            <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-500 mb-1">校验耗时</p><p class="text-xl font-bold dark:text-white">${file.duration}</p></div>
+            <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-500 mb-1">高风险批注</p><p class="text-xl font-bold ${high ? 'text-danger-600' : 'text-success-600'}">${high} 处</p></div>
+            <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700"><p class="text-xs text-secondary-500 mb-1">中风险批注</p><p class="text-xl font-bold ${mid ? 'text-warning-600' : 'text-success-600'}">${mid} 处</p></div>
+        </div>
+        <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
+            <h3 class="font-semibold mb-2 dark:text-white"><i class="fas fa-clipboard-list text-primary-500 mr-2"></i>校验结论</h3>
+            <p class="text-sm text-secondary-600 dark:text-secondary-300">${file.summary}</p>
+        </div>
+        <h3 class="font-semibold mb-4 dark:text-white">批注明细（${file.annotations.length} 处）</h3>
+        <div class="space-y-4">${annotationCards}</div>
+    `;
+
+    document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-annotationReport').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '合规批注报告';
+    document.getElementById('contentArea').scrollTop = 0;
+}
+
+function backToCompliance() {
+    document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-compliance').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '合规核查';
+}
+
+// 合规稽查上传：按文档分类提示支持格式（会议纪要不支持音频）
+function updateComplianceFormatHint() {
+    const category = document.getElementById('complianceDocCategory').value;
+    const hint = document.getElementById('complianceFormatHint');
+    if (category === '会议纪要') {
+        hint.textContent = '支持 PDF、Word、TXT 格式（会议纪要不支持音频文件）';
+        hint.classList.add('text-warning-600');
+    } else {
+        hint.textContent = '支持 PDF、Word、Excel、PPT 格式';
+        hint.classList.remove('text-warning-600');
+    }
+}
+
+// Ingest Data
+let selectedIngest = null;
+function selectIngestMethod(method) {
+    selectedIngest = method;
+    document.querySelectorAll('.ingest-option').forEach(el => {
+        el.classList.remove('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20');
+        el.classList.add('border-secondary-200', 'dark:border-secondary-600');
+    });
+    const selected = document.getElementById('ingest-' + method);
+    selected.classList.remove('border-secondary-200', 'dark:border-secondary-600');
+    selected.classList.add('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20');
+    const form = document.getElementById('ingest-form');
+    form.classList.remove('hidden');
+    document.getElementById('btn-confirm-ingest').classList.remove('hidden');
+    if (method === 'file') {
+        form.innerHTML = `
+            <div class="border-2 border-dashed border-secondary-300 dark:border-secondary-600 rounded-xl p-8 text-center hover:border-primary-400 transition cursor-pointer">
+                <i class="fas fa-cloud-upload-alt text-4xl text-secondary-400 mb-3"></i>
+                <p class="text-sm text-secondary-600 dark:text-secondary-300">点击或拖拽文件至此处上传</p>
+                <p class="text-xs text-secondary-400 mt-1">支持 PDF、Word、Excel、PPT 格式</p>
+            </div>
+            <div class="mt-3"><label class="block text-xs font-medium mb-1 dark:text-white">文档分类</label>
+                <select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>合规制度</option><option>投研报告</option><option>会议纪要</option><option>财务模型</option></select>
+            </div>
+        `;
+    } else if (method === 'api') {
+        form.innerHTML = `
+            <div class="space-y-3">
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">数据源名称</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="如：Wind金融终端"></div>
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">API 地址</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="https://api.example.com/v1/data"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-medium mb-1 dark:text-white">认证方式</label><select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>API Key</option><option>OAuth 2.0</option><option>Basic Auth</option></select></div>
+                    <div><label class="block text-xs font-medium mb-1 dark:text-white">更新频率</label><select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>实时</option><option>每小时</option><option>每日</option></select></div>
+                </div>
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">密钥/Token</label><input type="password" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="输入API密钥"></div>
+            </div>
+        `;
+    } else if (method === 'crawl') {
+        form.innerHTML = `
+            <div class="space-y-3">
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">采集目标 URL</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="https://example.com/news"></div>
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">采集规则</label>
+                    <select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>全站采集</option><option>列表页+详情页</option><option>单页面采集</option><option>RSS订阅</option></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-medium mb-1 dark:text-white">采集频率</label><select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>每5分钟</option><option>每小时</option><option>每日</option></select></div>
+                    <div><label class="block text-xs font-medium mb-1 dark:text-white">数据类型</label><select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option>新闻舆情</option><option>公告信息</option><option>政策法规</option></select></div>
+                </div>
+                <div><label class="block text-xs font-medium mb-1 dark:text-white">CSS选择器（高级）</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="如：.article-content 或留空自动识别"></div>
+            </div>
+        `;
+    }
+}
+function confirmIngest() {
+    if (!selectedIngest) return;
+    closeModal();
+    const names = { file: '文件上传', api: 'API对接', crawl: '网页采集' };
+    setTimeout(() => alert(`数据接入任务已创建！\n\n接入方式：${names[selectedIngest]}\n状态：待处理\n系统将在后台自动完成数据解析与入库。`), 300);
+}
+
+// Rule Management
+function toggleRule(checkbox) { checkbox.closest('tr').style.opacity = checkbox.checked ? '1' : '0.6'; }
+function editRule(index) { alert('编辑规则功能：打开规则编辑器，可修改阈值、校验对象、风险等级等配置。'); }
+function deleteRule(index) {
+    if (confirm('确定要删除这条合规规则吗？删除后将不再执行该校验。')) {
+        const rows = document.querySelectorAll('#settingsRulesTable tr');
+        if (rows[index]) rows[index].remove();
+    }
+}
+function saveNewRule() {
+    const name = document.getElementById('newRuleName').value;
+    if (!name) { alert('请填写规则名称'); return; }
+    closeModal();
+    setTimeout(() => alert(`规则「${name}」已创建成功！`), 300);
+}
+
+// Monitor Task Management
+function toggleMonitorTask(checkbox) { checkbox.closest('tr').style.opacity = checkbox.checked ? '1' : '0.6'; }
+function editMonitorTask(index) { alert('编辑监控任务：可修改监控指标、推送频率、信源配置等。'); }
+function deleteMonitorTask(index) {
+    if (confirm('确定要删除这个监控任务吗？')) {
+        const rows = document.querySelectorAll('#monitorTaskTable tr');
+        if (rows[index]) rows[index].remove();
+    }
+}
+function saveMonitorTask() {
+    const name = document.getElementById('newTaskName').value;
+    if (!name) { alert('请填写任务名称'); return; }
+    closeModal();
+    setTimeout(() => alert(`监控任务「${name}」已创建成功！`), 300);
+}
+
+// Write Mode Switch
+function switchWriteMode(mode) {
+    currentWriteMode = mode;
+    document.getElementById('btn-template').className = mode === 'template' ? 'px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400' : 'px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600';
+    document.getElementById('btn-smart').className = mode === 'smart' ? 'px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400' : 'px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600';
+    document.getElementById('panel-template').classList.toggle('hidden', mode !== 'template');
+    document.getElementById('panel-smart').classList.toggle('hidden', mode !== 'smart');
+}
+
+// Template Writing
+function selectTemplate(type) {
+    selectedTemplate = type;
+    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20'));
+    event.currentTarget.classList.add('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20');
+    // 同行对标场景使用专属表单，其余场景使用通用表单
+    document.getElementById('template-form').classList.toggle('hidden', type === 'peer-benchmark');
+    document.getElementById('benchmark-form').classList.toggle('hidden', type !== 'peer-benchmark');
+    if (type !== 'peer-benchmark') document.getElementById('benchPeerDropdown').classList.add('hidden');
+}
+function generateTemplateReport() {
+    const title = document.getElementById('templateTitle').value;
+    if (!title) { alert('请填写报告标题'); return; }
+    alert(`正在按场景生成报告...\n\n将按当前场景和所选资料准备报告初稿。`);
+}
+
+// 同行对标：对标公司下拉多选
+function toggleBenchPeerDropdown(e) {
+    e.stopPropagation();
+    document.getElementById('benchPeerDropdown').classList.toggle('hidden');
+}
+document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('benchPeerDropdown');
+    if (dropdown && !dropdown.classList.contains('hidden') && !e.target.closest('#benchPeerDropdown')) {
+        dropdown.classList.add('hidden');
+    }
+});
+function updateBenchPeerTags() {
+    const checked = [...document.querySelectorAll('#benchPeerDropdown input[type="checkbox"]:checked')].map(cb => cb.value);
+    const container = document.getElementById('benchPeerTags');
+    const placeholder = document.getElementById('benchPeerPlaceholder');
+    container.querySelectorAll('.peer-tag').forEach(t => t.remove());
+    placeholder.style.display = checked.length ? 'none' : '';
+    checked.forEach(name => {
+        const tag = document.createElement('span');
+        tag.className = 'peer-tag inline-flex items-center gap-1 px-2 py-0.5 bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 rounded-full text-xs font-medium';
+        tag.innerHTML = `${name}<i class="fas fa-times cursor-pointer hover:text-danger-500" onclick="removeBenchPeer('${name}', event)"></i>`;
+        container.insertBefore(tag, container.lastElementChild);
+    });
+}
+function removeBenchPeer(name, e) {
+    e.stopPropagation();
+    document.querySelectorAll('#benchPeerDropdown input[type="checkbox"]').forEach(cb => {
+        if (cb.value === name) cb.checked = false;
+    });
+    updateBenchPeerTags();
+}
+function generateBenchmarkReport() {
+    const title = document.getElementById('benchTitle').value.trim();
+    const target = document.getElementById('benchTarget').value.trim();
+    const peers = [...document.querySelectorAll('#benchPeerDropdown input[type="checkbox"]:checked')].map(cb => cb.value);
+    const points = document.getElementById('benchPoints').value.trim();
+    if (!title) { alert('请填写报告标题'); return; }
+    if (!target) { alert('请填写标的公司'); return; }
+    if (!peers.length) { alert('请至少选择一家对标公司'); return; }
+    if (!points) { alert('请在核心要点中写明对标维度，如估值、盈利、成长、营运等'); return; }
+    alert(`正在生成同行对标分析报告...\n\n报告标题：${title}\n标的公司：${target}\n对标公司：${peers.join('、')}\n对标维度：${points.slice(0, 50)}${points.length > 50 ? '...' : ''}\n\n本次比较采用所选公司、对标维度及已录入的财务数据。`);
+}
+
+// Smart Writing
+function setSmartTopic(text) { document.getElementById('smartTopic').value = text; }
+function aiAnalyzeIntent() {
+    const topic = document.getElementById('smartTopic').value.trim();
+    if (!topic) { alert('请输入报告主题'); return; }
+    document.getElementById('smart-step1').classList.add('hidden');
+    document.getElementById('smart-step2').classList.remove('hidden');
+    document.getElementById('step1-indicator').classList.remove('step-active');
+    document.getElementById('step1-indicator').classList.add('step-completed');
+    document.getElementById('line1').classList.remove('bg-secondary-200', 'dark:bg-secondary-600');
+    document.getElementById('line1').classList.add('bg-primary-500');
+    document.getElementById('step2-indicator').classList.remove('step-pending');
+    document.getElementById('step2-indicator').classList.add('step-active');
+    document.getElementById('step-label').textContent = '反向确认';
+    const summaries = [
+        '用户希望撰写一份关于「固态电池技术路线」的行业深度报告，重点关注宁德时代的技术布局、竞争优势及投资价值，面向内部投委会，建议采用产业链分析+财务模型混合方法论。',
+        '用户希望分析「比亚迪在东南亚市场的扩张策略」，涉及市场进入模式、竞争格局、政策风险，面向投资实务场景，建议采用SWOT+波特五力混合方法论。',
+        '用户希望研判「光伏行业2026年下半年景气度」，关注硅料价格、装机量、政策补贴变化，面向外部LP汇报，建议采用财务模型驱动分析。'
+    ];
+    document.getElementById('aiIntentSummary').textContent = summaries[Math.floor(Math.random() * summaries.length)];
+}
+function backToStep1() {
+    document.getElementById('smart-step2').classList.add('hidden');
+    document.getElementById('smart-step1').classList.remove('hidden');
+    document.getElementById('step2-indicator').classList.remove('step-active');
+    document.getElementById('step2-indicator').classList.add('step-pending');
+    document.getElementById('line1').classList.add('bg-secondary-200', 'dark:bg-secondary-600');
+    document.getElementById('line1').classList.remove('bg-primary-500');
+    document.getElementById('step1-indicator').classList.remove('step-completed');
+    document.getElementById('step1-indicator').classList.add('step-active');
+    document.getElementById('step-label').textContent = '输入主题';
+}
+function generateOutline() {
+    document.getElementById('smart-step2').classList.add('hidden');
+    document.getElementById('smart-step3').classList.remove('hidden');
+    document.getElementById('step2-indicator').classList.remove('step-active');
+    document.getElementById('step2-indicator').classList.add('step-completed');
+    document.getElementById('line2').classList.remove('bg-secondary-200', 'dark:bg-secondary-600');
+    document.getElementById('line2').classList.add('bg-primary-500');
+    document.getElementById('step3-indicator').classList.remove('step-pending');
+    document.getElementById('step3-indicator').classList.add('step-active');
+    document.getElementById('step-label').textContent = '确认大纲';
+    document.getElementById('outlineContainer').innerHTML = `
+        <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400"></i><span class="font-medium text-sm dark:text-white">一、行业概览与市场空间</span><span class="ml-auto text-xs text-secondary-400">~800字</span></div>
+        <div class="ml-6 space-y-1">
+            <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400 text-xs"></i><span class="text-sm dark:text-secondary-200">1.1 固态电池技术路线对比（氧化物/硫化物/聚合物）</span></div>
+            <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400 text-xs"></i><span class="text-sm dark:text-secondary-200">1.2 全球固态电池市场规模与增速预测</span></div>
+        </div>
+        <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400"></i><span class="font-medium text-sm dark:text-white">二、竞争格局与核心玩家</span><span class="ml-auto text-xs text-secondary-400">~1200字</span></div>
+        <div class="ml-6 space-y-1">
+            <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400 text-xs"></i><span class="text-sm dark:text-secondary-200">2.1 宁德时代技术布局与量产时间表</span></div>
+            <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400 text-xs"></i><span class="text-sm dark:text-secondary-200">2.2 日韩企业（丰田、三星SDI）技术对比</span></div>
+            <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400 text-xs"></i><span class="text-sm dark:text-secondary-200">2.3 国内二线电池厂追赶态势</span></div>
+        </div>
+        <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400"></i><span class="font-medium text-sm dark:text-white">三、SWOT 分析</span><span class="ml-auto text-xs text-secondary-400">~1000字</span></div>
+        <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400"></i><span class="font-medium text-sm dark:text-white">四、财务分析与估值</span><span class="ml-auto text-xs text-secondary-400">~1200字</span></div>
+        <div class="flex items-center gap-2 p-2 hover:bg-white dark:hover:bg-secondary-700 rounded cursor-pointer"><i class="fas fa-grip-lines text-secondary-400"></i><span class="font-medium text-sm dark:text-white">五、投资建议与风险提示</span><span class="ml-auto text-xs text-secondary-400">~800字</span></div>
+    `;
+}
+function backToStep2() {
+    document.getElementById('smart-step3').classList.add('hidden');
+    document.getElementById('smart-step2').classList.remove('hidden');
+    document.getElementById('step3-indicator').classList.remove('step-active');
+    document.getElementById('step3-indicator').classList.add('step-pending');
+    document.getElementById('line2').classList.add('bg-secondary-200', 'dark:bg-secondary-600');
+    document.getElementById('line2').classList.remove('bg-primary-500');
+    document.getElementById('step2-indicator').classList.remove('step-completed');
+    document.getElementById('step2-indicator').classList.add('step-active');
+    document.getElementById('step-label').textContent = '反向确认';
+}
+function generateSmartReport() {
+    document.getElementById('smart-step3').classList.add('hidden');
+    document.getElementById('smart-step4').classList.remove('hidden');
+    document.getElementById('step3-indicator').classList.remove('step-active');
+    document.getElementById('step3-indicator').classList.add('step-completed');
+    document.getElementById('line3').classList.remove('bg-secondary-200', 'dark:bg-secondary-600');
+    document.getElementById('line3').classList.add('bg-primary-500');
+    document.getElementById('step4-indicator').classList.remove('step-pending');
+    document.getElementById('step4-indicator').classList.add('step-active');
+    document.getElementById('step-label').textContent = '编辑报告';
+    document.getElementById('reportEditor').innerHTML = `
+        <h1>固态电池技术路线深度分析：宁德时代的竞争优势与投资价值</h1>
+        <p><strong>报告日期：</strong>2026年8月17日 | <strong>文档类型：</strong>研究初稿 | <strong>面向：</strong>内部投委会</p>
+        <hr class="my-4 border-secondary-200 dark:border-secondary-600">
+        <h2>一、行业概览与市场空间</h2>
+        <p>固态电池被视为下一代动力电池的终极形态，其核心优势在于能量密度高（理论可达500Wh/kg）、安全性好（无电解液泄漏风险）和循环寿命长。根据我们的测算，2026年全球固态电池市场规模约为120亿元，预计到2030年将突破1500亿元，年复合增长率高达88%。</p>
+        <p>当前固态电池技术路线主要分为三大方向：<strong>氧化物电解质</strong>（代表企业：QuantumScape）、<strong>硫化物电解质</strong>（代表企业：丰田、宁德时代）和<strong>聚合物电解质</strong>（代表企业：Bolloré）。其中硫化物路线在离子电导率上具有显著优势，被认为是最接近产业化落地的技术路径。</p>
+        <h2>二、竞争格局与核心玩家</h2>
+        <p><strong>2.1 宁德时代技术布局</strong></p>
+        <p>宁德时代在固态电池领域采取"硫化物+凝聚态"双轮驱动策略。公司预计2027年实现小批量量产，能量密度目标为400Wh/kg。目前已在宁波建成固态电池中试线，并与宝马、奔驰等头部车企签署联合开发协议。</p>
+        <p><strong>2.2 日韩企业对比</strong></p>
+        <p>丰田持有超过1000项固态电池专利，计划2027-2028年搭载于雷克萨斯车型。三星SDI则聚焦氧化物路线，预计2027年量产。相比之下，宁德时代在产业链整合能力和成本控制方面更具优势。</p>
+        <h2>三、SWOT 分析</h2>
+        <ul>
+            <li><strong>优势（S）：</strong>全球最大的动力电池产能、完善的供应链体系、深厚的客户绑定关系</li>
+            <li><strong>劣势（W）：</strong>固态电池量产进度略慢于丰田、硫化物电解质空气稳定性挑战</li>
+            <li><strong>机会（O）：</strong>高端电动车对续航的刚性需求、政策对高能量密度电池的补贴倾斜</li>
+            <li><strong>威胁（T）：</strong>半固态电池（凝聚态）可能形成技术替代、二线电池厂低价竞争</li>
+        </ul>
+        <h2>四、财务分析与估值</h2>
+        <p>基于DCF模型，假设固态电池业务2030年贡献营收800亿元，净利率18%，给予25倍PE，对应市值约3600亿元。考虑当前宁德时代市值已部分反映该预期，建议关注量产进度催化剂。</p>
+        <h2>五、投资建议与风险提示</h2>
+        <p><strong>投资建议：</strong>维持"增持"评级，目标价对应2027年PE 22倍。建议密切关注2027年固态电池量产进度及客户定点情况。</p>
+        <p><strong>风险提示：</strong>技术路线变更风险、量产进度不及预期、原材料价格波动、行业竞争加剧。</p>
+        <p class="text-xs text-secondary-500 mt-6">本报告为示例研究初稿，所列数据、估值假设及结论需由研究人员复核。</p>
+    `;
+}
+
+// Editor & KB
+function editorFormat(cmd) { document.execCommand(cmd, false, null); document.getElementById('reportEditor').focus(); }
+function insertChart() { alert('插入图表功能：可从数据底座中选择已有图表嵌入报告。'); }
+function insertTable() { alert('插入表格功能：支持自定义行列数或从Excel粘贴。'); }
+function exportReport(format) {
+    const title = document.querySelector('#reportEditor h1')?.textContent || '研究报告';
+    alert(`正在导出「${title}」为 ${format.toUpperCase()} 格式...\n\n导出完成后将自动下载到本地。`);
+}
+// Asset Tab Switch
+function switchAssetTab(btn, type) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('text-secondary-600', 'dark:text-secondary-300');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('text-secondary-600', 'dark:text-secondary-300');
+}
+
+// Setting Tab Switch
+function switchSettingTab(tab) {
+    document.querySelectorAll('.setting-tab').forEach(t => {
+        t.classList.remove('bg-white', 'dark:bg-secondary-600', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
+        t.classList.add('text-secondary-600', 'dark:text-secondary-300');
+    });
+    document.getElementById('tab-' + tab).classList.add('bg-white', 'dark:bg-secondary-600', 'shadow-sm', 'text-primary-600', 'dark:text-primary-400');
+    document.getElementById('tab-' + tab).classList.remove('text-secondary-600', 'dark:text-secondary-300');
+    document.querySelectorAll('.setting-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById('setting-' + tab).classList.remove('hidden');
+}
+
+// ============ 用户与组织管理 ============
+let usersData = [
+    { name: '张投资经理', account: 'invest_manager', dept: '投资管理部', role: '投资经理', active: true },
+    { name: '李分析', account: 'li_analyst', dept: '投资管理部', role: '投资经理', active: true },
+    { name: '王经理', account: 'wang_pm', dept: '投资管理部', role: '投资经理', active: true },
+    { name: '陈研究', account: 'chen_research', dept: '研究部', role: '研究员', active: true },
+    { name: '赵博士', account: 'zhao_phd', dept: '研究部', role: '研究员', active: false },
+    { name: '刘合规', account: 'liu_compliance', dept: '风控合规部', role: '合规专员', active: true },
+    { name: '孙风控', account: 'sun_risk', dept: '风控合规部', role: '合规专员', active: true },
+    { name: '周行政', account: 'zhou_admin', dept: '综合管理部', role: '系统管理员', active: true }
+];
+let currentDeptFilter = 'all';
+
+const roleColorMap = {
+    '系统管理员': 'bg-danger-100 text-danger-700',
+    '投资经理': 'bg-primary-100 text-primary-700',
+    '研究员': 'bg-success-100 text-success-700',
+    '合规专员': 'bg-warning-100 text-warning-700',
+    '访客': 'bg-secondary-100 text-secondary-600'
+};
+
+function renderUserTable() {
+    const tbody = document.getElementById('userTableBody');
+    const list = usersData.filter(u => currentDeptFilter === 'all' || u.dept === currentDeptFilter);
+    tbody.innerHTML = list.map(u => {
+        const idx = usersData.indexOf(u);
+        return `
+        <tr class="table-row-hover ${u.active ? '' : 'opacity-60'}">
+            <td class="px-4 py-3"><div class="flex items-center gap-2">
+                <span class="profile-avatar w-8 h-8" aria-hidden="true">${escapeMarkup(u.name.slice(0,1))}</span>
+                <span class="font-medium dark:text-white">${escapeMarkup(u.name)}</span></div></td>
+            <td class="px-4 py-3 text-secondary-600 dark:text-secondary-300 font-mono text-xs">${escapeMarkup(u.account)}</td>
+            <td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">${escapeMarkup(u.dept)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${roleColorMap[u.role] || roleColorMap['访客']}">${escapeMarkup(u.role)}</span></td>
+            <td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" ${u.active ? 'checked' : ''} onchange="toggleUserStatus(${idx}, this)"><span class="toggle-slider"></span></label></td>
+            <td class="px-4 py-3 text-center">
+                <button onclick="editUser(${idx})" class="text-primary-600 hover:text-primary-700 mr-2" title="编辑"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteUser(${idx})" class="text-secondary-400 hover:text-danger-600" title="删除"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-sm text-secondary-400">该部门暂无用户</td></tr>';
+}
+
+function filterUsersByDept(dept, btn) {
+    currentDeptFilter = dept;
+    document.querySelectorAll('.dept-node').forEach(b => {
+        b.className = 'dept-node w-full text-left px-3 py-2 rounded-lg text-sm text-secondary-600 dark:text-secondary-300 hover:bg-secondary-50 dark:hover:bg-secondary-700';
+    });
+    btn.className = 'dept-node w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300';
+    renderUserTable();
+}
+
+function saveNewUser() {
+    const name = document.getElementById('newUserName').value.trim();
+    const account = document.getElementById('newUserAccount').value.trim();
+    if (!name || !account) { alert('请填写姓名和登录账号'); return; }
+    usersData.push({
+        name, account,
+        dept: document.getElementById('newUserDept').value,
+        role: document.getElementById('newUserRole').value,
+        active: true
+    });
+    closeModal();
+    renderUserTable();
+    document.getElementById('dept-count-all').textContent = usersData.length;
+    setTimeout(() => alert(`用户「${name}」已创建，初始密码已发送至邮箱。`), 300);
+}
+
+function toggleUserStatus(idx, checkbox) {
+    usersData[idx].active = checkbox.checked;
+    setTimeout(() => alert(`用户「${usersData[idx].name}」已${checkbox.checked ? '启用' : '停用'}。`), 200);
+    renderUserTable();
+}
+function editUser(idx) {
+    const u = usersData[idx];
+    alert(`编辑用户「${u.name}」：可修改姓名、部门、角色与邮箱。\n当前角色：${u.role}（菜单权限随角色自动继承）`);
+}
+function deleteUser(idx) {
+    const u = usersData[idx];
+    if (confirm(`确定要删除用户「${u.name}」（${u.account}）吗？删除后该账号将无法登录。`)) {
+        usersData.splice(idx, 1);
+        renderUserTable();
+        document.getElementById('dept-count-all').textContent = usersData.length;
+    }
+}
+
+// ============ 菜单权限配置 ============
+const menuList = [
+    { key: 'compliance', name: '合规核查', desc: '制度逻辑自证、条款互斥排查、合规问答' },
+    { key: 'monitoring', name: '智能监测', desc: '宏观与市场异动监测、预警推送' },
+    { key: 'research', name: '投研赋能 / AI 写作', desc: 'AI 报告写作、财务分析、同业对标' },
+    { key: 'reader', name: '投研赋能 / AI 伴读', desc: '材料要点提取与原文对照' },
+    { key: 'dueDiligence', name: '企业尽调', desc: '企业尽职调查、风险扫描与尽调报告' },
+    { key: 'knowledgeBase', name: '知识底座', desc: '知识库与数据底座管理、数据接入' },
+    { key: 'settings', name: '系统设置', desc: '通用配置、合规规则、用户与权限' }
+];
+
+// 角色 → 菜单权限（view 可见 / edit 可操作）
+let menuPermissions = {
+    '系统管理员': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, true], dueDiligence: [true, true], reader: [true, true], settings: [true, true] },
+    '投资经理': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, true], reader: [true, true], settings: [false, false] },
+    '研究员': { compliance: [false, false], monitoring: [true, false], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [true, false], settings: [false, false] },
+    '合规专员': { compliance: [true, true], monitoring: [false, false], research: [false, false], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [false, false], settings: [false, false] },
+    '访客': { compliance: [false, false], monitoring: [true, false], research: [true, false], knowledgeBase: [true, false], dueDiligence: [false, false], reader: [false, false], settings: [false, false] }
+};
+let currentPermRole = '系统管理员';
+
+function selectPermissionRole(role, btn) {
+    currentPermRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => {
+        b.className = 'role-btn px-4 py-2 rounded-lg text-sm font-medium bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 hover:bg-secondary-200';
+    });
+    btn.className = 'role-btn px-4 py-2 rounded-lg text-sm font-medium bg-primary-600 text-white shadow-sm';
+    renderMenuPermTable();
+}
+
+function renderMenuPermTable() {
+    const tbody = document.getElementById('menuPermTable');
+    const perm = menuPermissions[currentPermRole];
+    tbody.innerHTML = menuList.map(m => {
+        const [view, edit] = perm[m.key];
+        return `
+        <tr class="table-row-hover">
+            <td class="px-4 py-3 font-medium dark:text-white"><i class="fas fa-${{ compliance: 'shield-alt', monitoring: 'satellite-dish', research: 'flask', knowledgeBase: 'database', dueDiligence: 'building-shield', reader: 'book-open-reader', settings: 'cog' }[m.key]} text-primary-500 mr-2"></i>${m.name}</td>
+            <td class="px-4 py-3 text-secondary-500 text-xs">${m.desc}</td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" data-menu="${m.key}" data-perm="view" ${view ? 'checked' : ''} onchange="onPermChange(this)" class="w-4 h-4 rounded text-primary-600"></td>
+            <td class="px-4 py-3 text-center"><input type="checkbox" data-menu="${m.key}" data-perm="edit" ${edit ? 'checked' : ''} ${view ? '' : 'disabled'} onchange="onPermChange(this)" class="w-4 h-4 rounded text-primary-600"></td>
+        </tr>`;
+    }).join('');
+}
+
+function onPermChange(cb) {
+    const menu = cb.dataset.menu, perm = cb.dataset.perm === 'view' ? 0 : 1;
+    menuPermissions[currentPermRole][menu][perm] = cb.checked;
+    // 取消"可见"时同步取消"可操作"
+    if (perm === 0 && !cb.checked) {
+        menuPermissions[currentPermRole][menu][1] = false;
+        renderMenuPermTable();
+    }
+    // 勾选"可操作"时自动勾选"可见"
+    if (perm === 1 && cb.checked && !menuPermissions[currentPermRole][menu][0]) {
+        menuPermissions[currentPermRole][menu][0] = true;
+        renderMenuPermTable();
+    }
+}
+
+function saveMenuPermissions() {
+    applySidebarPermissions();
+    setTimeout(() => alert(`角色「${currentPermRole}」的菜单权限已保存并生效。\n当前登录用户为「投资经理」角色时，左侧菜单将按权限动态调整。`), 200);
+}
+
+// 按当前登录用户角色（投资经理）应用菜单权限到侧边栏
+function applySidebarPermissions() {
+    const perm = menuPermissions['投资经理'];
+    document.querySelectorAll('.sidebar-item[data-page]').forEach(item => {
+        const page = item.dataset.page;
+        const view = page === 'research' ? perm.research[0] || perm.reader[0] : perm[page]?.[0] ?? true;
+        item.style.display = view ? '' : 'none';
+    });
+    document.querySelector('[data-research-view="writing"]').hidden = !perm.research[0];
+    document.querySelector('[data-research-view="reader"]').hidden = !perm.reader[0];
+}
+
+// ============ 企业尽调 ============
+function searchEnterprise() {
+    const q = document.getElementById('ddSearchInput').value.trim();
+    if (!q) { alert('请输入企业名称或统一社会信用代码'); return; }
+    document.getElementById('ddSearchResult').classList.remove('hidden');
+}
+function saveDdTask() {
+    const name = document.getElementById('ddTaskName').value.trim();
+    if (!name) { alert('请填写企业名称或统一社会信用代码'); return; }
+    closeModal();
+    setTimeout(() => alert(`尽调任务已创建！\n\n目标企业：${name}\n尽调类型：${document.getElementById('ddTaskType').value}\n状态：数据采集中，预计 2 个工作日内生成尽调报告。`), 300);
+}
+
+const ddReports = [
+    {
+        name: '华翔精密制造股份有限公司', code: '91310000XXXXXXXX2A', industry: '汽车零部件制造', risk: '中风险', riskClass: 'bg-warning-100 text-warning-700',
+        overview: { capital: '5,000 万元', founded: '2010-03-18', legal: '王建华', staff: '356 人', address: '上海市嘉定区安亭镇园区大道 128 号', status: '存续' },
+        equity: [['王建华（实控人）', '58.5%'], ['苏州骏达产业投资基金', '20.0%'], ['员工持股平台', '12.5%'], ['其他自然人股东', '9.0%']],
+        judicial: [['司法案件', '12 件', '其中被告 8 件，主要为买卖合同纠纷'], ['被执行人记录', '0 条', '无未结被执行记录'], ['失信记录', '0 条', '无'], ['开庭公告', '2 条', '2026-09 买卖合同纠纷 1 起']],
+        operation: [['行政处罚', '1 条', '2024-06 环保处罚，罚款 5 万元，已整改'], ['股权出质', '2 条', '实控人出质 10% 股权予融资租赁公司'], ['经营异常', '0 条', '无'], ['动产抵押', '3 条', '生产设备抵押，合计 1,200 万元']],
+        finance: [['营业收入', '3.2 亿元', '同比 +14.6%'], ['净利润', '2,860 万元', '净利率 8.9%'], ['资产负债率', '52.3%', '行业均值 55%'], ['经营现金流', '4,120 万元', '连续两年为正']],
+        conclusion: '企业经营稳健，营收与现金流持续增长，司法风险以常规合同纠纷为主且无被执行记录。主要关注点：实控人部分股权出质、一笔环保处罚已整改。综合评级 BBB。',
+        suggestion: '建议授信额度 3,000–4,000 万元，期限 1 年，可搭配应收账款质押增信；贷后重点关注实控人股权出质比例变化及环保合规情况。'
+    },
+    {
+        name: '明晟新能源科技有限公司', code: '91440300XXXXXXXX7B', industry: '动力电池材料', risk: '低风险', riskClass: 'bg-success-100 text-success-700',
+        overview: { capital: '12,000 万元', founded: '2016-07-02', legal: '陈明', staff: '528 人', address: '深圳市坪山区新能源产业园 6 栋', status: '存续' },
+        equity: [['陈明（实控人）', '46.0%'], ['深创投', '18.0%'], ['宁德时代产业基金', '15.0%'], ['管理层持股平台', '21.0%']],
+        judicial: [['司法案件', '3 件', '均为原告，专利维权诉讼'], ['被执行人记录', '0 条', '无'], ['失信记录', '0 条', '无'], ['开庭公告', '0 条', '无']],
+        operation: [['行政处罚', '0 条', '无'], ['股权出质', '0 条', '无'], ['经营异常', '0 条', '无'], ['动产抵押', '0 条', '无']],
+        finance: [['营业收入', '8.6 亿元', '同比 +42.3%'], ['净利润', '1.1 亿元', '净利率 12.8%'], ['资产负债率', '38.6%', '低于行业均值'], ['经营现金流', '1.5 亿元', '连续三年为正']],
+        conclusion: '企业处于高景气赛道且获头部产业资本背书，财务质量优，涉诉均为主动维权。综合评级 A。',
+        suggestion: '建议授信额度 8,000 万元–1 亿元，可作为供应链金融核心企业培育对象；优先推荐知识产权质押与订单融资组合方案。'
+    },
+    {
+        name: '恒通物流集团有限公司', code: '91500000XXXXXXXX3C', industry: '物流运输', risk: '高风险', riskClass: 'bg-danger-100 text-danger-700',
+        overview: { capital: '8,000 万元', founded: '2008-11-25', legal: '刘恒', staff: '892 人', address: '重庆市渝北区物流园区通达路 66 号', status: '存续' },
+        equity: [['刘恒（实控人）', '72.0%'], ['恒通管理层', '18.0%'], ['外部财务投资人', '10.0%']],
+        judicial: [['司法案件', '47 件', '被告 35 件，集中在运输合同与劳动纠纷'], ['被执行人记录', '3 条', '合计执行标的 680 万元'], ['失信记录', '1 条', '2025-12 被列失信被执行人'], ['限高记录', '2 条', '实控人刘恒被限制高消费']],
+        operation: [['行政处罚', '6 条', '交通违规与税务处罚'], ['股权出质', '4 条', '实控人累计出质 45% 股权'], ['经营异常', '1 条', '2024 年报逾期未公示，已移出'], ['动产抵押', '8 条', '车辆资产重复抵押嫌疑']],
+        finance: [['营业收入', '5.1 亿元', '同比 -8.2%'], ['净利润', '-1,240 万元', '由盈转亏'], ['资产负债率', '81.5%', '显著高于行业均值 62%'], ['经营现金流', '-890 万元', '连续两年为负']],
+        conclusion: '企业涉诉频发且存在被执行与失信记录，实控人高比例股权出质并被限高，收入下滑、由盈转亏、资产或存在重复抵押。综合评级 CCC。',
+        suggestion: '建议暂缓新增授信，存量业务压缩敞口并追加担保；如继续合作，须落实车辆产权核查与回款账户监管。'
+    }
+];
+
+function showDdReport(index) {
+    const r = ddReports[index];
+    const section = (title, icon, rows) => `
+        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
+            <div class="px-5 py-3 border-b border-secondary-100 dark:border-secondary-700"><h4 class="font-medium text-sm dark:text-white"><i class="fas ${icon} text-primary-500 mr-2"></i>${title}</h4></div>
+            <table class="w-full text-sm"><tbody class="divide-y divide-secondary-100 dark:divide-secondary-700">
+                ${rows.map(row => `<tr><td class="px-5 py-2.5 text-secondary-500 w-32">${row[0]}</td><td class="px-5 py-2.5 font-medium dark:text-white w-32">${row[1]}</td><td class="px-5 py-2.5 text-xs text-secondary-500">${row[2]}</td></tr>`).join('')}
+            </tbody></table>
+        </div>`;
+    document.getElementById('ddReportBody').innerHTML = `
+        <div class="flex items-center gap-3 mb-6">
+            <button onclick="backToDueDiligence()" class="px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50 dark:hover:bg-secondary-700 transition"><i class="fas fa-arrow-left mr-1"></i>返回企业尽调</button>
+            <div class="flex-1">
+                <h2 class="text-xl font-bold dark:text-white">尽职调查报告：${r.name}</h2>
+                <p class="text-sm text-secondary-500 mt-1">${r.code} · ${r.industry} · 报告生成于 2026-08-20</p>
+            </div>
+            <span class="px-3 py-1 ${r.riskClass} text-sm rounded-full font-medium">${r.risk}</span>
+            <button onclick="alert('正在导出尽调报告（PDF）...')" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition"><i class="fas fa-file-export mr-2"></i>导出报告</button>
+        </div>
+        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 p-5 mb-4">
+            <h4 class="font-medium text-sm dark:text-white mb-3"><i class="fas fa-id-card text-primary-500 mr-2"></i>工商登记信息</h4>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                <div><p class="text-xs text-secondary-400">注册资本</p><p class="font-medium dark:text-white mt-0.5">${r.overview.capital}</p></div>
+                <div><p class="text-xs text-secondary-400">成立日期</p><p class="font-medium dark:text-white mt-0.5">${r.overview.founded}</p></div>
+                <div><p class="text-xs text-secondary-400">法定代表人</p><p class="font-medium dark:text-white mt-0.5">${r.overview.legal}</p></div>
+                <div><p class="text-xs text-secondary-400">参保人数</p><p class="font-medium dark:text-white mt-0.5">${r.overview.staff}</p></div>
+                <div><p class="text-xs text-secondary-400">登记状态</p><p class="font-medium text-success-600 mt-0.5">${r.overview.status}</p></div>
+                <div><p class="text-xs text-secondary-400">注册地址</p><p class="font-medium dark:text-white mt-0.5">${r.overview.address}</p></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            ${section('股权结构', 'fa-sitemap', r.equity.map(e => [e[0], e[1], '']))}
+            ${section('司法风险', 'fa-gavel', r.judicial)}
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            ${section('经营风险', 'fa-briefcase', r.operation)}
+            ${section('财务摘要（近三年）', 'fa-chart-line', r.finance)}
+        </div>
+        <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 p-5 mb-4">
+            <h4 class="font-medium text-sm dark:text-white mb-2"><i class="fas fa-clipboard-check text-primary-500 mr-2"></i>尽调结论</h4>
+            <p class="text-sm text-secondary-600 dark:text-secondary-300">${r.conclusion}</p>
+        </div>
+        <div class="p-5 bg-primary-50 dark:bg-primary-900/20 rounded-xl border border-primary-200 dark:border-primary-800">
+            <h4 class="font-medium text-sm text-primary-700 dark:text-primary-300 mb-2"><i class="fas fa-lightbulb mr-2"></i>授信建议</h4>
+            <p class="text-sm text-secondary-600 dark:text-secondary-300">${r.suggestion}</p>
+        </div>
+    `;
+    document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-ddReport').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '尽职调查报告';
+    document.getElementById('contentArea').scrollTop = 0;
+}
+function backToDueDiligence() {
+    document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-dueDiligence').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = '企业尽调';
+}
+
+// Initialize
+function initializeSettingsUi() {
+    renderUserTable();
+    renderMenuPermTable();
+    document.getElementById('dept-count-all').textContent = usersData.length;
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeSettingsUi, {once:true});
+} else {
+    queueMicrotask(initializeSettingsUi);
+}
+</script>
+
+<script src="./assets/fflate.js"></script>
+<script src="./research-knowledge.js?v=20261214-source-chat"></script>
+<script src="./research.js?v=20261214-source-chat"></script>
+<script src="./task-description.js?v=20261214-minute-hint"></script>
+<script src="./workflows.js?v=20261214-event-stock"></script>
+<script src="./reader.js?v=20261214-industry-report"></script>
+<script src="./app.js?v=20261214-login-ready"></script>
+<script src="./monitoring.js?v=20261214-exit-price"></script>
+<script src="./monitoring-fx.js?v=20261214-convert"></script>
+<script src="./monitoring-events.js?v=20261214-event-stock"></script>
+<script src="./research-analysis.js?v=20261214-source-chat"></script>
+<script src="./research-chat.js?v=20261214-source-chat"></script>
+<script src="./data-governance.js?v=20261214-compliance-qa"></script>
+</body></html>

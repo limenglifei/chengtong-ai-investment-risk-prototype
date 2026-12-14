@@ -8,10 +8,10 @@
         '<div class="rc-panel"><header class="rc-header"><span class="rc-header-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span><h3>投研知识库</h3></header>',
         '<div class="rc-stage" id="rcStage"><div class="rc-empty" id="rcEmpty">',
         '<div class="rc-illustration" aria-hidden="true"><span class="rc-paper"></span><span class="rc-envelope"></span><span class="rc-bubble"><i></i></span></div>',
-        '<p>快来尝试对知识库进行提问～</p></div><div class="rc-log" id="rcLog" role="log" aria-label="知识库问答记录" aria-live="polite" hidden></div></div>',
+        '<p>选择知识库，提出研究问题。</p></div><div class="rc-log" id="rcLog" role="log" aria-label="知识库问答记录" aria-live="polite" hidden></div></div>',
         '<form class="rc-composer"><label class="rc-library"><i class="fas fa-filter" aria-hidden="true"></i>',
         '<select id="rcLibrary" aria-label="问答知识库"></select><i class="fas fa-chevron-down" aria-hidden="true"></i></label>',
-        '<div class="rc-input-box"><textarea id="rcQuestion" rows="2" maxlength="2000" aria-label="向投研知识库提问" placeholder="向知识库提问…"></textarea>',
+        '<div class="rc-input-box"><textarea id="rcQuestion" rows="2" maxlength="2000" aria-label="向投研知识库提问" placeholder="输入关于企业、行业或政策的问题…"></textarea>',
         '<div class="rc-input-actions"><button type="button" class="rc-web" id="rcOnline" role="switch" aria-label="问答联网" aria-checked="false"><i class="fas fa-globe" aria-hidden="true"></i><span>联网</span><span class="rc-switch" aria-hidden="true"></span></button>',
         '<button class="rc-send" id="rcSend" type="submit" aria-label="发送问题" title="发送问题"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>',
         '</div></div></form></div>'

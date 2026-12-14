@@ -108,10 +108,14 @@
     .ra-grid { grid-template-columns: minmax(0,1fr); }
 }
 
+.scenario-actions {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+    gap:10px 14px; border-top:1px solid #dfe6f1; padding-top:14px;
+}
+.scenario-actions > button {white-space:nowrap;}
 #scenarioSourceOptions {
-    display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px;
-    margin:0 0 16px; padding:12px 14px; border:1px solid #dfe6f1;
-    border-radius:10px; background:#f8faff; font-size:13px; color:#263b55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+    font-size:13px; color:#263b55;
 }
 #scenarioSourceOptions[hidden] {display:none;}
 .rs-library, .rs-online {display:flex; align-items:center; gap:8px; min-width:0;}
@@ -127,15 +131,19 @@
 .rs-online input:checked + .rs-track {background:#2862cc;}
 .rs-online input:checked + .rs-track::after {transform:translateX(12px);}
 .rs-online input:focus-visible + .rs-track, .rs-library select:focus-visible {outline:2px solid #3278e5; outline-offset:2px;}
-.rs-status {color:#52677e; font-size:12px;}
+.rs-status {display:block; text-align:right; color:#52677e; font-size:12px; margin-top:7px;}
+.rs-status:empty {display:none;}
 #reportEditor .rs-citations ol,#reportEditor .rs-quoted-answer ol {list-style:decimal; padding-inline-start:1.7em;}
 #reportEditor .rs-citations a,#reportEditor .rs-quoted-answer a {color:#2057a8; text-decoration:underline; text-underline-offset:2px;}
-.dark #scenarioSourceOptions {background:#1d2c43; border-color:#394e67; color:#e0e9f2;}
+.dark .scenario-actions {border-color:#394e67;}
+.dark #scenarioSourceOptions {color:#e0e9f2;}
 .dark .rs-library select {background:#26384e; border-color:#52657c;}
 .dark .rs-status {color:#b3c4d9;}
 .dark #reportEditor .rs-citations a,.dark #reportEditor .rs-quoted-answer a {color:#9ac5ff;}
 @media(max-width:540px) {
-    #scenarioSourceOptions {gap:8px 12px; padding:10px;}
-    .rs-library {flex-wrap:wrap;}
-    .rs-library select {max-width:170px;}
+    .scenario-actions {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;}
+    .scenario-actions > button {padding-inline:10px;}
+    #scenarioSourceOptions {display:grid; grid-template-columns:minmax(0,1fr); gap:8px;}
+    .rs-library {display:grid; gap:3px;}
+    .rs-library select {width:100%; max-width:170px;}
 }

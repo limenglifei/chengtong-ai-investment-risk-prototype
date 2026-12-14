@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Generated from index.source.html by tools/build_platform.py. -->
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{TITLE}}</title>
+    <style id="startupStyle">{{LOGIN_CSS}}</style>
+</head>
+<body class="bg-secondary-50 text-secondary-900 dark:bg-secondary-900 dark:text-secondary-100 transition-colors duration-300">
+{{LOGIN}}
+<noscript>请启用 JavaScript 以打开投研工作台。</noscript>
+<script>
+(function () {
+    'use strict';
+    const button = document.getElementById('loginSubmit');
+    const caption = document.getElementById('loginCaption');
+    const form = document.getElementById('loginForm');
+    const source = './platform-runtime.js?v={{VERSION}}';
+    const revision = '{{CDN_REF}}';
+    const useMirror = location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision);
+    const mirror = 'https://cdn.jsdelivr.net/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
+    let pending = 0, mirrorStarted = false, timer, slowTimer, retryTimer, failed = false;
+
+    function ready() {
+        failed = false;
+        clearTimeout(timer);
+        clearTimeout(slowTimer);
+        clearTimeout(retryTimer);
+        form.removeEventListener('submit', retry, true);
+    }
+    function unavailable() {
+        if (window.__ctPlatformReady || failed) return;
+        failed = true;
+        clearTimeout(timer);
+        clearTimeout(slowTimer);
+        clearTimeout(retryTimer);
+        button.disabled = false;
+        caption.textContent = '加载未完成，点击重试';
+    }
+    function retry(event) {
+        if (!failed) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.reload();
+    }
+    function start(url) {
+        pending++;
+        const tag = document.createElement('script');
+        if (location.protocol !== 'file:') {
+            tag.integrity = '{{SRI}}';
+            tag.crossOrigin = 'anonymous';
+        }
+        tag.referrerPolicy = 'no-referrer';
+        tag.onload = tag.onerror = function () {
+            pending--;
+            if (window.__ctPlatformReady) return ready();
+            if (useMirror && !mirrorStarted) return startMirror();
+            if (!pending) unavailable();
+        };
+        tag.src = url;
+        document.head.appendChild(tag);
+    }
+    function startMirror() {
+        if (mirrorStarted || !useMirror || window.__ctPlatformReady) return;
+        mirrorStarted = true;
+        start(mirror);
+    }
+    form.addEventListener('submit', retry, true);
+    window.addEventListener('ct-platform-ready', ready, {once:true});
+    window.addEventListener('ct-platform-error', unavailable, {once:true});
+    start(source);
+    if (useMirror) timer = setTimeout(startMirror, 1200);
+    slowTimer = setTimeout(function () {
+        if (!failed && !window.__ctPlatformReady) caption.textContent = '正在连接工作台…';
+    }, 5000);
+    retryTimer = setTimeout(unavailable, 25000);
+}());
+</script>
+</body>
+</html>

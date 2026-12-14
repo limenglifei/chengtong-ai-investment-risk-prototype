@@ -6,36 +6,44 @@
     const dimensions = { all: '全部', policy: '政策舆情', geo: '地缘事件', enterprise: '重点企业' };
     const events = [
         {
-            id: 'shipping-route', category: 'geo', date: '2026-12-11',
-            title: '主要航线绕行，设备交付周期承压', brief: '比较替代航线的运费、航程与项目交付节点。',
-            source: '地缘情景样本 · 航线受阻', subject: '国际航运、海岳装备（模拟项目）',
-            evidence: '情景假设主要航线临时调整，两批设备需要改用更长的运输路线。',
-            impact: '交期延长可能推迟到货验收与回款，运费变化还取决于贸易条款。',
-            review: '核对在途批次、替代运价及合同中承担运费的一方。'
+            id: 'asean-fta-announcement', category: 'geo', date: '2026-11-16',
+            title: '中国与东盟公布自贸区升级议定书生效日期', brief: '双方在马尼拉宣布，3.0 版升级议定书自 2026 年 12 月 1 日起实施。',
+            source: '商务部新闻办公室 · 国际司负责人答记者问',
+            url: 'https://www.mofcom.gov.cn/xwfb/sjfzrfb/art/2026/art_6f60762e184145c4beda3aa4c692c260.html',
+            subject: '中国与东盟、跨境贸易及区域供应链',
+            evidence: '商务部介绍了数字经济、绿色经济与供应链合作等新安排。其中，贸易便利化合作涵盖电子发票、电子支付和电子提单。',
+            impact: '对东盟有进出口业务的企业，可逐国评估电子单据互认对报关和结算流程的影响。',
+            review: '核对目的市场的实施通知、适用业务及单据要求。'
         },
         {
-            id: 'storage-purchase', category: 'enterprise', date: '2026-12-10',
-            title: '星港储能更新美元采购计划', brief: '新增采购计划改变了付款时点，需要与美元回款匹配。',
-            source: '模拟企业月报 · 采购计划', subject: '星港储能（模拟项目）、美元采购',
-            evidence: '样例月报将一笔进口部件采购的付款窗口提前到下一统计期。',
-            impact: '当期净美元支出可能增加，资金准备时间缩短。',
-            review: '将付款日与已签合同、美元回款及套保到期日逐一核对。'
+            id: 'tsmc-2026q3', category: 'enterprise', date: '2026-10-15',
+            title: '台积电公布 2026 年第三季度财务报告', brief: '第三季度合并营收约 1.49 万亿元新台币，每股收益 29.43 元新台币。',
+            source: '台积电 · 季度业绩新闻稿',
+            url: 'https://pr.tsmc.com/chinese/news/3346',
+            subject: '台积电、半导体晶圆代工',
+            evidence: '公司在 10 月 15 日披露截至 9 月末的单季业绩，税后净利润约 7631 亿元新台币。',
+            impact: '跟踪晶圆代工行业时，可把季度营收和毛利率与公司此前指引分别对照。',
+            review: '核对报表币种、季度口径和各制程营收占比。'
         },
         {
-            id: 'energy-supply', category: 'geo', date: '2026-12-09',
-            title: '能源供应扰动推高原油情景报价', brief: '沿原油、化工原料和运输成本追踪可能的行业传导。',
-            source: '地缘情景样本 · 能源供应', subject: '原油、化工原料、物流运输',
-            evidence: '情景假设能源出口短期受限，进口商转向备选货源和运输路线。',
-            impact: '原油报价变化可能通过运费和原料采购影响成本，长协定价会改变传导速度。',
-            review: '分别核对长协与现货采购占比、结算周期以及成本能否向下游转移。'
+            id: 'iea-emergency-reserves', category: 'geo', date: '2026-03-11',
+            title: '国际能源署成员国同意释放 4 亿桶应急石油储备', brief: '32 个成员国决定采取集体行动，应对中东冲突造成的石油供应中断。',
+            source: '国际能源署（IEA）· 新闻稿',
+            url: 'https://www.iea.org/news/iea-member-countries-to-carry-out-largest-ever-oil-stock-release-amid-market-disruptions-from-middle-east-conflict',
+            subject: '国际原油、霍尔木兹海峡、石油进口企业',
+            evidence: '国际能源署表示，成员国一致同意向市场提供应急库存。具体投放时间由各国根据本国情况安排。',
+            impact: '原油进口企业评估采购成本时，需要区分公布的释放规模和已经进入市场的实际供应量。',
+            review: '跟踪各国投放批次，并与现货交付地、油种和交货时间核对。'
         },
         {
-            id: 'equipment-delivery', category: 'enterprise', date: '2026-12-08',
-            title: '海岳装备进入项目验收窗口', brief: '结合验收里程碑，跟踪尾款回收及资金安排。',
-            source: '模拟投后记录 · 项目进度', subject: '海岳装备（模拟项目）、应收款',
-            evidence: '样例进度记录显示本批设备进入客户验收阶段，尾款取决于验收确认。',
-            impact: '验收时间变化可能改变预计回款月份及短期资金需求。',
-            review: '核查验收记录、开票条件和尾款支付期限。'
+            id: 'byd-sic-chip', category: 'enterprise', date: '2025-03-26',
+            title: '比亚迪披露超级 e 平台碳化硅芯片参数', brief: '公司介绍了 1500 伏耐压功率芯片在乘用车高压系统中的应用。',
+            source: '比亚迪 · 企业新闻',
+            url: 'https://www.byd.com/cn/news/2025/detail569',
+            subject: '比亚迪、车规级功率半导体',
+            evidence: '比亚迪在 3 月 26 日发布技术说明。3 月 17 日亮相的超级 e 平台采用千伏级高压架构，所用功率芯片的耐压等级为 1500 伏。',
+            impact: '对比车型平台时，系统工作电压和芯片耐压等级是两项不同的技术参数。',
+            review: '核对具体车型的标配器件、适配充电设施及测试条件。'
         },
         {
             id: 'catl-tener', category: 'enterprise', date: '2024-04-09',
@@ -57,17 +65,17 @@
             review: '核对受影响订单的实际航线、计划到港日期和库存覆盖天数。'
         },
         {
-            id: 'ev-tax', category: 'policy', date: '2023-06-19',
+            id: 'ev-tax', category: 'policy', date: '2023-06-21',
             title: '新能源汽车购置税减免政策延续至2027年', brief: '财政部、税务总局、工业和信息化部公布分阶段减免安排。',
             source: '财政部、税务总局、工业和信息化部公告 2023 年第 10 号',
-            url: 'https://m.mof.gov.cn/czxw/202306/t20230620_3891500.htm',
+            url: 'https://www.miit.gov.cn/jgsj/zbys/wjfb/art/2023/art_eda11413329c4071ac3257da3615ed3b.html',
             subject: '新能源汽车、整车制造与零部件',
             evidence: '2024—2025 年购置符合条件的车辆可免征购置税，新能源乘用车每辆最多免税 3 万元。2026—2027 年改为减半征收，新能源乘用车每辆最多减税 1.5 万元。',
             impact: '比较不同时段的购车税负时，需要同时考虑购置日期、适用车型及减税限额。',
             review: '核对开票日期、适用车型目录与销售价格，观察订单是否跨期。'
         },
         {
-            id: 'rrr-cut', category: 'policy', date: '2022-12-05',
+            id: 'rrr-cut', category: 'policy', date: '2022-11-26',
             title: '央行降准0.25个百分点', brief: '人民银行测算本次下调释放长期资金约 5000 亿元。',
             source: '新华社 · 中国政府网刊载',
             url: 'https://app.www.gov.cn/govdata/gov/202211/26/494644/article.html',
@@ -118,9 +126,9 @@
         const source = element('div', 'mev-source');
         const attribution = element('div');
         attribution.append(element('p', 'mev-source-label', '信息来源'), element('p', 'mev-source-name', event.source));
-        const label = event.url ? '查看原文' : '查看演示原文';
+        const label = '查看原文';
         const link = element('a', 'mev-source-link', label);
-        link.href = event.url || './event-sources.html#' + event.id;
+        link.href = event.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.setAttribute('aria-label', label + '（在新标签页打开）');

@@ -73,7 +73,8 @@
     }
 
     const [financePanel, financeBody] = fold('ra-dupont', '财报录入与杜邦分析', '按合并财报口径填写，金额单位为万元。总资产与股东权益取期初、期末均值。此处支持本地录入与财报摘录识别，外部财报接口待接入。');
-    id('benchmark-form').querySelector('button[onclick*="generateBenchmarkReport"]').before(financePanel);
+    const benchmarkButton = id('benchmark-form').querySelector('button[onclick*="generateBenchmarkReport"]');
+    (benchmarkButton.closest('.scenario-actions') || benchmarkButton).before(financePanel);
     const financeInputs = el('div', null, 'ra-company-list');
     const financeResult = el('div', null, 'ra-results');
     const financeStatus = note('');
@@ -275,18 +276,22 @@
             if (!parseFloat(count) || /均为原告/.test(detail)) continue;
             const category = /司法|执行|开庭|限高|失信/.test(kind) ? '诉讼与执行' : /行政处罚/.test(kind) ? '行政处罚' : '经营风险';
             result.push({
-                key:kind, category, role:detail.includes('实控人') ? '实控人' : '企业主体',
+                category, role:detail.includes('实控人') ? '实控人' : '企业主体',
                 subject:detail.includes('实控人') ? (controller || '待核身份') : report.name,
-                detail:kind + ' ' + count + '。' + detail, source:'本地尽调报告示例', date:(detail.match(/\d{4}-\d{2}(?:-\d{2})?/) || ['原记录未列明'])[0]
+                detail:kind + ' ' + count + '。' + detail
             });
         }
         return result;
     }
     function readRiskState(key) {
         try {
-            const raw = JSON.parse(localStorage.getItem(key)) || {};
-            return {follow:Array.isArray(raw.follow) ? raw.follow : [], seen:Array.isArray(raw.seen) ? raw.seen : [], demo:raw.demo && typeof raw.demo === 'object' ? raw.demo : {}};
-        } catch { return {follow:[], seen:[], demo:{}}; }
+            const saved = JSON.parse(localStorage.getItem(key));
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+                const demo = saved.demo;
+                return {...saved, demo:demo && typeof demo === 'object' && !Array.isArray(demo) ? demo : {}};
+            }
+        } catch {}
+        return {demo:{}};
     }
     function addDiligence() {
         const host = id('ddReportBody');
@@ -294,6 +299,7 @@
         if (!title || host.querySelector('#ra-ownership') || typeof ddReports === 'undefined') return;
         const report = ddReports.find(item => title.textContent.includes(item.name));
         if (!report) return;
+        title.nextElementSibling?.append(' · 示例档案');
         const {controller, paths} = traceOwnership(report);
         const [ownership, inside] = reportSection('ra-ownership', '关联方穿透与最终受益人线索', '示例资料按持股路径逐层相乘，同一自然人经不同路径持有的比例相加。控制协议、代持及未披露股东需另行核验。');
         const sums = new Map();
@@ -313,77 +319,56 @@
             const subset = paths.filter(p => only.value === '全部持股路径' || (only.value === '已识别自然人' ? p.individual : !p.individual));
             pathGrid.replaceChildren(table(['穿透路径','逐层股比','折算权益','终点状态','依据'], subset.map(p => [
                 p.names.join(' → '), p.shares.map(fmt).join(' × '), fmt(p.total), p.individual ? '已识别自然人（示例）' : '持有人身份待补',
-                p.shares.length > 1 ? '尽调示例股权表 / 模拟平台名册' : '尽调示例股权表'
+                '企业数据库'
             ])));
         }
         only.addEventListener('change', renderPaths);
         inside.append(group(field('路径筛选', only)), pathGrid);
         renderPaths();
 
-        const [tracking, trackingBody] = reportSection('ra-risk-tracking', '主体与实控人风险跟踪', '查询诉讼、执行、行政处罚和舆情线索。当前为本地示例档案，可演练新增事件和复核；天眼查等数据接口及后台自动采集待接入。');
+        const [tracking, trackingBody] = reportSection('ra-risk-tracking', '主体与实控人风险跟踪', '可按跟踪对象和风险类型查看诉讼、执行、行政处罚及舆情线索。');
         const storageKey = 'invest-dd-tracking-v1/' + report.code;
         const state = readRiskState(storageKey);
         const records = eventRegister(report, controller);
+        const roles = controller ? ['企业主体','实控人'] : ['企业主体'];
+        const roleFilter = select(['全部对象', ...roles]);
+        const typeFilter = select(['全部类型','诉讼与执行','行政处罚','负面舆情','经营风险']);
         const notices = note('');
         notices.setAttribute('role','status');
-        const filters = [select(['全部对象','企业主体','实控人']), select(['全部类型','诉讼与执行','行政处罚','负面舆情','经营风险']), select(['全部状态','待复核','已复核'])];
-        const watchControls = group();
         const events = el('div', null, 'ra-event-list');
-        function save() {
-            try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-            catch { notices.textContent = '浏览器存储不可用，本次修改仅在当前页面保留。'; }
-        }
-        function renderFollow() {
-            watchControls.replaceChildren();
-            for (const actor of ['企业主体','实控人']) {
-                if (actor === '实控人' && !controller) continue;
-                const watching = state.follow.includes(actor);
-                const button = action(watching ? '已关注' + actor : '关注' + actor, () => {
-                    state.follow = watching ? state.follow.filter(item => item !== actor) : [...state.follow, actor];
-                    notices.textContent = watching ? '已取消本机关注。' : '已在本机关注' + actor + '。';
-                    save(); renderFollow();
-                });
-                button.setAttribute('aria-pressed', String(watching));
-                watchControls.append(button);
-            }
-        }
         function renderEvents() {
-            const simulated = Object.entries(state.demo).map(([role,date]) => ({
-                key:'simulated/' + role, role, category:'负面舆情', subject:role === '实控人' ? controller : report.name,
-                detail:'模拟舆情线索，原文与当事方回应待核。', source:'本地演练事件', date
+            const simulated = roles.filter(role => Object.hasOwn(state.demo, role)).map(role => ({
+                role, category:'负面舆情', subject:role === '实控人' ? controller : report.name,
+                detail:'模拟舆情线索，原文与当事方回应待核。'
             }));
-            const all = [...simulated, ...records];
-            const shown = all.filter(e => (filters[0].value === '全部对象' || e.role === filters[0].value) &&
-                (filters[1].value === '全部类型' || e.category === filters[1].value) &&
-                (filters[2].value === '全部状态' || (state.seen.includes(e.key) ? '已复核' : '待复核') === filters[2].value));
-            events.replaceChildren();
-            if (!shown.length) { events.append(note('当前条件下没有风险记录。')); return; }
-            const rows = shown.map(e => [e.role + ' · ' + e.subject, e.category, e.detail, e.date, e.source, '']);
-            const grid = table(['跟踪对象','类型','事项','记录日期','信息来源','复核状态'], rows);
-            const gridRows = grid.querySelectorAll('tbody tr');
-            shown.forEach((e,i) => {
-                const seen = state.seen.includes(e.key);
-                const toggle = action(seen ? '已复核 · 撤销' : '标为已复核', () => {
-                    state.seen = seen ? state.seen.filter(v => v !== e.key) : [...state.seen, e.key];
-                    save(); renderEvents();
-                });
-                toggle.setAttribute('aria-pressed', String(seen));
-                gridRows[i].lastElementChild.append(toggle);
-            });
-            events.append(grid);
+            const shown = [...simulated, ...records].filter(item =>
+                (roleFilter.value === '全部对象' || item.role === roleFilter.value) &&
+                (typeFilter.value === '全部类型' || item.category === typeFilter.value));
+            if (!shown.length) {
+                events.replaceChildren(note('当前条件下没有风险记录。'));
+                return;
+            }
+            const rows = shown.map(item => [
+                item.role + ' · ' + item.subject, item.category, item.detail, '企业数据库'
+            ]);
+            events.replaceChildren(table(['跟踪对象','类型','事项','信息来源'], rows));
         }
         const simulate = action('演练舆情更新', () => {
-            if (!state.follow.length) { notices.textContent = '请先选择要跟踪的企业主体或实控人。'; return; }
-            const incoming = state.follow.filter(role => !Object.hasOwn(state.demo, role));
-            const now = new Date().toLocaleDateString('zh-CN');
-            for (const role of incoming) state.demo[role] = now;
+            const selected = roleFilter.value === '全部对象' ? roles : [roleFilter.value];
+            const incoming = selected.filter(role => !Object.hasOwn(state.demo, role));
+            for (const role of incoming) state.demo[role] = true;
             notices.textContent = incoming.length ? '新增 ' + incoming.length + ' 条本地舆情演练记录。' : '已加载当前对象的全部演练事件。';
-            if (incoming.length) filters.forEach(ctrl => { ctrl.selectedIndex = 0; });
-            save(); renderEvents();
+            if (incoming.length) {
+                typeFilter.value = '负面舆情';
+                try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+                catch { notices.textContent = '浏览器存储不可用，本次修改仅在当前页面保留。'; }
+            }
+            renderEvents();
         });
-        for (const filter of filters) filter.addEventListener('change', renderEvents);
-        trackingBody.append(watchControls, group(field('跟踪对象',filters[0]), field('风险类型',filters[1]), field('复核状态',filters[2]), simulate), notices, events);
-        renderFollow(); renderEvents();
+        roleFilter.addEventListener('change', renderEvents);
+        typeFilter.addEventListener('change', renderEvents);
+        trackingBody.append(group(field('跟踪对象',roleFilter), field('风险类型',typeFilter), simulate), notices, events);
+        renderEvents();
         const oldGrid = host.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
         if (oldGrid) oldGrid.after(ownership, tracking); else host.append(ownership, tracking);
     }

@@ -73,6 +73,11 @@
     }
     const panel = byId('panel-template');
     const sourceOptions = byId('scenarioSourceOptions');
+    for (const button of panel.querySelectorAll('button[onclick="generateTemplateReport()"],button[onclick="generateBenchmarkReport()"]')) {
+        const actions = node('div', undefined, 'scenario-actions');
+        button.before(actions);
+        actions.append(button);
+    }
     const library = node('select');
     library.id = 'scenarioLibrary';
     const online = node('input');
@@ -93,7 +98,7 @@
     for (const dataset of datasets) library.add(new Option(dataset.name,dataset.id));
     const libraryField = node('div',undefined,'rs-library');
     libraryField.append(libraryLabel,library);
-    sourceOptions.append(libraryField,onlineLabel,sourceStatus);
+    sourceOptions.append(libraryField,onlineLabel);
     let generation = null;
 
     function cancelGeneration() {
@@ -127,8 +132,13 @@
         }
         byId('template-form').classList.toggle('hidden', key === 'peer-benchmark');
         byId('benchmark-form').classList.toggle('hidden', key !== 'peer-benchmark');
+        const activeForm = byId(key === 'peer-benchmark' ? 'benchmark-form' : 'template-form');
+        const actionRow = activeForm.querySelector('.scenario-actions');
+        actionRow.prepend(sourceOptions);
+        actionRow.after(sourceStatus);
         byId('benchPeerDropdown').classList.add('hidden');
     };
+    window.selectTemplate(templates[0].dataset.template);
     function smartStep(step) {
         byId('panel-smart').append(stage);
         for (let i = 1; i <= 4; i++) {

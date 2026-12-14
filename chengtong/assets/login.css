@@ -1,0 +1,39 @@
+#loginScreen {
+    position:fixed; inset:0; z-index:50; display:flex; flex-direction:column;
+    overflow:auto; background:#f1f4f7; color:#1f2e3e;
+    font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;
+}
+#loginScreen * {box-sizing:border-box;}
+#loginScreen.hidden {display:none;}
+.ct-auth-brand {
+    display:flex; align-items:center; gap:14px; flex:none; min-height:68px;
+    padding:12px clamp(18px,4vw,64px); background:#fff; border-bottom:1px solid #d7dfe7;
+}
+.brand-mark {
+    display:inline-grid; flex:none; place-items:center; width:34px; height:34px;
+    border-radius:5px; background:#203f60; color:#fff; font:bold 22px/1 "Microsoft YaHei",sans-serif;
+}
+.ct-auth-brand strong {font-size:17px; font-weight:650; color:#19344f;}
+.ct-auth-brand .ct-auth-product {padding-left:14px; border-left:1px solid #cad3de; color:#475b6d; font-size:14px;}
+.ct-auth-main {flex:1; display:grid; place-items:center; padding:28px 16px;}
+.ct-auth-panel {
+    width:min(100%,400px); background:#fff; border:1px solid #d4dde5;
+    border-top:3px solid #2a4e6f; border-radius:6px; padding:30px 32px;
+}
+.ct-auth-panel h1 {font-size:22px; font-weight:650; line-height:1.45; margin:0 0 24px; color:#1b2c3e;}
+#loginForm {display:grid; gap:16px;}
+#loginForm label {display:block; margin-bottom:6px; color:#35495b; font-size:14px; font-weight:550;}
+#loginForm input,#loginSubmit {width:100%; min-height:42px; border-radius:4px; font:inherit;}
+#loginForm input {border:1px solid #bbc7d1; background:white; color:#182936; padding:8px 11px;}
+#loginForm input:focus-visible,#loginSubmit:focus-visible {outline:2px solid #356b98; outline-offset:2px;}
+#loginSubmit {margin-top:3px; border:1px solid #295573; color:white; background:#295573; font-size:15px; font-weight:600; cursor:pointer;}
+#loginSubmit:hover:enabled {background:#214862;}
+#loginSubmit:disabled {cursor:progress; background:#496a82; border-color:#496a82;}
+.ct-auth-note {border-top:1px solid #e0e5eb; padding-top:16px; margin:22px 0 0; color:#536677; font-size:12px;}
+.ct-auth-note span {margin-right:8px; font-weight:600;}
+@media(max-width:480px) {
+    .ct-auth-brand {min-height:56px; gap:10px;}
+    .ct-auth-brand .ct-auth-product {padding-left:10px;}
+    .ct-auth-panel {padding:25px 22px;}
+}
+
