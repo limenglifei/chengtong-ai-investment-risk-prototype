@@ -40,14 +40,49 @@
     return el;
   }
   const feeds = [
-    {id:'oa', name:'泛微 OA · 流程文件', type:'业务', keys:['流程编号','项目编码','归档日期','文件标题'], field:'归档文件', sample:['OA-018',' qx-001 ','2026/12/12','北辰项目投决流程纪要（样例）']},
-    {id:'business', name:'投资管理系统 · 项目台账', type:'业务', keys:['记录编号','项目编号','业务日期','项目阶段'], field:'项目阶段', sample:['XM-007','QX-001','2026-12-12','投后管理']},
-    {id:'finance', name:'投资管理系统 · 财务报表', type:'财务', keys:['报表编号','项目编号','报表日期','经营现金流(万元)'], field:'经营现金流（万元）', sample:['CW-032','QX-001','2026-12-12','1,230.50'], numeric:true},
-    {id:'external', name:'外部 API · 企业风险事件', type:'业务', keys:['event_id','project_code','event_date','event_title'], field:'外部事件', sample:['EV-015','QX-001','2026/12/11','主要客户合同变更公告（样例）']}
+    {id:'oa', name:'泛微 OA · 流程文件', type:'业务', keys:['流程编号','项目编码','归档日期','文件标题'], field:'归档文件'},
+    {id:'business', name:'投资管理系统 · 项目台账', type:'业务', keys:['记录编号','项目编号','业务日期','项目阶段'], field:'项目阶段'},
+    {id:'finance', name:'投资管理系统 · 财务报表', type:'财务', keys:['报表编号','项目编号','报表日期','经营现金流(万元)'], field:'经营现金流（万元）', numeric:true},
+    {id:'external', name:'外部 API · 企业风险事件', type:'业务', keys:['event_id','project_code','event_date','event_title'], field:'外部事件'}
   ];
   const stateKey = 'ct-invest.governance.v1';
   function readStore() {
-    try { return JSON.parse(localStorage.getItem(stateKey) || '{}') || {}; } catch { return {}; }
+    let store;
+    try { store = JSON.parse(localStorage.getItem(stateKey) || '{}') || {}; } catch { return {}; }
+    // Exclude exactly the four prefilled legacy records while retaining edited and user-imported records.
+    const legacy = {
+      oa: ['OA-018', '北辰项目投决流程纪要（样例）'],
+      business: ['XM-007', '投后管理'], finance: ['CW-032', 1230.5],
+      external: ['EV-015', '主要客户合同变更公告（样例）']
+    };
+    for (const f of feeds) {
+      const state = store[f.id];
+      if (!state || state.provenanceVersion === 2) continue;
+      const [id, value] = legacy[f.id];
+      const isLegacy = r => r.id === id && r.project === 'QX-001' && !r.excerpt &&
+        r.date === (f.id === 'external' ? '2026-12-11' : '2026-12-12') && r.value === value;
+      if (Array.isArray(state.rows)) {
+        const rows = state.rows.filter(r => !isLegacy(r));
+        if (rows.length !== state.rows.length) state.log = null;
+        state.rows = rows;
+      }
+      if (typeof state.raw === 'string') {
+        try {
+          const rows = JSON.parse(state.raw);
+          if (Array.isArray(rows)) {
+            const retained = rows.filter(r => {
+              const parsed = normalize(JSON.stringify([r]),f).records[0];
+              return !parsed || !isLegacy(parsed);
+            });
+            if (retained.length !== rows.length) {
+              state.raw = JSON.stringify(retained, null, 2);
+              if (!retained.length && !state.rows?.length) { state.cfg = {...state.cfg, enabled:false}; state.log = null; }
+            }
+          }
+        } catch { /* Leave unsaved edits available for correction. */ }
+      }
+    }
+    return store;
   }
   function nextTime(config, now = new Date()) {
     const [h,m] = config.time.split(':').map(Number);
@@ -61,11 +96,11 @@
     return next.toISOString();
   }
   function defaultConfig(feed) {
-    const cfg = {freq:feed.type === '财务' ? 'daily' : 'monthly', day:1, time:'09:00', enabled:true};
+    const cfg = {freq:feed.type === '财务' ? 'daily' : 'monthly', day:1, time:'09:00', enabled:false};
     cfg.next = nextTime(cfg);
     return cfg;
   }
-  function toRaw(feed) { return JSON.stringify([Object.fromEntries(feed.keys.map((k,i) => [k,feed.sample[i]]))], null, 2); }
+
   function normalize(raw, feed) {
     const result = new Map(), errors = [], duplicates = new Set();
     const rows = JSON.parse(raw);
@@ -103,7 +138,7 @@
     const store = readStore(), data = {};
     for (const feed of feeds) {
       const saved = store[feed.id] || {};
-      data[feed.id] = {cfg:Object.assign(defaultConfig(feed), saved.cfg || {}), rows:Array.isArray(saved.rows) ? saved.rows : [], raw:typeof saved.raw === 'string' ? saved.raw : toRaw(feed), log:saved.log || null};
+      data[feed.id] = {provenanceVersion:2, cfg:Object.assign(defaultConfig(feed), saved.cfg || {}), rows:Array.isArray(saved.rows) ? saved.rows : [], raw:typeof saved.raw === 'string' ? saved.raw : '[]', log:saved.log || null};
     }
     const persistence = node('p', '', 'dg-note');
     const save = () => {
@@ -134,7 +169,7 @@
     const status = node('div',undefined,'dg-note');
     const message = node('p',undefined,'dg-note'); message.setAttribute('role','status');
     const errors = node('div',undefined,'dg-issues');
-    const project = node('input'); project.placeholder='如 QX-001'; project.type='search';
+    const project = node('input'); project.placeholder='输入项目编码'; project.type='search';
     const ledger = node('div',undefined,'dg-scroll');
     function renderRows() {
       ledger.replaceChildren();
@@ -185,7 +220,15 @@
       renderStatus();renderRows();
     }
     const active = () => feeds.find(f => f.id===feedPicker.value);
-    actions.append(button('执行本地同步',()=>{sync(active(),raw.value,false);message.textContent=data[feedPicker.value].log.summary;}), button('载入示例',()=>{raw.value=toRaw(active());message.textContent='已载入当前来源样例。执行同步后写入标准记录。';}));
+    actions.append(button('执行本地同步',()=>{sync(active(),raw.value,false);message.textContent=data[feedPicker.value].log.summary;}),
+      button('添加空白记录',()=>{
+        try {
+          const records=JSON.parse(raw.value || '[]');
+          if (!Array.isArray(records)) throw new Error();
+          records.push(Object.fromEntries(active().keys.map(k=>[k,''])));
+          raw.value=JSON.stringify(records,null,2);srcPanel.open=true;raw.focus();
+        } catch { message.textContent='请先将来源记录整理成 JSON 数组。'; }
+      }));
     function loadFeed() {
       const f=active(),s=data[f.id],cfg=s.cfg;
       freq.value=cfg.freq;day.value=String(cfg.day);time.value=cfg.time;enabled.value=cfg.enabled?'on':'off';freq.onchange();
@@ -193,7 +236,7 @@
       oaUpload.hidden=f.id!=='oa';message.textContent='';renderStatus();renderRows();
     }
     feedPicker.onchange=loadFeed;
-    const srcPanel=node('details',undefined,'dg-inner');srcPanel.append(node('summary','查看或编辑来源样例（JSON）'),label('待同步的来源记录',raw));
+    const srcPanel=node('details',undefined,'dg-inner');srcPanel.append(node('summary','查看或编辑来源记录（JSON）'),label('待同步的来源记录',raw));
     const oaFile=node('input');oaFile.type='file';oaFile.accept='.docx,.txt,.md,.pdf,.pptx';oaFile.id='dg-oa-file';
     const oaUpload=label('从 OA 导出文件提取正文摘录（可选）',oaFile);srcPanel.append(oaUpload);
     let importVersion=0;
@@ -208,13 +251,14 @@
         if(!text) throw Error('未定位到正文，请提供有文本层的文件。');
         if(oldRaw!==raw.value) throw Error('来源记录已编辑，请重新选择文件。');
         const rows=JSON.parse(raw.value);
+        if(Array.isArray(rows) && !rows.length) rows.push(Object.fromEntries(active().keys.map(k=>[k,''])));
         if(!Array.isArray(rows)||rows.length!==1||!rows[0]||typeof rows[0]!=='object'||Array.isArray(rows[0])) throw Error('请保留一条 OA 来源记录，再附上对应文件。');
         rows[0]['文件标题']=file.name;rows[0]['正文摘录']=text.slice(0,1200);
         raw.value=JSON.stringify(rows,null,2);
         message.textContent='已提取 '+file.name+' 的正文摘录。请核实流程编号、项目编码、归档日期，再执行本地同步。';
       } catch(e) {if(seq===importVersion)message.textContent=e.message || '文件读取失败。';}
     };
-    content.append(node('p','本地连接器使用可编辑样例。计划在页面打开时运行，再次打开时补执行最近一次到期任务。生产数据接入和离线调度需要企业接口与后台服务。','dg-note'),controls,status,map,srcPanel,actions,message,errors,persistence,node('h4','跨来源项目台账'),label('筛选项目编码',project),ledger);
+    content.append(node('p','粘贴业务系统导出的实际记录，核对来源编号和日期后执行同步。启用计划时，本页按所设时间处理已保存的记录。','dg-note'),controls,status,map,srcPanel,actions,message,errors,persistence,node('h4','跨来源项目台账'),label('筛选项目编码',project),ledger);
     loadFeed();save();
     function due() {
       for (const f of feeds) {
@@ -228,7 +272,6 @@
 
   const companyLaw = 'https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html';
   const fundRules = 'https://www.amac.org.cn/fwdt/wyb/jgdjhcpbeian/zcglcpba/xgzc/201912/t20191222_19878.html';
-  const concentration = /集中度|投资限额|(?:单一|同一)(?:项目|标的).*(?:上限|限额|比例|占比)|(?:投资成本|净资产).*(?:上限|比例)|风险暴露上限/;
   const collections = [
     {
       id: 'law', name: '国家法律法规', mentions: /国家法律|国家法规|公司法/,
@@ -261,22 +304,10 @@
       ]
     },
     {
-      id: 'parent', name: '母公司内部制度', mentions: /母公司|集团制度|集团投资/,
-      topics: [
-        { label: '母公司集中度', question: '母公司示例制度中的单一项目投资集中度上限是多少？',
-          matches: concentration, text: '母公司演示制度的上限是 20%。计算时，将同一项目的累计投资成本除以上期末基金净资产。',
-          scope: '演示组合 A 的母公司层面投资管理，尚未提供企业正式制度。',
-          title: '集团投资风险管理指引', ref: '第八条', demo: true }
-      ]
+      id: 'parent', name: '母公司内部制度', mentions: /母公司|集团制度|集团投资/, topics: []
     },
     {
-      id: 'subsidiary', name: '子公司制度', mentions: /子公司|项目投资实施细则/,
-      topics: [
-        { label: '子公司集中度', question: '子公司示例制度中的单一项目投资集中度上限是多少？',
-          matches: concentration, text: '子公司演示制度的上限是 25%。计算时，将同一项目的累计投资成本除以上期末基金净资产。',
-          scope: '演示组合 A 的子公司项目执行，尚未提供企业正式制度。',
-          title: '项目投资实施细则', ref: '第五条', demo: true }
-      ]
+      id: 'subsidiary', name: '子公司制度', mentions: /子公司/, topics: []
     }
   ];
 
@@ -297,8 +328,9 @@
       const previous = sessions.get(activeLibrary);
       const scope = library.selectedOptions[0].text;
       const hint = activeLibrary === 'all'
-        ? '可以询问关联董事表决、私募基金推介或内部投资集中度。'
-        : '可以直接输入问题，或使用下方与本库相关的提问。';
+        ? '可以询问关联董事表决、私募基金推介或已归入制度库的文件。'
+        : selected.some(c => c.topics.length) ? '可以直接输入问题，或选择下方提问。'
+          : '提问时可输入条款中的关键词。在合规稽查上传文件时，可将正文归入本库。';
       chat.replaceChildren(...(previous?.messages || [node('p', '已选择' + scope + '。' + hint, 'dg-chat-intro')]));
       input.value = previous?.draft || '';
       shortcuts.replaceChildren();
@@ -324,11 +356,32 @@
       for (const collection of eligible) {
         for (const topic of collection.topics.filter(item => item.matches.test(question))) {
           const passage = node('div', undefined, 'dg-chat-passage');
-          passage.append(node('strong', collection.name + (topic.demo ? ' · 演示制度' : '')), node('p', topic.text),
+          passage.append(node('strong', collection.name), node('p', topic.text),
             node('p', '适用范围：' + topic.scope, 'dg-chat-scope'));
-          const citation = node(topic.url ? 'a' : 'span', '《' + topic.title + '》' + topic.ref + (topic.url ? ' · ' + topic.publisher : '（演示制度）'), 'dg-cite');
+          const citation = node(topic.url ? 'a' : 'span', '《' + topic.title + '》' + topic.ref + (' · ' + topic.publisher), 'dg-cite');
           if (topic.url) { citation.href = topic.url; citation.target = '_blank'; citation.rel = 'noopener noreferrer'; }
           passage.append(citation);
+          reply.append(passage);
+        }
+      }
+      if (typeof fileReports !== 'undefined') {
+        const keys = [...new Set(question.match(/[\u3400-\u9fff]{2,}|[a-z0-9]{2,}/gi) || [])].flatMap(word => {
+          const clean = word.replace(/母公司|子公司|本公司|集团制度|公司制度|管理制度|请问|多少|什么|哪些|有没有|可以|是否|怎么|如何/g,' ');
+          return clean.split(/\s+/).flatMap(w => [w, ...Array.from({length:Math.max(0,w.length-2)},(_,i)=>w.slice(i,i+3))]).filter(w => w.length >= 2);
+        });
+        const matches = [];
+        for (const [idx, file] of fileReports.entries()) {
+          if (!eligible.some(c => c.id === file.library)) continue;
+          for (const part of file.passages || []) {
+            const score = keys.filter(w => part.text.includes(w)).length;
+            if (score) matches.push({score, part, file, idx});
+          }
+        }
+        for (const {part,file,idx} of matches.sort((a,b)=>b.score-a.score).slice(0,3)) {
+          const passage=node('div',undefined,'dg-chat-passage');
+          const link=node('a',file.name+' · '+part.loc,'dg-cite');
+          link.href='#/compliance/'+idx;
+          passage.append(node('strong','已归档制度原文'),node('p',part.text),link);
           reply.append(passage);
         }
       }

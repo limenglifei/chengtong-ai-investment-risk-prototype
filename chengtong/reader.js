@@ -4,12 +4,20 @@
         bp: { name: '项目BP', icon: 'lightbulb', dims: [
             ['产品与痛点', '产品 方案 痛点 客户需求 平台 技术 服务 替代'], ['市场与客户', '市场 客户 用户 订单 复购 客群 渠道 付费'], ['商业模式', '商业模式 收入 收费 订阅 单价 定价 毛利 盈利 营收'],
             ['团队与壁垒', '团队 创始 专利 壁垒 核心成员 研发 优势'], ['融资与用途', '融资 募资 投资额 资金用途 估值 轮次 本轮 募集'], ['风险与验证', '风险 依赖 尚未 不确定 认证 待验证 竞争 流失']
-        ], sample: '示例材料｜岸禾设备巡检项目 BP\n产品：为中小工厂提供设备巡检软件，解决纸质记录难追踪的问题。\n客户：当前有 8 家试点工厂，其中 3 家签订年度服务合同。\n收入模式：按产线收取年度订阅费，硬件接入另行报价。\n团队：两位创始成员分别负责工业软件研发与交付。\n本轮拟融资 600 万元，主要用于产品迭代和区域交付团队建设。\n风险：试点客户集中在同一地区，续费情况仍待验证。' },
+        ], publicDocument: {
+            title: "台积公司 2024 年报 · 经营披露摘要", publisher: "台积公司 2024 年报",
+            url: "https://investor.tsmc.com/static/annualReports/2024/chinese/index.html",
+            paragraphs: ["商业模式：台积公司为客户设计的芯片提供制造服务。", "市场与客户：2024 年公司服务了 522 个客户，以 288 种制程生产 11,878 种产品。", "经营表现：2024 年合并营收同比增长 33.9%，毛利率为 56.1%。"]
+        } },
         plan: { name: '项目计划书', icon: 'list-check', dims: [
             ['目标与范围', '目标 范围 建设 交付内容 覆盖 立项'], ['实施路径', '实施 阶段 部署 试点 联调 上线 方案'],
             ['进度与里程碑', '进度 里程碑 月 季度 周 截止 工期 交付日期'], ['预算与资源', '预算 万元 资源 人员 人月 配置 成本'],
             ['责任与验收', '负责 责任 验收 指标 通过率 达标 牵头'], ['依赖与风险', '依赖 风险 延期 前置 预案 应对 约束']
-        ], sample: '示例材料｜园区能耗监测试点计划书\n目标：首期覆盖园区 3 栋办公楼，交付分项能耗看板。\n实施分为设备盘点、采集联调和试运行三个阶段。\n里程碑：3 月完成设备清单，5 月完成试运行。\n项目预算为 80 万元，配置实施工程师 2 人。\n验收由运营部牵头，连续 14 天数据完整率达到 98% 后签收。\n风险：旧表计协议不一致，需提前确认转换设备。' },
+        ], publicDocument: {
+            title: "台积公司亚利桑那建厂计划 · 2024 年 4 月公告摘要", publisher: "台积公司建厂公告（2024-04-08）",
+            url: "https://pr.tsmc.com/chinese/news/3122",
+            paragraphs: ["项目范围：公司在 2024 年 4 月公告中提出在美国凤凰城增设第三座先进晶圆厂。", "计划投资：当时披露的三厂合计资本支出规划超过 650 亿美元。", "计划进度：按当时公告，第二座厂预计在 2028 年开始生产，第三座厂预计在 2020 年代末生产 2 纳米或更先进工艺的芯片。"]
+        } },
         industryReport: { name: '行业研报', icon: 'chart-line', dims: [
             ['行业范围与产业链', '行业定义 行业范围 统计口径 产业链 上游 中游 下游 核心环节 应用领域'],
             ['市场规模与增长', '市场规模 市场容量 销售规模 市场空间 同比增长 复合增速 增长率 渗透率 CAGR'],
@@ -17,7 +25,11 @@
             ['竞争格局与标的', '竞争格局 市场份额 市占率 集中度 代表企业 龙头企业 比较标的 行业壁垒 CR3 CR5'],
             ['驱动因素与投资逻辑', '驱动因素 增长驱动 投资逻辑 催化因素 设备更新 技术迭代 政策支持 投资主线 估值修复'],
             ['风险与关键假设', '风险提示 下行风险 关键假设 敏感性 不及预期 预测前提 需求放缓 价格下跌 压力情景']
-        ], sample: '示例材料｜工业机器视觉行业研报（模拟测算）\n行业范围限定为国内工业质检用机器视觉系统，产业链上游为光源、镜头和传感器，中游为系统集成，下游为工厂质检。\n按同一统计口径测算，2025 年市场规模为 100 亿元，2026 年预计为 112 亿元，对应同比增长 12%。\n供需跟踪显示，样本企业三季度新增订单环比增长 8%，产能利用率由 70% 升至 74%。\n竞争格局方面，样本市场前三家企业合计市场份额为 42%；比较标的按视觉部件商与系统集成商分组。\n投资逻辑建立在存量产线设备更新和人工质检替代之上；设备补贴落地是观察订单转化的催化因素。\n风险提示：预测的关键假设为样本客户按期改造；若改造延后，压力情景下的 2026 年市场规模仅为 103 亿元。' }
+        ], publicDocument: {
+            title: "全球电动汽车展望 2026 · 执行摘要摘编", publisher: "IEA《Global EV Outlook 2026》执行摘要",
+            url: "https://www.iea.org/reports/global-ev-outlook-2026/executive-summary",
+            paragraphs: ["市场规模与增长：2025 年全球电动乘用车销量超过 2,000 万辆，同比增长约 20%，占新车销量四分之一。", "供需：2025 年全球生产近 2,200 万辆电动乘用车，其中近四分之三在中国生产。", "竞争格局：中国车企在 2025 年供应了全球电动乘用车销量的 60%。"]
+        } }
     };
     const el = id => document.getElementById(id);
     const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,20 +41,31 @@
         (Object.hasOwn(archivedTypes, type) ? archivedTypes[type] : '');
     const reader = el('page-reader');
     let mode = 'bp', imported = null, result = null;
-    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && resultTypeName(saved.mode) && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
+    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && !/^(?:\u793a\u4f8b|\u6f14\u793a)材料[｜|]/.test(saved.title||'') && resultTypeName(saved.mode) && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
     const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
-    reader.innerHTML = '<section class="rd-wrap research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6"><header class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700"><h2 class="research-workbench-title font-semibold dark:text-white">AI 伴读</h2><p class="research-workbench-description text-xs text-secondary-500 mt-1">按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="p-5"><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></div></section>';
+    reader.innerHTML = '<section class="rd-wrap research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6"><header class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700"><h2 class="research-workbench-title font-semibold dark:text-white">AI 伴读</h2><p class="research-workbench-description text-xs text-secondary-500 mt-1">按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="p-5"><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">载入公开材料</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></div></section>';
     const setStatus = msg => { el('rdStatus').textContent = msg; };
     function setMode(k) {
         mode = k;
         reader.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode === k)));
         displayDimensions();
-        if (imported?.sample && imported.mode !== k) { el('rdText').value = ''; imported = null; }
+        if (imported?.publicMode && imported.publicMode !== k) { el('rdText').value = ''; imported = null; }
         count(); setStatus('');
     }
     function count() { el('rdCount').textContent = el('rdText').value.length.toLocaleString('zh-CN')+' 字'; }
     reader.querySelector('.rd-types').addEventListener('click', e=>{const b=e.target.closest('button'); if (b) setMode(b.dataset.mode);});
-    el('rdExample').onclick = () => { const p=profiles[mode]; imported={sample:true,mode,title:p.sample.split('\n')[0]}; el('rdText').value=p.sample; count(); setStatus('已载入示例，可编辑后提取。'); };
+    function sourceLink(doc) {
+        const a=document.createElement('a');
+        a.href=doc.url; a.textContent=doc.publisher+' · 查看原文'; a.className='rd-link';
+        a.target='_blank'; a.rel='noopener noreferrer'; return a;
+    }
+    el('rdExample').onclick = () => {
+        const doc=profiles[mode].publicDocument;
+        imported={publicMode:mode,title:doc.title};
+        el('rdText').value=[doc.title,...doc.paragraphs].join('\n');
+        count(); setStatus('材料为公开披露的中文摘要。');
+        el('rdStatus').append(' ',sourceLink(doc));
+    };
     el('rdText').addEventListener('input',()=>{imported=null; count(); setStatus('');});
     function chunks(text, where='') {
         return text.replace(/\r\n?/g,'\n').split(/\n+/).map(s=>s.trim()).filter(Boolean).map((s,i)=>({text:s,loc:where || '第 '+(i+1)+' 段'}));
@@ -85,9 +108,9 @@
         const rels = 'ppt/_rels/presentation.xml.rels';
         const parts = officeParts(zip, new Set([main, rels]), 4 * 1024 * 1024);
         function parsePart(name) {
-            if (!parts[name]) throw Error('缺少演示文稿的页面索引。');
+            if (!parts[name]) throw Error('缺少PPTX的页面索引。');
             const xml = new DOMParser().parseFromString(new TextDecoder().decode(parts[name]), 'application/xml');
-            if (xml.querySelector('parsererror')) throw Error('演示文稿的页面索引无法解析。');
+            if (xml.querySelector('parsererror')) throw Error('PPTX的页面索引无法解析。');
             return xml;
         }
         const byId = new Map();
@@ -98,7 +121,7 @@
             if (target.origin === packageBase.origin) byId.set(relation.getAttribute('Id'), decodeURIComponent(target.pathname.slice(1)));
         }
         const list = parsePart(main).getElementsByTagNameNS('*','sldIdLst')[0];
-        if (!list) throw Error('未找到演示文稿的幻灯片。');
+        if (!list) throw Error('未找到PPTX的幻灯片。');
         return [...list.children].filter(slide => slide.localName === 'sldId').map(slide => {
             // The namespaced r:id points to the slide part. Its numeric id is independent.
             const id = [...slide.attributes].find(attr => attr.localName === 'id' && attr.namespaceURI)?.value;
@@ -407,7 +430,7 @@
             let previous = null;
             for (const unit of sourceSentences(block.text)) {
                 const text = block.text.slice(unit.start,unit.end).trim();
-                if (text.length <= 70 && !/[。！？!?；;：:，,]/.test(text) && (/^示例材料[｜|]/.test(text) || /(?:项目\s*BP|计划书|商业计划书|行业观察|年度报告|行业简报|研究报告|分析报告|目录)$/i.test(text))) {
+                if (text.length <= 70 && !/[。！？!?；;：:，,]/.test(text) && (/(?:项目\s*BP|计划书|商业计划书|行业观察|年度报告|行业简报|研究报告|分析报告|目录)$/i.test(text))) {
                     section = null; previous = null; continue;
                 }
                 if (sectionHeading(text)) {
@@ -478,9 +501,9 @@
     }
     el('rdRun').onclick = () => {
         const text=el('rdText').value.trim();
-        if (!text) { setStatus('请先导入文件、粘贴正文或使用示例。'); el('rdText').focus();return; }
+        if (!text) { setStatus('请先导入文件、粘贴正文或载入公开材料。'); el('rdText').focus();return; }
         const blocks=imported?.blocks||chunks(text);
-        result={mode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
+        result={mode,publicMode:imported?.publicMode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
         try {sessionStorage.setItem(key,JSON.stringify(result));} catch {try{sessionStorage.removeItem(key);}catch{}}
         window.navigateApp('research/reader/result');
     };
@@ -489,6 +512,8 @@
         if(!result) return false;
         const matches=result.groups.filter(g=>g.items.length);
         detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+resultTypeName(result.mode)+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
+        const doc=profiles[result.publicMode]?.publicDocument;
+        if(doc) detail.querySelector('.rd-source h3').after(sourceLink(doc));
         return true;
     };
     detail.onclick = e => {
@@ -499,7 +524,8 @@
             const target=el('rd-source-'+b.dataset.source);target.classList.add('rd-highlight');target.scrollIntoView({block:'nearest'});el('rdSourceBody').focus({preventScroll:true});
         }
         if(b.hasAttribute('data-export')) {
-            const text=[result.title,resultTypeName(result.mode),...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
+            const doc=profiles[result.publicMode]?.publicDocument;
+            const text=[result.title,resultTypeName(result.mode),...(doc ? [doc.publisher,doc.url] : []),...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
             const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
             a.href=url;a.download='伴读要点-'+result.title.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
         }
@@ -508,8 +534,9 @@
         mode = 'industryReport';
     } else if (result) {
         mode = result.mode;
-        imported = {title:result.title,blocks:result.blocks};
+        imported = {title:result.title,blocks:result.blocks,publicMode:result.publicMode};
         el('rdText').value = result.blocks.map(block => block.text).join('\n');
     }
     setMode(mode);
+    if (imported?.publicMode) el('rdStatus').append(sourceLink(profiles[mode].publicDocument));
 })();

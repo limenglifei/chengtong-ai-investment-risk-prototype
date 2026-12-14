@@ -148,13 +148,25 @@ function escapeMarkup(value) {
     }
     id('notificationBell').onclick=()=>{
         const content=id('modalContent');
-        content.innerHTML='<section class="p-6"><div class="flex justify-between items-center"><h3 class="text-lg font-semibold">通知中心</h3><button class="rd-link" data-dismiss>关闭</button></div><div class="demo-bell-list"><button data-route="compliance/0">投资管理办法 · 查看批注报告<small>合规核查 · 示例通知</small></button><button data-route="monitoring">查看持仓监测与退出提醒<small>智能监测 · 示例通知</small></button></div></section>';
+        content.innerHTML='<section class="p-6"><div class="flex justify-between items-center"><h3 class="text-lg font-semibold">通知中心</h3><button class="rd-link" data-dismiss>关闭</button></div><div class="demo-bell-list"></div></section>';
         content.querySelector('[data-dismiss]').onclick=()=>window.closeModal();
-        content.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>go(b.dataset.route));
+        const list=content.querySelector('.demo-bell-list');
+        const alerts=document.querySelectorAll('[data-exit-state="up"],[data-exit-state="down"]');
+        for(const alert of alerts) {
+            const entry=document.createElement('button');
+            entry.textContent=alert.innerText;
+            entry.onclick=()=>{go('monitoring');alert.click();};
+            list.append(entry);
+        }
+        if(!alerts.length) list.textContent='当前没有已触发的股价提醒。';
         id('modalOverlay').classList.remove('hidden');
     };
+    const oldUserAccounts = new Map([
+        ['invest_manager','张投资经理'],['li_analyst','李分析'],['wang_pm','王经理'],['chen_research','陈研究'],
+        ['zhao_phd','赵博士'],['liu_compliance','刘合规'],['sun_risk','孙风控'],['zhou_admin','周行政']
+    ]);
     const savedUsers=read('users',null);
-    if(Array.isArray(savedUsers)) usersData=savedUsers.filter(u=>u && ['name','account','dept','role'].every(k=>typeof u[k]==='string'));
+    if(Array.isArray(savedUsers)) usersData=savedUsers.filter(u=>u && (u.entered || u.email || oldUserAccounts.get(u.account)!==u.name) && ['name','account','dept','role'].every(k=>typeof u[k]==='string'));
     const originalRender=renderUserTable;
     window.renderUserTable=()=>{
         originalRender();
@@ -178,12 +190,12 @@ function escapeMarkup(value) {
         if(!name||!account){alert('请填写姓名和登录账号');return;}
         if(!email.reportValidity())return;
         if(usersData.some((u,i)=>i!==editing && u.account===account)){alert('该账号已存在');return;}
-        const u={name,account,dept:id('newUserDept').value,role:id('newUserRole').value,email:email.value.trim(),active:editing===null || usersData[editing].active};
+        const u={entered:true,name,account,dept:id('newUserDept').value,role:id('newUserRole').value,email:email.value.trim(),active:editing===null || usersData[editing].active};
         if(editing===null) usersData.push(u);else usersData[editing]=u;
         save('users',usersData);renderUserTable();window.closeModal();
     };
     window.toggleUserStatus=(i,cb)=>{usersData[i].active=cb.checked;save('users',usersData);renderUserTable();};
-    window.deleteUser=i=>{if(confirm('删除本机演示用户「'+usersData[i].name+'」？')){usersData.splice(i,1);save('users',usersData);renderUserTable();}};
+    window.deleteUser=i=>{if(confirm('删除本机用户「'+usersData[i].name+'」？')){usersData.splice(i,1);save('users',usersData);renderUserTable();}};
     const savedPermissions=read('roles',{}), roles=JSON.parse(JSON.stringify(menuPermissions));
     for(const [name,menus] of Object.entries(menuPermissions)) {
         for(const key of Object.keys(menus)){
@@ -201,16 +213,15 @@ function escapeMarkup(value) {
     window.saveMenuPermissions=()=>{
         roles[currentPermRole]=JSON.parse(JSON.stringify(menuPermissions[currentPermRole]));save('roles',roles);
         if(currentPermRole==='投资经理'){save('sidebarConfigured',true);applySidebarPermissions();render();}
-        alert('已保存「'+currentPermRole+'」的本机演示权限配置。');
+        alert('已保存「'+currentPermRole+'」的本机权限配置。');
     };
     if(read('sidebarConfigured',false)) applySidebarPermissions();
     id('loginForm').addEventListener('submit',e=>{
         e.preventDefault();
-        if(!id('username').value.trim()||!id('password').value){alert('请输入演示账号和密码');return;}
         try{sessionStorage.setItem('ct.platform.open','1');}catch{}
         id('loginScreen').classList.add('hidden');id('mainApp').classList.remove('hidden');render();
     });
-    id('loginCaption').textContent='登录';
+    id('loginCaption').textContent='进入工作台';
     id('loginSubmit').disabled=false;
     try { if(sessionStorage.getItem('ct.platform.open')==='1'){id('loginScreen').classList.add('hidden');id('mainApp').classList.remove('hidden');} } catch {}
     render();

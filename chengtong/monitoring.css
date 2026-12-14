@@ -68,3 +68,9 @@
   .mw-help {width:34px;height:34px;top:0;right:0}
   .mw-metric-name {padding-right:25px}
 }
+
+.monitor-quote small { display:block; color:var(--monitor-muted,#64748b); font-size:10px; }
+.monitor-quote dt a:hover, .monitor-quote dt a:focus-visible { text-decoration:underline; }
+.market-scope { display:flex; gap:6px; margin:0 0 10px; }
+.market-scope button { padding:3px 9px; border:1px solid var(--monitor-stroke,#dbe3ec); border-radius:5px; font-size:12px; }
+.market-scope button[aria-pressed="true"] { color:var(--monitor-blue,#2563eb); font-weight:600; }

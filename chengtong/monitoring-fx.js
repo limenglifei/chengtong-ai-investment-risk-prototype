@@ -22,7 +22,7 @@
         custom.placeholder=number(reference,8);
         root.querySelector('#fxCustomLabel').textContent='1 '+currency[a]+' 兑换多少'+currency[b];
         const note=root.querySelector('#fxRateNote');
-        note.textContent=same?'同币种汇率为 1。':useCustom?'使用自填报价。':'示例参考汇率 · '+fx.asOf;
+        note.textContent=same?'同币种汇率为 1。':useCustom?'使用自填报价。':'人民币中间价 · '+fx.asOf;
         if (!Number.isFinite(rate) || rate<=0 || (!same && custom.validity.badInput)) {
             output.textContent='—';formula.textContent='请填写大于 0 的汇率，或清空以使用参考汇率。';return;
         }

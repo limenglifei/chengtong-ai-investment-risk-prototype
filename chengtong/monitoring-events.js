@@ -151,6 +151,8 @@
         const item = element('div', 'mev-row');
         item.dataset.eventId = event.id;
         item.dataset.eventCategory = event.category;
+        item.dataset.sourceUrl = event.url;
+        item.dataset.publisher = event.source;
         const summary = element('button', 'mev-summary');
         summary.type = 'button';
         summary.setAttribute('aria-haspopup', 'dialog');

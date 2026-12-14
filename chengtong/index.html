@@ -46,17 +46,11 @@ body { margin: 0; font: 16px/1.5 Inter, "Noto Sans SC", "Microsoft YaHei", sans-
 <body class="bg-secondary-50 text-secondary-900 dark:bg-secondary-900 dark:text-secondary-100 transition-colors duration-300">
 <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900"><div class="w-full max-w-md p-8 mx-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl"><div class="text-center mb-8"><div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center shadow-lg">
                 <i class="fas fa-brain text-2xl text-white" aria-hidden="true"></i>
-            </div><h1 class="text-2xl font-bold text-white mb-2">诚通深改智能体应用</h1><p class="text-primary-200 text-sm">AI+投研风控一体化平台</p></div><form id="loginForm" class="space-y-4"><div>
-                <label for="username" class="block text-sm font-medium text-primary-100 mb-1">账号</label>
-                <input type="text" id="username" autocomplete="off" value="invest_manager" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="请输入账号"/>
-            </div><div>
-                <label for="password" class="block text-sm font-medium text-primary-100 mb-1">密码</label>
-                <input type="password" id="password" autocomplete="off" value="password" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="请输入密码"/>
-            </div>
+            </div><h1 class="text-2xl font-bold text-white mb-2">诚通深改智能体应用</h1><p class="text-primary-200 text-sm">AI+投研风控一体化平台</p></div><form id="loginForm" class="space-y-4">
             <button id="loginSubmit" type="submit" disabled class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-400 hover:to-primary-500 text-white font-semibold rounded-lg shadow-lg transform transition hover:scale-[1.02]">
                 <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i><span id="loginCaption">正在加载工作台…</span>
             </button>
-        </form><div class="mt-6 text-center text-xs text-primary-300"><p>演示环境 · 示例业务数据<br>演示账号：invest_manager / password</p></div></div></div>
+        </form><div class="mt-6 text-center text-xs text-primary-300"><p>公开资料可直接访问，录入的工作记录保存在当前浏览器。</p></div></div></div>
 <noscript>请启用 JavaScript 以打开投研工作台。</noscript>
 <script>
 // Cache the published application bundle separately from user and report data.
@@ -158,9 +152,9 @@ body { margin: 0; font: 16px/1.5 Inter, "Noto Sans SC", "Microsoft YaHei", sans-
     const button = document.getElementById('loginSubmit');
     const caption = document.getElementById('loginCaption');
     const form = document.getElementById('loginForm');
-    const version = '7a65ef34b67fe38a';
-    const integrity = 'sha384-p1hgVq8yARl8qw0h6Z6gu7bSY4OgKMfpXGcqQ+CUufZZ2wr/YklvaReBXCazeQMK';
-    const revision = '74538c5635c79ee7d68b7a2b424b30cf890014b2';
+    const version = '8f799d6be111adee';
+    const integrity = 'sha384-RtMEwy0SltFZG8MX4KTXbbyqDyQlAPt7njG+Ql+DsVZyDpdeoWM1ga0EcB1nDLvO';
+    const revision = 'f4257786bf2aded38c9a41703352b915d688fa06';
     const sources = ['./platform-runtime.js?v=' + version];
     if (location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision)) {
         const path = '/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
