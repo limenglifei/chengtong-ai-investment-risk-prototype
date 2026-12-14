@@ -100,7 +100,7 @@
             return path;
         });
     }
-    async function readFile(file) {
+    async function readFile(file, onProgress = () => {}) {
         const ext = file.name.split('.').pop().toLowerCase();
         if (file.size > 15*1024*1024) throw Error('文件超过 15 MB，请分段导入。');
         if (['txt','md'].includes(ext)) return chunks(await file.text());
@@ -119,7 +119,7 @@
             let size=0;
             try {
                 for (let i=1;i<=pdf.numPages;i++) {
-                    setStatus('正在读取 PDF · 第 '+i+' / '+pdf.numPages+' 页');
+                    onProgress('正在读取 PDF · 第 '+i+' / '+pdf.numPages+' 页');
                     const page=await pdf.getPage(i); const content=await page.getTextContent();
                     const lines=content.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').replace(/([\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'$1');
                     size+=lines.length; if (size>maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
@@ -130,14 +130,19 @@
         }
         throw Error('请选择 PDF、DOCX、PPTX、TXT 或 MD 格式。');
     }
+    window.readOfficeDocument = async (file, onProgress) => {
+        const blocks = await readFile(file, onProgress);
+        if (!blocks.some(block => block.text.trim())) throw Error('未读到文字。扫描件请先做 OCR。');
+        if (blocks.reduce((n, block) => n + block.text.length + 1, -1) > maxChars)
+            throw Error('正文超过 40 万字，请按章节拆分导入。');
+        return blocks;
+    };
     el('rdFile').onchange = async e => {
         const file=e.target.files[0]; if (!file) return;
         const locks=[el('rdRun'),el('rdExample'),el('rdText'),el('rdFile'),...reader.querySelectorAll('[data-mode]')];locks.forEach(n=>n.disabled=true);
         setStatus('正在读取 '+file.name);
         try {
-            const blocks=await readFile(file), text=blocks.map(b=>b.text).join('\n');
-            if (!text.trim()) throw Error('未读到文字。扫描件或图片版材料请先做 OCR，再导入文字。');
-            if (text.length>maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
+            const blocks=await window.readOfficeDocument(file,setStatus), text=blocks.map(b=>b.text).join('\n');
             imported={title:file.name,blocks};el('rdText').value=text;count();setStatus('已读取 '+file.name+'，可核对正文后提取。');
         } catch(err) {
             setStatus(err.name==='PasswordException'?'PDF 受密码保护，请导入解锁副本。': '导入失败。'+(err.message||'请检查文件或粘贴正文。'));

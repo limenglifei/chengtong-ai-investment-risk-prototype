@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="./assets/icons.css">
     <link rel="stylesheet" href="./interface.css">
     <link rel="stylesheet" href="./reader-settings.css">
+    <link rel="stylesheet" href="./office.css">
     <style>
         * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
         .sidebar-item { transition: all 0.2s ease; }
@@ -123,6 +124,10 @@
                 <i class="fas fa-database w-5 text-center"></i>
                 <span class="sidebar-text">知识底座</span>
                 <span class="sidebar-text ml-auto text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">Live</span>
+            </a>
+            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="office" href="#/office">
+                <i class="fas fa-briefcase w-5 text-center"></i>
+                <span class="sidebar-text">智能协同办公</span>
             </a>
             <div class="sidebar-text text-xs font-semibold text-secondary-400 uppercase tracking-wider mt-6 mb-2 px-3">系统</div>
             <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="settings" href="#/settings">
@@ -767,6 +772,7 @@
 
             <!-- AI 伴读 -->
             <section id="page-reader" class="page-content hidden fade-in"></section>
+            <section id="page-office" class="page-content hidden fade-in"></section>
             <section id="page-readerResult" class="page-content hidden fade-in"></section>
 
             <!-- ==================== KNOWLEDGE BASE PAGE ==================== -->
@@ -2022,16 +2028,17 @@ const menuList = [
     { key: 'reader', name: 'AI 伴读', desc: '材料要点提取与原文对照' },
     { key: 'dueDiligence', name: '企业尽调', desc: '企业尽职调查、风险扫描与尽调报告' },
     { key: 'knowledgeBase', name: '知识底座', desc: '知识库与数据底座管理、数据接入' },
+    { key: 'office', name: '智能协同办公', desc: '邮件编辑、OA 播报与附件字段回填' },
     { key: 'settings', name: '系统设置', desc: '通用配置、合规规则、用户与权限' }
 ];
 
 // 角色 → 菜单权限（view 可见 / edit 可操作）
 let menuPermissions = {
-    '系统管理员': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, true], dueDiligence: [true, true], reader: [true, true], settings: [true, true] },
-    '投资经理': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, true], reader: [true, true], settings: [false, false] },
-    '研究员': { compliance: [false, false], monitoring: [true, false], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [true, false], settings: [false, false] },
-    '合规专员': { compliance: [true, true], monitoring: [false, false], research: [false, false], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [false, false], settings: [false, false] },
-    '访客': { compliance: [false, false], monitoring: [true, false], research: [true, false], knowledgeBase: [true, false], dueDiligence: [false, false], reader: [false, false], settings: [false, false] }
+    '系统管理员': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, true], dueDiligence: [true, true], reader: [true, true], office: [true, true], settings: [true, true] },
+    '投资经理': { compliance: [true, true], monitoring: [true, true], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, true], reader: [true, true], office: [true, true], settings: [false, false] },
+    '研究员': { compliance: [false, false], monitoring: [true, false], research: [true, true], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [true, false], office: [true, true], settings: [false, false] },
+    '合规专员': { compliance: [true, true], monitoring: [false, false], research: [false, false], knowledgeBase: [true, false], dueDiligence: [true, false], reader: [false, false], office: [true, true], settings: [false, false] },
+    '访客': { compliance: [false, false], monitoring: [true, false], research: [true, false], knowledgeBase: [true, false], dueDiligence: [false, false], reader: [false, false], office: [false, false], settings: [false, false] }
 };
 let currentPermRole = '系统管理员';
 
@@ -2051,7 +2058,7 @@ function renderMenuPermTable() {
         const [view, edit] = perm[m.key];
         return `
         <tr class="table-row-hover">
-            <td class="px-4 py-3 font-medium dark:text-white"><i class="fas fa-${{ compliance: 'shield-alt', monitoring: 'satellite-dish', research: 'flask', knowledgeBase: 'database', dueDiligence: 'building-shield', reader: 'book-open-reader', settings: 'cog' }[m.key]} text-primary-500 mr-2"></i>${m.name}</td>
+            <td class="px-4 py-3 font-medium dark:text-white"><i class="fas fa-${{ compliance: 'shield-alt', monitoring: 'satellite-dish', research: 'flask', knowledgeBase: 'database', dueDiligence: 'building-shield', reader: 'book-open-reader', office: 'briefcase', settings: 'cog' }[m.key]} text-primary-500 mr-2"></i>${m.name}</td>
             <td class="px-4 py-3 text-secondary-500 text-xs">${m.desc}</td>
             <td class="px-4 py-3 text-center"><input type="checkbox" data-menu="${m.key}" data-perm="view" ${view ? 'checked' : ''} onchange="onPermChange(this)" class="w-4 h-4 rounded text-primary-600"></td>
             <td class="px-4 py-3 text-center"><input type="checkbox" data-menu="${m.key}" data-perm="edit" ${edit ? 'checked' : ''} ${view ? '' : 'disabled'} onchange="onPermChange(this)" class="w-4 h-4 rounded text-primary-600"></td>
@@ -2209,6 +2216,10 @@ function backToDueDiligence() {
 <script src="./assets/fflate.js"></script>
 <script src="./research.js"></script>
 <script src="./workflows.js"></script>
-<script src="./reader.js?v=20261214-dimensions"></script>
-<script src="./app.js"></script>
+<script src="./reader.js?v=20261214-office"></script>
+<script src="./office-mail.js"></script>
+<script src="./office-oa.js"></script>
+<script src="./office-fields.js"></script>
+<script src="./office.js"></script>
+<script src="./app.js?v=20261214-office"></script>
 </body></html>

@@ -52,11 +52,14 @@ function escapeMarkup(value) {
             if (selected) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
             a.title=menuTitle[a.dataset.page];
         });
+        if (currentPage==='office' && page!=='office') window.OfficeWorkspace.leave();
         currentPage=page;
         document.querySelectorAll('.page-content').forEach(p=>p.classList.toggle('hidden',p.id!=='page-'+page));
         id('pageTitle').textContent=menuTitle[page];
         id('contentArea').scrollTop=0;
-        if(page==='settings') {
+        if(page==='office') {
+            if(!window.OfficeWorkspace.render(detail||'mail')) return go('office',true);
+        } else if(page==='settings') {
             if(detail && !tabs.includes(detail)) return go(page,true);
             drawTab(detail||'general');
         } else if(detail!==undefined) {
