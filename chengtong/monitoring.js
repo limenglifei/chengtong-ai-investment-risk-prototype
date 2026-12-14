@@ -252,36 +252,9 @@
     host.append(tools, ledger);
   }
 
-  const originalModal = window.showModal;
-  function catalog() {
-    const container = byId('taskIndicatorGroup');
-    if (!container) return;
-    const existing = new Set(Array.from(container.querySelectorAll('input'), el => el.value));
-    for (const group of modules) for (const metric of group.metrics) {
-      if (existing.has(metric.indicator)) continue;
-      const input = node('input');
-      input.type = 'checkbox';
-      input.value = metric.indicator;
-      input.className = 'rounded text-primary-600';
-      const label = node('label', undefined, 'flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer');
-      label.append(input, node('span', metric.indicator, 'text-sm dark:text-white'));
-      container.append(label);
-      existing.add(metric.indicator);
-    }
-  }
-  if (typeof originalModal === 'function') window.showModal = function(kind, ...args) {
-    const result = originalModal.call(this, kind, ...args);
-    if (kind === 'addMonitorTask') catalog();
-    return result;
-  };
   function configure(metric, group) {
     window.showModal('addMonitorTask');
-    const inputs = byId('taskIndicatorGroup')?.querySelectorAll('input');
-    if (!inputs) return;
-    for (const input of inputs) input.checked = input.value === metric.indicator;
     byId('newTaskName').value = metric.title + '监测';
-    byId('newTaskTarget').value = metric.title;
-    byId('newTaskThreshold').value = metric.rule || '';
     byId('newTaskDesc').value = '跟踪' + metric.title + '。' + metric.definition;
     byId('newTaskFreq').value = group === 'macro' ? '每周' : '每日';
   }

@@ -149,3 +149,11 @@
     #scenarioSourceOptions {grid-template-columns:minmax(0,1fr) auto;}
     #writingTemplatePicker {grid-column:1/-1;}
 }
+.dd-web-setting {display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.dd-web-setting p {margin-top:.25rem;}
+.dd-web-setting .toggle-switch {flex:none;}
+.dd-web-setting .toggle-switch input {position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:1;cursor:pointer;}
+.dd-web-setting input:focus-visible + .toggle-slider {outline:2px solid #2563eb;outline-offset:3px;}
+.dd-lookup {display:grid;gap:.45rem;overflow-wrap:anywhere;font-size:.875rem;}
+.dd-lookup a {color:#2563eb;text-decoration:underline;}
+.dark .dd-lookup a {color:#93c5fd;}

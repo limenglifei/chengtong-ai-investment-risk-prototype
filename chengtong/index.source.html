@@ -1191,10 +1191,12 @@ function showModal(type) {
             <form class="sub-form" onsubmit="event.preventDefault();saveMonitorTask()" aria-labelledby="subTaskTitle" novalidate>
                 <header class="sub-header"><div><h3 id="subTaskTitle">新建订阅</h3><p>同一维度内任一值命中即可，已设置的不同条件需同时满足。</p></div><button class="sub-close" type="button" aria-label="关闭" onclick="closeModal()">×</button></header>
                 <div class="sub-body">
-                    <div class="sub-grid">
-                        <label class="sub-field" for="newTaskName"><span>订阅名称 <span class="sub-required">必填</span></span><input type="text" id="newTaskName" required placeholder="如合肥先进制造动态"></label>
-                        <label class="sub-field" for="newTaskDateRange"><span>发布日期范围 <span class="sub-required">必填</span></span><select id="newTaskDateRange" required><option value="">请选择发布日期范围</option><option value="all">不限日期</option><option value="today">当天</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="quarter">近 90 天</option><option value="custom">自定义日期范围</option></select></label>
-                    </div>
+                    <label class="sub-field" for="newTaskName"><span>订阅名称 <span class="sub-required">必填</span></span><input type="text" id="newTaskName" required placeholder="如合肥先进制造动态"></label>
+                    <fieldset id="taskDescriptionField"><legend>任务描述</legend><label for="newTaskDesc" class="sr-only">任务描述</label>
+                        <textarea id="newTaskDesc" rows="2" placeholder="填写关注事项，或从会议纪要附件中追加内容。"></textarea><div id="taskDescriptionTools"></div>
+                    </fieldset>
+                    <label class="sub-field" for="newTaskFreq"><span>推送频率</span><select id="newTaskFreq"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select></label>
+                    <label class="sub-field" for="newTaskDateRange"><span>发布日期范围 <span class="sub-required">必填</span></span><select id="newTaskDateRange" required><option value="">请选择发布日期范围</option><option value="all">不限日期</option><option value="today">当天</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="quarter">近 90 天</option><option value="custom">自定义日期范围</option></select></label>
                     <div id="taskCustomDates" class="sub-grid" hidden><label class="sub-field" for="newTaskDateFrom"><span>开始日期</span><input type="date" id="newTaskDateFrom" placeholder=""></label><label class="sub-field" for="newTaskDateTo"><span>结束日期</span><input type="date" id="newTaskDateTo" placeholder=""></label></div>
                     <fieldset><legend>信源站点 <span class="sub-required">必填</span></legend><p class="sub-help" id="subSourceHint">至少选择一个站点，也可添加自定义站点。</p>
                         <div class="sub-chips" id="taskSourceGroup"><label><input type="checkbox" value="中国政府网"><span>中国政府网</span></label><label><input type="checkbox" value="商务部"><span>商务部</span></label><label><input type="checkbox" value="证监会官网"><span>证监会官网</span></label><label><input type="checkbox" value="新华社"><span>新华社</span></label><label><input type="checkbox" value="证券时报"><span>证券时报</span></label><label><input type="checkbox" value="36氪"><span>36氪</span></label><label><input type="checkbox" value="财新网"><span>财新网</span></label><label><input type="checkbox" value="TechCrunch"><span>TechCrunch</span></label><label><input type="checkbox" value="彭博社"><span>彭博社</span></label><label><input type="checkbox" value="Reuters"><span>Reuters</span></label><label><input type="checkbox" value="华尔街见闻"><span>华尔街见闻</span></label> </div>
@@ -1206,16 +1208,11 @@ function showModal(type) {
                         <label class="sub-field" for="taskObjectTechnology"><span>技术</span><input type="text" id="taskObjectTechnology" placeholder="如碳化硅、先进封装"></label>
                         <label class="sub-field" for="taskObjectPerson"><span>人物</span><input type="text" id="taskObjectPerson" placeholder="如林明远"></label></div></fieldset>
                     <div class="sub-grid"><fieldset><legend>影响层级</legend><div class="sub-chips" id="taskImpactGroup"><label><input type="checkbox" value="宏观"><span>宏观</span></label><label><input type="checkbox" value="行业"><span>行业</span></label><label><input type="checkbox" value="企业"><span>企业</span></label><label><input type="checkbox" value="个体"><span>个体</span></label> </div></fieldset><fieldset><legend>舆情性质</legend><div class="sub-chips" id="taskSentimentGroup"><label><input type="checkbox" value="中立"><span>中立</span></label><label><input type="checkbox" value="反面"><span>反面</span></label><label><input type="checkbox" value="正面"><span>正面</span></label> </div></fieldset></div>
-                    <fieldset><legend>事件类型</legend><details class="sub-event-picker" id="subEventPicker"><summary><span id="subEventSummary">不限事件类型</span></summary><div id="taskEventTypeGroup"></div></details><p class="sub-help">可跨类别多选，勾选一级类别可选中该类全部事件。</p></fieldset>
-                    <fieldset id="taskDescriptionField"><legend>任务描述</legend><label for="newTaskDesc" class="sr-only">任务描述</label>
-                        <textarea id="newTaskDesc" rows="2" placeholder="填写关注事项，或从会议纪要附件中追加内容。"></textarea><div id="taskDescriptionTools"></div>
-                    </fieldset>
-                    <details class="sub-advanced" id="subMonitorAdvanced"><summary>行情与阈值条件</summary><div class="sub-advanced-body">
-                        <fieldset><legend>行情与业务指标</legend><div class="sub-chips" id="taskIndicatorGroup"><label><input type="checkbox" value="股价"><span>股价</span></label><label><input type="checkbox" value="成交量"><span>成交量</span></label><label><input type="checkbox" value="宏观指标"><span>宏观指标</span></label><label><input type="checkbox" value="汇率"><span>汇率</span></label><label><input type="checkbox" value="研报评级"><span>研报评级</span></label><label><input type="checkbox" value="政策舆情"><span>政策舆情</span></label> </div></fieldset>
-                        <label class="sub-field" for="newTaskTarget"><span>补充监控标的</span><input type="text" id="newTaskTarget" placeholder="如指数、币种或其他未分类标的"></label>
-                        <div class="sub-grid"><label class="sub-field" for="newTaskFreq"><span>推送频率</span><select id="newTaskFreq"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select></label><label class="sub-field" for="newTaskThreshold"><span>预警阈值</span><input type="text" id="newTaskThreshold" placeholder="如涨跌幅超过 5%"></label></div>
-                        <fieldset><legend>分类标签</legend><div class="sub-chips" id="taskTagGroup"><label><input type="checkbox" value="技术升级"><span>技术升级</span></label><label><input type="checkbox" value="商业化落地"><span>商业化落地</span></label><label><input type="checkbox" value="融资动态"><span>融资动态</span></label><label><input type="checkbox" value="战略合作"><span>战略合作</span></label><label><input type="checkbox" value="应用场景"><span>应用场景</span></label> </div></fieldset><label class="sub-field" for="newTaskKeywords"><span>补充关键词</span><input type="text" id="newTaskKeywords" placeholder="多个关键词用空格分隔"></label>
-                    </div></details>
+                    <fieldset><legend id="subEventLegend">事件标签</legend><div class="sub-event-picker" id="subEventPicker">
+                        <div class="sub-event-control"><button type="button" id="subEventToggle" aria-expanded="false" aria-controls="taskEventTypeGroup" aria-labelledby="subEventLegend subEventSummary"><span id="subEventSummary">不限事件标签</span></button><button type="button" id="subEventClear" aria-label="清空事件标签，恢复不限" hidden>清空</button></div>
+                        <div id="taskEventTypeGroup" class="sub-event-menu" role="group" hidden></div>
+                        <div id="subEventSelected" class="sub-event-selected" role="group" aria-label="已选事件标签" hidden></div>
+                    </div></fieldset>
                     <p id="taskSaveStatus" class="sub-save-status" role="status" aria-live="polite"></p>
                 </div>
                 <footer class="sub-footer"><button type="button" class="sub-cancel" onclick="closeModal()">取消</button><button type="submit" class="sub-save">保存订阅</button></footer>
@@ -1325,7 +1322,7 @@ function showModal(type) {
                         </div>
                     </div>
                     <div><label class="block text-sm font-medium mb-1 dark:text-white">尽调维度（可多选）</label>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2" id="ddTaskDimensions">
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">工商与股权结构</span></label>
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">司法涉诉风险</span></label>
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" checked class="rounded text-primary-600"><span class="text-sm dark:text-white">经营与行政处罚</span></label>
@@ -1333,6 +1330,11 @@ function showModal(type) {
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">知识产权</span></label>
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" class="rounded text-primary-600"><span class="text-sm dark:text-white">舆情与声誉风险</span></label>
                         </div>
+                    </div>
+                    <div class="dd-web-setting">
+                        <div><label id="ddTaskOnlineLabel" for="ddTaskOnline" class="text-sm font-medium dark:text-white">是否联网补充</label>
+                            <p id="ddTaskOnlineHint" class="text-xs text-secondary-500">开启后，仅将企业名称或统一社会信用代码发送至 GLEIF，查询公开法人机构识别编码（LEI）登记。</p></div>
+                        <label class="toggle-switch"><input id="ddTaskOnline" type="checkbox" role="switch" aria-labelledby="ddTaskOnlineLabel" aria-describedby="ddTaskOnlineHint"><span class="toggle-slider"></span></label>
                     </div>
                     <div><label class="block text-sm font-medium mb-1 dark:text-white">备注</label><textarea class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-16 resize-none text-sm" placeholder="补充尽调关注点..."></textarea></div>
                 </div>

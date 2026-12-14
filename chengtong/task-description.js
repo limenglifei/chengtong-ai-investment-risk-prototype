@@ -2,12 +2,11 @@
     'use strict';
     const forms = new WeakMap();
     const formats = /\.(pdf|docx|pptx|txt|md)$/i;
-    const names = { city:'城市',company:'企业',product:'产品',technology:'技术',person:'人物',target: '补充监控标的', indicators: '行情与业务指标', threshold: '预警阈值', freq: '监控频率' };
-    const fields = {city:'#taskObjectCity',company:'#taskObjectCompany',product:'#taskObjectProduct',technology:'#taskObjectTechnology',person:'#taskObjectPerson',target: '#newTaskTarget', threshold: '#newTaskThreshold', freq: '#newTaskFreq' };
-    const aliases = {
-        '股价': ['收盘价','涨跌幅'], '研报评级': ['评级下调','评级上调'], '政策舆情': ['政策发布','政策舆情'],
-        'DR007 偏离度': ['DR007'], '在岸离岸汇率价差': ['在岸离岸价差','在岸与离岸汇差'],
-        '卖方盈利预测与评级': ['EPS','目标价']
+    const objectLabels = {city:'城市',company:'企业',product:'产品',technology:'技术',person:'人物'};
+    const names = {...objectLabels,freq:'推送频率'};
+    const fields = {
+        city:'#taskObjectCity', company:'#taskObjectCompany', product:'#taskObjectProduct',
+        technology:'#taskObjectTechnology', person:'#taskObjectPerson', freq:'#newTaskFreq'
     };
 
     function node(tag, text) {
@@ -29,7 +28,7 @@
             && !state.field.closest('#modalOverlay.hidden');
     }
 
-    function extract(text, indicators) {
+    function extract(text) {
         const sentences = (text.match(/[^。！？!?；;\r\n]+[。！？!?；;]?/g) || [])
             .map(s => s.trim()).filter(Boolean);
         const relevant = /监测|监控|关注|跟踪|风险|预警|阈值|执行|负责|达成|决议|决定|要求|频率|标的|目标|计划|高于|低于|波动|超过/;
@@ -38,41 +37,27 @@
         })).sort((a,b) => b.score-a.score || a.index-b.index);
         const points = [...new Set(ranked.map(row => row.str))].slice(0,5);
         points.sort((a,b) => sentences.indexOf(a)-sentences.indexOf(b));
-        const lowerText = text.toLowerCase();
-        const recognized = indicators.filter(value => [value,...(aliases[value] || [])]
-            .some(token => lowerText.includes(token.toLowerCase())));
         const suggestions = {};
-        if (recognized.length) suggestions.indicators = recognized;
-        const target = text.match(/(?:监控标的|监测标的|监测对象|监控对象|跟踪对象|目标实体|标的(?:企业)?|对象)\s*[：:为]\s*([^\r\n。！？!?；;，,：:]{1,100})/);
-        if (target) suggestions.target = target[1].trim();
-        else {
-            const named = text.match(/(?:监测|跟踪|监控|关注)\s*([A-Za-z0-9\u3400-\u9fff·]{2,24}?)的(?:股价|成交量|汇率|业绩|融资|回款|产能|订单|评级|风险)/);
-            if (named) suggestions.target = named[1];
-        }
-        for (const [key,label] of [['city','城市'],['company','企业'],['product','产品'],['technology','技术'],['person','人物']]) {
+        for (const [key,label] of Object.entries(objectLabels)) {
             const pattern = new RegExp('(?:^|[。！？；;，,\\n\\r]|监控|监测|关注|目标)\\s*'+label+'\\s*[：:为]\\s*([^。！？；;\\r\\n]+)');
             const match = text.match(pattern);
             if (match) {
-                const content = match[1].split(/[，,、]\s*(?:城市|企业|产品|技术|人物|预警阈值|阈值|频率)\s*[：:为]/)[0];
+                const content = match[1].split(/[，,、]\s*(?:城市|企业|产品|技术|人物|预警阈值|阈值|推送频率|频率)\s*[：:为]/)[0];
                 suggestions[key] = content.trim();
             }
         }
-        const threshold = text.split(/[。！？!?；;\r\n，,]/).find(clause =>
-            /(?:[<>≥≤±]|超过|低于|高于|大于|小于|达到|超出|突破|跌破|至少|至多|上限|下限|阈值)[^。！？；\r\n]{0,20}[-+]?\d/.test(clause));
-        if (threshold) suggestions.threshold = threshold.trim();
+        if (!suggestions.company) {
+            const company = text.match(/(?:标的企业|企业名称|公司名称)\s*[：:为]\s*([^\s，,。；;]{2,80})/)
+                || text.match(/(?:跟踪|监测|监控|关注)\s*([^\s，,。；;]{2,48}?(?:公司|集团))的(?:股价|业绩|融资|回款|产能|订单|评级|经营)/);
+            if (company) suggestions.company=company[1];
+        }
         const freq = text.match(/每小时|逐小时|每周|每星期|每个交易日|每个工作日|每日|每天|实时/);
         if (freq) {
             const normalized = {逐小时:'每小时',每星期:'每周',每天:'每日','每个交易日':'每日','每个工作日':'每日'};
             suggestions.freq = normalized[freq[0]] || freq[0];
         }
         const citations = {};
-        if (suggestions.indicators) {
-            const matches = recognized.map(value => sentences.find(sentence =>
-                [value,...(aliases[value] || [])].some(token => sentence.toLowerCase().includes(token.toLowerCase()))));
-            citations.indicators = [...new Set(matches.filter(Boolean))];
-        }
-        const excerpts = { target:suggestions.target, threshold:suggestions.threshold, freq:freq?.[0] };
-        for (const key of ['city','company','product','technology','person']) excerpts[key]=suggestions[key];
+        const excerpts = {...suggestions,freq:freq?.[0]};
         for (const [key,excerpt] of Object.entries(excerpts)) {
             if (excerpt && suggestions[key]) citations[key] = sentences.filter(sentence => sentence.includes(excerpt)).slice(0,1);
         }
@@ -217,34 +202,20 @@
         for (const key of Object.keys(suggestions)) {
             const choice = state.result.querySelector('[data-suggestion="' + key + '"]');
             if (!choice?.checked) continue;
-            if (key === 'indicators') {
-                const checks = scoped(state,'#taskIndicatorGroup')?.querySelectorAll('input') || [];
-                const added = [];
-                for (const input of checks) {
-                    if (suggestions[key].includes(input.value) && !input.checked) {
-                        input.checked = true;
-                        input.dispatchEvent(new Event('change',{bubbles:true}));
-                        added.push(input.value);
-                    }
-                }
-                if (added.length) applied.push(names[key]);
-            } else {
-                const target = scoped(state,fields[key]);
-                if (!target || target.value.trim()) continue;
-                if (target.tagName === 'SELECT' && !Array.from(target.options).some(o=>o.value===suggestions[key])) continue;
-                target.value = suggestions[key];
-                target.dispatchEvent(new Event('input',{bubbles:true}));
-                target.dispatchEvent(new Event('change',{bubbles:true}));
-                applied.push(names[key]);
-            }
+            const target = scoped(state,fields[key]);
+            if (!target || target.value.trim()) continue;
+            if (target.tagName === 'SELECT' && !Array.from(target.options).some(o=>o.value===suggestions[key])) continue;
+            target.value = suggestions[key];
+            target.dispatchEvent(new Event('input',{bubbles:true}));
+            target.dispatchEvent(new Event('change',{bubbles:true}));
+            applied.push(names[key]);
         }
         showStatus(state, applied.length ? '已填入' + applied.join('、') + '，请核对后保存。' : '已有值已保留，本次没有新增字段。');
     }
     function analyze(state) {
         const text = state.source.value.trim();
         if (!text) return;
-        const inputs = [...(scoped(state,'#taskIndicatorGroup')?.querySelectorAll('input') || [])];
-        const analysis = extract(text, inputs.map(i=>i.value));
+        const analysis = extract(text);
         state.analysis = analysis;
         const list = node('ul');
         for (const point of analysis.points) list.append(node('li',point));
@@ -254,7 +225,7 @@
         const suggestionList = node('div'); suggestionList.className = 'td-suggestions';
         for (const [key,value] of Object.entries(analysis.suggestions)) {
             const field = fields[key] && scoped(state,fields[key]);
-            const filled = key === 'indicators' ? !inputs.some(i=>value.includes(i.value)&&!i.checked) : Boolean(field?.value.trim());
+            const filled = Boolean(field?.value.trim());
             const label = node('label'), input = node('input');
             input.type='checkbox'; input.dataset.suggestion=key; input.checked=!filled; input.disabled=filled;
             const caption = (Array.isArray(value) ? value.join('、') : value);

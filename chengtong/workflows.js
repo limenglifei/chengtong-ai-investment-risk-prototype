@@ -259,56 +259,141 @@
         const dimensions = monitorObjects(record);
         facts.push(...(dimensions.length ? dimensions : [['监控对象','不限']]),
             ['影响层级',record.impact?.join('、') || '不限'],['舆情性质',record.sentiment?.join('、') || '不限'],
-            ['事件类型',record.eventTypes?.join('、') || '不限事件类型'],['推送频率',record.freq || '实时']);
+            ['事件标签',record.eventTypes?.join('、') || '不限事件标签'],['推送频率',record.freq || '实时']);
         const extras = [['行情与业务指标',record.indicators?.join('、')],['补充监控标的',record.target],['预警阈值',record.threshold],
             ['分类标签',record.tags?.join('、')],['补充关键词',record.keywords],['任务描述',record.desc],['描述附件',record.attachments?.map(f=>f.name).join('、')]];
         return [...facts,...extras.filter(([,text]) => text)];
     }
     function buildEventSelector(selected = []) {
-        const picker = id('taskEventTypeGroup');
-        picker.replaceChildren();
-        const checkedTypes = new Set(selected);
-        function typeChoices(types) {
-            const options = node('div',null,'sub-chips sub-event-children');
-            for (const title of types) {
-                const label = node('label'), input = node('input');
-                input.type='checkbox'; input.value=title; input.dataset.eventType=title; input.checked=checkedTypes.has(title);
-                label.append(input,node('span',title)); options.append(label);
+        const menu = id('taskEventTypeGroup'), toggle = id('subEventToggle');
+        const summary = id('subEventSummary'), chips = id('subEventSelected'), clear = id('subEventClear');
+        const checked = new Set(selected);
+        const choices = new Map(), families = [];
+        const known = new Set(window.monitorEventTaxonomy.flatMap(group => group.types));
+        const taxonomy = [...window.monitorEventTaxonomy];
+        const extra = [...checked].filter(name => !known.has(name));
+        if (extra.length) taxonomy.push({id:'legacy',title:'历史标签',types:extra});
+
+        const familyList = node('div',null,'sub-event-families');
+        familyList.setAttribute('role','group');
+        familyList.setAttribute('aria-label','一级分类');
+        const panels = node('div',null,'sub-event-panels');
+        menu.replaceChildren(familyList,panels);
+        function selectFamily(family) {
+            for (const item of families) {
+                const active = item===family;
+                item.show.setAttribute('aria-pressed',String(active));
+                item.show.tabIndex = item.parent.tabIndex = active ? 0 : -1;
+                item.panel.hidden = !active;
             }
-            return options;
         }
         function updateSelection() {
-            const selected = all('[data-event-type]:checked',picker).map(input=>input.value);
-            id('subEventSummary').textContent = selected.join('、') || '不限事件类型';
-        }
-        const known = new Set();
-        for (const {id:familyId,title:family,types} of window.monitorEventTaxonomy) {
-            const group = node('div',null,'sub-event-group');
-            const label = node('label',null,'sub-event-parent');
-            const parent = node('input'); parent.type = 'checkbox'; parent.dataset.eventFamily = family;
-            group.dataset.familyId = familyId;
-            label.append(parent,node('span',family)); group.append(label);
-            types.forEach(type=>known.add(type));
-            const options = typeChoices(types);
-            const inputs = all('input',options);
-            function syncFamily() {
-                const count = inputs.filter(input=>input.checked).length;
-                parent.checked=count===inputs.length; parent.indeterminate=count>0 && count<inputs.length;
+            for (const item of families) {
+                const n = item.children.filter(input=>input.checked).length;
+                item.parent.checked = n===item.children.length;
+                item.parent.indeterminate = n>0 && n<item.children.length;
             }
-            parent.onchange = () => {inputs.forEach(child => {child.checked=parent.checked;}); updateSelection();};
-            options.onchange = () => {syncFamily(); updateSelection();};
-            syncFamily(); group.append(options); picker.append(group);
+            const picked = [...choices.values()].filter(input=>input.checked);
+            summary.textContent = picked.length ? '已选 ' + picked.length + ' 个标签' : '不限事件标签';
+            clear.hidden = chips.hidden = !picked.length;
+            chips.replaceChildren();
+            for (const input of picked) {
+                const remove = node('button',null,'sub-event-tag');
+                remove.type = 'button'; remove.dataset.removeTag = input.value;
+                remove.setAttribute('aria-label','移除标签「'+input.value+'」');
+                const x = node('span','×'); x.setAttribute('aria-hidden','true');
+                remove.append(node('span',input.value),x);
+                remove.onclick = () => {
+                    const index = Array.from(chips.children).indexOf(remove);
+                    input.checked=false; updateSelection();
+                    (chips.children[index] || chips.lastElementChild || toggle).focus({preventScroll:true});
+                };
+                chips.append(remove);
+            }
         }
-        const previous = [...checkedTypes].filter(type=>!known.has(type));
-        if (previous.length) {
-            const history = node('div',null,'sub-event-group');
-            const options = typeChoices(previous);
-            options.onchange = updateSelection;
-            history.append(node('span','历史订阅已选类型','sub-event-parent'),options);
-            picker.append(history);
+        for (const {id:familyId,title,types} of taxonomy) {
+            const row = node('div',null,'sub-event-family');
+            row.dataset.familyId = familyId;
+            const parent = node('input');
+            parent.type='checkbox'; parent.dataset.eventFamily=title;
+            parent.setAttribute('aria-label','全选「'+title+'」');
+            const show = node('button',title,'sub-event-family-button');
+            show.type='button'; show.dataset.switchFamily=familyId;
+            const panel = node('div',null,'sub-event-panel');
+            panel.id='sub-event-panel-'+familyId; panel.dataset.familyPanel=familyId;
+            panel.setAttribute('role','group'); panel.setAttribute('aria-label',title+'的标签');
+            show.setAttribute('aria-controls',panel.id);
+            const children = [];
+            panel.append(node('strong',title,'sub-event-panel-title'));
+            for (const name of types) {
+                const label = node('label',null,'sub-event-option'), input=node('input');
+                input.type='checkbox'; input.value=name; input.dataset.eventType=name; input.checked=checked.has(name);
+                choices.set(name,input); children.push(input);
+                label.append(input,node('span',name)); panel.append(label);
+            }
+            const item = {show,parent,panel,children};
+            families.push(item);
+            show.onclick = () => selectFamily(item);
+            parent.onchange = () => {
+                selectFamily(item); children.forEach(input => {input.checked=parent.checked;}); updateSelection();
+            };
+            panel.onchange = updateSelection;
+            const bulk = node('label',null,'sub-event-family-select');
+            bulk.append(parent); row.append(bulk,show); familyList.append(row); panels.append(panel);
         }
-        updateSelection();
+        function setOpen(open) {
+            menu.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            if (open) {
+                const body=menu.closest('.sub-body');
+                if (body) {
+                    const extra=menu.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+6;
+                    const available=toggle.getBoundingClientRect().top-body.getBoundingClientRect().top-5;
+                    if (extra>0 && available>0) body.scrollTop+=Math.min(extra,available);
+                }
+            }
+        }
+        familyList.onkeydown = e => {
+            const index=families.findIndex(item=>item.show===e.target || item.parent===e.target);
+            if (index<0) return;
+            const current=families[index];
+            if (e.key==='ArrowRight') { e.preventDefault(); current.children[0]?.focus(); return; }
+            const moves = {ArrowDown:Math.min(index+1,families.length-1), ArrowUp:Math.max(0,index-1), Home:0, End:families.length-1};
+            if (!Object.hasOwn(moves,e.key)) return;
+            e.preventDefault(); const item=families[moves[e.key]];
+            selectFamily(item); item.show.focus();
+        };
+        panels.onkeydown = e => {
+            if (e.key!=='ArrowLeft') return;
+            const current=families.find(item=>!item.panel.hidden);
+            if (current) { e.preventDefault(); current.show.focus(); }
+        };
+        toggle.onclick = () => setOpen(menu.hidden);
+        toggle.onkeydown = e => {
+            if (e.key!=='ArrowDown') return;
+            e.preventDefault(); setOpen(true);
+            families.find(item=>!item.panel.hidden)?.show.focus();
+        };
+        clear.onclick = () => {
+            choices.forEach(input=>{input.checked=false;}); updateSelection(); toggle.focus({preventScroll:true});
+        };
+        selectFamily(families.find(item=>item.children.some(input=>input.checked)) || families[0]);
+        setOpen(false); updateSelection();
     }
+    // Delegate to the current modal. Editing rebuilds the picker and must not accumulate document handlers.
+    function dismissOutsideEventPicker(e) {
+        const picker = id('subEventPicker'), toggle=id('subEventToggle');
+        if (toggle?.getAttribute('aria-expanded')==='true' && !picker.contains(e.target)) toggle.click();
+    }
+    document.addEventListener('pointerdown',dismissOutsideEventPicker,true);
+    document.addEventListener('focusin',dismissOutsideEventPicker,true);
+    document.addEventListener('keydown',e=>{
+        if (e.key!=='Escape' || id('modalOverlay').classList.contains('hidden')) return;
+        const toggle=id('subEventToggle');
+        if (toggle?.getAttribute('aria-expanded')!=='true') return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        toggle.click(); toggle.focus({preventScroll:true});
+    },true);
     function mountMonitorForm() {
         const range = id('newTaskDateRange');
         if (!range || range.dataset.mounted) return;
@@ -347,8 +432,7 @@
 
 
     const monitorFields = {
-        name: 'newTaskName', desc: 'newTaskDesc', target: 'newTaskTarget', freq: 'newTaskFreq',
-        threshold: 'newTaskThreshold', keywords: 'newTaskKeywords', customSource: 'newTaskCustomSource'
+        name: 'newTaskName', desc: 'newTaskDesc', freq: 'newTaskFreq', customSource: 'newTaskCustomSource'
     };
     function editMonitorRecord(index) {
         const record = monitors[index];
@@ -356,6 +440,9 @@
         mountMonitorForm();
         modal.querySelector('h3').textContent = '编辑订阅';
         id('newTaskName').dataset.index = index;
+        const frequency = id('newTaskFreq');
+        if (record.freq && !Array.from(frequency.options).some(option => option.value === record.freq))
+            frequency.add(new Option(record.freq, record.freq));
         for (const [key, field] of Object.entries(monitorFields)) id(field).value = record[key] || '';
         id('newTaskDateRange').value = record.dateRange || 'all';
         id('newTaskDateRange').dispatchEvent(new Event('change'));
@@ -366,10 +453,7 @@
         setChecks('taskSentimentGroup',record.sentiment || []);
         buildEventSelector(record.eventTypes || []);
         id('subCustomSource').open = Boolean(record.customSource);
-        id('subMonitorAdvanced').open = Boolean(record.target || record.threshold || record.keywords || record.tags?.length || record.indicators?.length);
-        setChecks('taskIndicatorGroup', record.indicators || []);
         setChecks('taskSourceGroup', record.sources || []);
-        setChecks('taskTagGroup', record.tags || []);
         const field = id('taskDescriptionField');
         window.taskDescriptionTools.mount(field);
         window.taskDescriptionTools.restore(field, record.attachments || []);
@@ -395,9 +479,7 @@
         const retainedTypes = (original?.eventTypes || []).filter(type => selectedTypes.delete(type));
         record.eventTypes = [...retainedTypes,...selectedTypes];
         record.freq ||= '实时';
-        record.indicators = checks('taskIndicatorGroup');
         record.sources = checks('taskSourceGroup');
-        record.tags = checks('taskTagGroup');
         record.enabled = original?.enabled ?? true;
         const pending = editor.pending(field);
         const retained = new Set(editor.retained(field));
@@ -765,13 +847,108 @@
         cards[1].children[1].textContent = 5 + ddTasks.length;
         cards[3].children[2].textContent = '报告完成率 ' + Math.round(19 / (24 + ddTasks.length) * 100) + '%';
     }
+    const activeDdLookups = new Map();
+    const validLei = /^[A-Z0-9]{18}\d{2}$/;
+    const companyName = text => String(text || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+    function gleifSourceUrl(lei) {
+        return 'https://search.gleif.org/#/record/'+lei;
+    }
+    async function queryDdRegistry(name, signal) {
+        const term=name.trim();
+        const isCode=/^[0-9A-HJ-NP-RT-UWXY]{18}$/i.test(term);
+        const url=new URL('https://api.gleif.org/api/v1/lei-records');
+        url.searchParams.set(isCode?'filter[entity.registeredAs]':'filter[entity.legalName]',isCode?term.toUpperCase():term);
+        url.searchParams.set('page[size]','10');
+        const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Accept:'application/vnd.api+json'}});
+        if (!response.ok) throw Error('公开登记接口不可用');
+        const data=await response.json();
+        if (!Array.isArray(data.data)) throw Error('无法读取公开登记资料');
+        const matches=new Map();
+        for (const item of data.data) {
+            const entity=item?.attributes?.entity, lei=item?.id;
+            if (!entity || !validLei.test(lei) || typeof entity.legalName?.name!=='string') continue;
+            const exact=isCode ? String(entity.registeredAs || '').toUpperCase()===term.toUpperCase()
+                && (entity.jurisdiction==='CN' || entity.legalAddress?.country==='CN')
+                : companyName(entity.legalName.name)===companyName(term);
+            if (!exact) continue;
+            matches.set(lei,{lei,title:entity.legalName.name,url:gleifSourceUrl(lei),
+                registeredAs:entity.registeredAs || '',jurisdiction:entity.jurisdiction || '',
+                updatedAt:item.attributes.registration?.lastUpdateDate || '',matchedBy:isCode?'code':'name'});
+        }
+        if (matches.size>1) return {status:'ambiguous'};
+        if (!matches.size) return {status:'empty'};
+        return {status:'found',source:[...matches.values()][0]};
+    }
+    function renderDdLookup(host,task) {
+        const result=task.publicLookup || {}, busy=activeDdLookups.has(task.id);
+        const state=busy?'pending':result.status;
+        const messages={
+            pending:busy?'正在查询 GLEIF 公开登记…':'尚未取得本次查询结果，可重新查询。',
+            found:'已找到与输入主体一致的公开登记。',
+            empty:'本次未找到名称或登记代码完全匹配的公开记录。',
+            ambiguous:'匹配到多个登记主体，暂不采纳。可使用统一社会信用代码进一步区分。',
+            unavailable:'公开登记接口暂不可用，尽调任务已保留。'
+        };
+        const summary=node('p',messages[state] || '尚未查询公开登记。');
+        summary.dataset.ddLookupStatus=state || 'idle';
+        host.replaceChildren(node('h4','GLEIF 公开登记','font-semibold'),summary);
+        const source=result.source;
+        if (state==='found' && source && validLei.test(source.lei)) {
+            const link=node('a',source.title+' · GLEIF 登记原文');
+            link.href=gleifSourceUrl(source.lei);link.target='_blank';link.rel='noopener noreferrer';
+            host.append(link,node('p','LEI：'+source.lei+' · 按'+(source.matchedBy==='code'?'登记代码':'企业全称')+'匹配'));
+            if (source.registeredAs) host.append(node('p','登记编号：'+source.registeredAs));
+            if (source.jurisdiction) host.append(node('p','登记辖区：'+source.jurisdiction));
+            if (source.updatedAt) host.append(node('p','来源更新日期：'+source.updatedAt.slice(0,10)));
+        }
+        if (result.checkedAt && !busy) host.append(node('p','查询时间：'+new Date(result.checkedAt).toLocaleString('zh-CN'),'text-xs text-secondary-500'));
+        if (!busy && state!=='found' && task.id) host.append(button('重新查询公开登记',()=>startDdLookup(task)));
+    }
+    function refreshDdLookup(task) {
+        for (const host of all('.dd-lookup',modal)) if(host.dataset.ddTask===task.id) renderDdLookup(host,task);
+    }
+    function writeDdLookup(task,lookup,expectRequest) {
+        const rows=load('diligence',ddTasks);
+        const index=rows.findIndex(row=>row.id===task.id && row.onlineSupplement===true);
+        if (index<0 || (expectRequest && rows[index].publicLookup?.request!==expectRequest)) {
+            if(index>=0) task.publicLookup=rows[index].publicLookup;
+            return false;
+        }
+        rows[index]={...rows[index],publicLookup:lookup};
+        task.publicLookup=lookup;
+        return save('diligence',rows);
+    }
+    async function startDdLookup(task) {
+        if (task.onlineSupplement!==true || activeDdLookups.has(task.id)) return;
+        const request=crypto.randomUUID();
+        if (!writeDdLookup(task,{status:'pending',request})) return;
+        const controller=new AbortController();
+        activeDdLookups.set(task.id,request);refreshDdLookup(task);
+        const timer=setTimeout(()=>controller.abort(),10000);
+        let result;
+        try { result=await queryDdRegistry(task.name,controller.signal); }
+        catch { result={status:'unavailable'}; }
+        finally {clearTimeout(timer);activeDdLookups.delete(task.id);}
+        writeDdLookup(task,{...result,checkedAt:new Date().toISOString()},request);
+        refreshDdLookup(task);
+    }
+    function showDdSupplement(task) {
+        const host=node('section',null,'dd-lookup');
+        host.dataset.ddTask=task.id;host.setAttribute('aria-live','polite');
+        const panel=modal.firstElementChild;
+        panel.insertBefore(host,panel.lastElementChild);
+        renderDdLookup(host,task);
+    }
+
+
     function viewDdTask(row, task) {
         const fields = [
             ['企业名称', row.cells[0].textContent], ['尽调类型', row.cells[2].textContent],
             ['进度', row.cells[3].textContent], ['报告状态', row.cells[5].textContent]
         ];
-        if (task) fields.push(['关联业务', task.business], ['尽调维度', task.dimensions.join('、')], ['备注', task.note]);
+        if (task) fields.push(['关联业务', task.business], ['尽调维度', (task.dimensions || []).join('、')], ['备注', task.note], ['是否联网补充', task.onlineSupplement===true?'开启':'关闭']);
         details('尽调任务详情', fields, task ? '本浏览器已登记任务，待补充企业资料。' : '内置任务示例');
+        if (task?.onlineSupplement===true) showDdSupplement(task);
     }
     for (const row of Array.from(ddTable.rows).slice(3)) {
         const open = row.querySelector('button');
@@ -788,6 +965,10 @@
         }
         const action = node('td', null, 'px-4 py-3');
         action.append(button('查看进度', () => viewDdTask(row, task)));
+        if (task.onlineSupplement===true) action.append(button('查看联网补充报告',()=>{
+            details('尽调任务 · 联网补充报告',[['企业名称或信用代码',task.name],['是否联网补充','开启']],'公开法人登记资料仅用于核对企业主体。');
+            showDdSupplement(task);
+        }));
         row.append(action);
         ddTable.prepend(row);
     }
@@ -795,14 +976,17 @@
     refreshDdTotals();
     window.saveDdTask = function () {
         if (!must(id('ddTaskName'), '请输入企业名称或统一社会信用代码')) return;
-        const dimensions = labelsOfChecked();
+        const dimensions = all('#ddTaskDimensions input:checked').map(input=>input.nextElementSibling.textContent.trim());
         if (!dimensions.length) { alert('请选择至少一个尽调维度'); return; }
-        const task = {name: value('ddTaskName'), type: value('ddTaskType'), business: value('ddTaskBiz'), dimensions, note: modal.querySelector('textarea').value.trim()};
+        const task = {id:crypto.randomUUID(),name:value('ddTaskName'),type:value('ddTaskType'),business:value('ddTaskBiz'),
+            dimensions,note:modal.querySelector('textarea').value.trim(),onlineSupplement:id('ddTaskOnline').checked};
+        const rows=[...load('diligence',ddTasks),task];
+        if (!save('diligence',rows)) return;
         ddTasks.push(task);
-        save('diligence', ddTasks);
         appendDdTask(task);
         refreshDdTotals();
         closeModal();
+        if (task.onlineSupplement) startDdLookup(task);
     };
     const ddResult = id('ddSearchResult');
     const firstCompanyCard = Array.from(ddResult.children).map(el => el.cloneNode(true));
@@ -1078,7 +1262,6 @@
         if (descriptionField) {
             mountMonitorForm();
             window.taskDescriptionTools.mount(descriptionField);
-            if (!id('newTaskName').dataset.index && id('newTaskTarget').value) id('subMonitorAdvanced').open=true;
         }
         if (id('exitReminderType')) mountExitForm();
     };

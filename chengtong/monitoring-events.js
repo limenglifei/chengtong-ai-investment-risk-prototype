@@ -134,8 +134,6 @@
         feed.append(section);
         return {id, section, bar, rows};
     });
-    const empty = element('p', 'mev-empty', '暂无监测事件。');
-    feed.append(empty);
     const rowLimit = 3;
     let visibleRows = [];
 
@@ -158,14 +156,13 @@
     }
 
     function showCategory(category) {
-        visibleRows = [];
+        const active = groups.find(group => group.id === category);
+        if (!active) return;
+        visibleRows = active.rows;
         for (const group of groups) {
-            const visible = category === 'all' ? group.rows.length > 0 : group.id === category;
-            group.section.hidden = !visible;
-            for (const row of group.rows) row.hidden = !visible;
-            if (visible) visibleRows.push(...group.rows);
+            group.section.hidden = group !== active;
+            for (const row of group.rows) row.hidden = group.section.hidden;
         }
-        empty.hidden = category !== 'all' || visibleRows.length > 0;
         if (visibleRows.length > rowLimit) feed.tabIndex = 0;
         else feed.removeAttribute('tabindex');
         feed.scrollTop = 0;
@@ -176,7 +173,7 @@
         select.value = category;
         count.textContent = '共 ' + visibleRows.length + ' 条事件';
     }
-    for (const {id,title} of [{id:'all',title:'全部'}, ...taxonomy]) {
+    for (const {id,title} of taxonomy) {
         const button = element('button', 'mev-filter', title);
         button.type = 'button';
         button.dataset.eventFilter = id;
@@ -188,5 +185,5 @@
     select.addEventListener('change', () => showCategory(select.value));
     root.prepend(header);
     root.append(filters, feed, dialog);
-    showCategory('all');
+    showCategory(taxonomy[0].id);
 })();

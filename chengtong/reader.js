@@ -35,25 +35,65 @@
     const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const maxChars = 400000;
     const key = 'ct-invest.reader.v1';
+    const typePrefix = 'ct-invest.reader.type.v1.';
+    const comparable = text => text.trim().normalize('NFKC').toLowerCase();
+    const customId = name => 'custom-' + encodeURIComponent(comparable(name));
+    function readCustomType(id) {
+        try {
+            const data = JSON.parse(localStorage.getItem(typePrefix + id));
+            if (typeof data?.name !== 'string' || !data.name.trim() || customId(data.name) !== id) return null;
+            if (!Array.isArray(data.dims) || !data.dims.length || !data.dims.every(row =>
+                Array.isArray(row) && row.length === 2 && row.every(v => typeof v === 'string' && v.trim()))) return null;
+            return {name:data.name, dims:data.dims, icon:'file-lines', custom:true};
+        } catch { return null; }
+    }
+    try {
+        for (let i=0; i<localStorage.length; i++) {
+            const storageKey = localStorage.key(i);
+            if (!storageKey?.startsWith(typePrefix)) continue;
+            const id = storageKey.slice(typePrefix.length), profile = readCustomType(id);
+            if (profile) profiles[id] = profile;
+        }
+    } catch {}
     // Archived results retain the type and dimensions used when they were generated.
     const archivedTypes = {industry: '行业分析（历史结果）', rdReport: '研发研报（历史结果）'};
-    const resultTypeName = type => Object.hasOwn(profiles, type) ? profiles[type].name :
-        (Object.hasOwn(archivedTypes, type) ? archivedTypes[type] : '');
+    function resultTypeName(type, snapshot) {
+        if (Object.hasOwn(profiles, type)) return profiles[type].name;
+        if (Object.hasOwn(archivedTypes, type)) return archivedTypes[type];
+        return typeof snapshot === 'string' && customId(snapshot) === type ? snapshot : '';
+    }
     const reader = el('page-reader');
     let mode = 'bp', imported = null, result = null;
-    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && resultTypeName(saved.mode) && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
-    const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
+    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && resultTypeName(saved.mode,saved.typeName) && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
+    const chip = (k,p) => '<button type="button" data-mode="'+esc(k)+'" aria-pressed="false"><i aria-hidden="true" class="fas fa-'+p.icon+'"></i>'+esc(p.name)+'</button>';
     reader.innerHTML = '<section class="rd-wrap research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6"><header class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700"><h2 class="research-workbench-title font-semibold dark:text-white">AI 伴读</h2><p class="research-workbench-description text-xs text-secondary-500 mt-1">按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="p-5"><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><span class="flex items-center gap-3"><button type="button" class="rd-link" id="rdExample">使用示例</button><button type="button" class="rd-link" id="rdPublic">公开材料</button></span></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></div></section>';
     const setStatus = msg => { el('rdStatus').textContent = msg; };
     function setMode(k) {
         mode = k;
         reader.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode === k)));
+        el('rdExample').hidden = !profiles[k].sample;
+        el('rdPublic').hidden = !profiles[k].publicDocument;
         displayDimensions();
         if ((imported?.publicMode || imported?.sampleMode) && (imported.publicMode || imported.sampleMode) !== k) { el('rdText').value = ''; imported = null; }
         count(); setStatus('');
     }
     function count() { el('rdCount').textContent = el('rdText').value.length.toLocaleString('zh-CN')+' 字'; }
-    reader.querySelector('.rd-types').addEventListener('click', e=>{const b=e.target.closest('button'); if (b) setMode(b.dataset.mode);});
+    const typeBar = reader.querySelector('.rd-types');
+    typeBar.addEventListener('click', e=>{const b=e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode);});
+    function createCustomProfile(name, dims) {
+        name = name.trim();
+        if (!name) throw Error('请填写文件类型名称。');
+        const id = customId(name);
+        if (Object.values(profiles).some(p=>comparable(p.name) === comparable(name)) || readCustomType(id)) {
+            throw Error('文件类型名称已存在，请换一个名称。');
+        }
+        try { localStorage.setItem(typePrefix+id,JSON.stringify({name,dims})); }
+        catch { throw Error('当前浏览器无法保存文件类型，请检查浏览器存储后重试。'); }
+        profiles[id] = {name, dims, icon:'file-lines', custom:true};
+        typeBar.insertAdjacentHTML('beforeend',chip(id,profiles[id]));
+        setMode(id);
+        setStatus('已保存并选用「'+name+'」。');
+    }
     function sourceLink(doc) {
         const a=document.createElement('a');
         a.href=doc.url; a.textContent=doc.publisher+' · 查看原文'; a.className='rd-link';
@@ -174,7 +214,7 @@
     };
     el('rdFile').onchange = async e => {
         const file=e.target.files[0]; if (!file) return;
-        const locks=[el('rdRun'),el('rdExample'),el('rdPublic'),el('rdText'),el('rdFile'),...reader.querySelectorAll('[data-mode]')];locks.forEach(n=>n.disabled=true);
+        const locks=[el('rdRun'),el('rdExample'),el('rdPublic'),el('rdText'),el('rdFile'),...typeBar.querySelectorAll('button')];locks.forEach(n=>n.disabled=true);
         setStatus('正在读取 '+file.name);
         try {
             const blocks=await window.readInvestmentDocument(file,setStatus), text=blocks.map(b=>b.text).join('\n');
@@ -205,7 +245,6 @@
     };
     const configKey = 'ct-invest.reader.dimensions.v1.';
     const activeDimensions = new Map();
-    const comparable = text => text.trim().normalize('NFKC').toLowerCase();
     function keywordList(text) {
         const seen = new Set();
         return text.trim().split(/[\s,，、;；]+/u).filter(term=>{
@@ -216,6 +255,7 @@
         });
     }
     function defaultsFor(profile) {
+        if (profiles[profile].custom) return profiles[profile].dims;
         return profiles[profile].dims.map(([label,terms])=>{
             const vocabulary = keywordList(terms+' '+phraseHints[label]).filter(term=>term.length>=2);
             return [label,vocabulary.join(' ')];
@@ -241,14 +281,23 @@
             return li;
         }));
     }
+    const createTypeButton=document.createElement('button');
+    createTypeButton.id='rdCustomType';
+    createTypeButton.type='button';
+    createTypeButton.setAttribute('aria-haspopup','dialog');
+    createTypeButton.setAttribute('aria-controls','rdDimensionDialog');
+    createTypeButton.innerHTML='<span aria-hidden="true">＋</span> 自定义';
+    reader.querySelector('[data-mode="industryReport"]').after(createTypeButton);
+
     const dialog=document.createElement('dialog');
     dialog.id='rdDimensionDialog';
     dialog.setAttribute('aria-labelledby','rdDimTitle');
     dialog.setAttribute('aria-describedby','rdDimHelp');
     dialog.innerHTML=[
-        '<form novalidate><header class="rd-dim-header"><h2 id="rdDimTitle"></h2>',
-        '<p id="rdDimHelp">维度名称和关键词用于匹配原文。多个关键词可用空格或逗号分隔。</p></header>',
-        '<div class="rd-dim-scroll"><div id="rdDimRows"></div>',
+        '<form novalidate><header class="rd-dim-header"><h2 id="rdDimTitle"></h2><p id="rdDimHelp"></p></header>',
+        '<div class="rd-dim-scroll"><label class="rd-type-field" id="rdTypeField" hidden>文件类型名称',
+        '<input id="rdTypeName" type="text" autocomplete="off" placeholder="如：投后访谈纪要"></label>',
+        '<h3 class="rd-dim-section" id="rdTypeDimensions" hidden>提取维度</h3><div id="rdDimRows"></div>',
         '<button class="rd-link rd-dim-add" type="button" id="rdDimAdd">＋ 新增维度</button></div>',
         '<footer class="rd-dim-footer"><p id="rdDimError" role="alert"></p><div class="rd-dim-actions">',
         '<button class="rd-link" type="button" id="rdDimReset">恢复默认</button>',
@@ -256,12 +305,14 @@
         '<button class="rd-primary" type="submit" id="rdDimSave">保存设置</button></div></div></footer></form>'
     ].join('');
     reader.append(dialog);
-    const rows=el('rdDimRows');
+    const rows=el('rdDimRows'), typeName=el('rdTypeName');
+    let creatingType=false;
+    function optionalKeywords() { return creatingType || profiles[mode].custom===true; }
     function createRow([name,terms]) {
         const row=document.createElement('div');
         row.className='rd-dim-row';
         row.innerHTML='<label>维度名称<input class="rd-dim-name" placeholder="如：客户留存"></label>'+
-            '<label>提取关键词<textarea class="rd-dim-terms" rows="2" placeholder="如：续约率 复购率 客户流失"></textarea></label>'+
+            '<label>提取关键词'+(optionalKeywords()?'（选填）':'')+'<textarea class="rd-dim-terms" rows="2" placeholder="如：续约率 复购率 客户流失"></textarea></label>'+
             '<button type="button" class="rd-dim-remove">删除</button>';
         row.querySelector('input').value=name;
         row.querySelector('textarea').value=terms;
@@ -271,12 +322,22 @@
         rows.replaceChildren(...dims.map(createRow));
         el('rdDimError').textContent='';
     }
-    el('rdEditDims').onclick=()=>{
-        el('rdDimTitle').textContent=profiles[mode].name+' · 提取维度';
-        populateEditor(currentDimensions());
+    function openDimensionEditor(create) {
+        creatingType=create;
+        typeName.value='';
+        typeName.removeAttribute('aria-invalid');
+        el('rdTypeField').hidden=el('rdTypeDimensions').hidden=!create;
+        el('rdDimReset').hidden=create;
+        el('rdDimTitle').textContent=create?'自定义文件类型':profiles[mode].name+' · 提取维度';
+        el('rdDimHelp').textContent=optionalKeywords()?'设置要从材料中提取的维度，关键词留空时按维度名称匹配。':'维度名称和关键词用于匹配原文。多个关键词可用空格或逗号分隔。';
+        el('rdDimSave').textContent=create?'保存类型':'保存设置';
+        populateEditor(create?[['','']]:currentDimensions());
         dialog.showModal();
         dialog.querySelector('.rd-dim-scroll').scrollTop=0;
-    };
+        (create?typeName:rows.querySelector('input'))?.focus({preventScroll:true});
+    }
+    createTypeButton.onclick=()=>openDimensionEditor(true);
+    el('rdEditDims').onclick=()=>openDimensionEditor(false);
     el('rdDimAdd').onclick=()=>{
         const row=createRow(['','']);
         rows.append(row);
@@ -285,6 +346,9 @@
     };
     el('rdDimReset').onclick=()=>populateEditor(defaultsFor(mode));
     el('rdDimCancel').onclick=()=>dialog.close();
+    dialog.addEventListener('keydown',event=>{
+        if(event.key==='Escape')event.stopPropagation();
+    });
     rows.onclick=event=>{
         const button=event.target.closest('.rd-dim-remove');
         if(!button) return;
@@ -294,17 +358,20 @@
         (adjacent?.querySelector('input')||el('rdDimAdd')).focus();
         el('rdDimError').textContent='';
     };
-    rows.oninput=event=>{
+    dialog.addEventListener('input',event=>{
         event.target.removeAttribute('aria-invalid');
         el('rdDimError').textContent='';
-    };
+    });
     function invalid(field,message) {
         el('rdDimError').textContent=message;
         field.setAttribute('aria-invalid','true');
+        field.setAttribute('aria-describedby','rdDimError');
         field.focus();
     }
     dialog.querySelector('form').onsubmit=event=>{
         event.preventDefault();
+        const type=typeName.value.trim();
+        if(creatingType && !type) return invalid(typeName,'请填写文件类型名称。');
         if(!rows.children.length) {
             el('rdDimError').textContent='请至少保留一个提取维度。';
             el('rdDimAdd').focus();
@@ -313,12 +380,25 @@
         const dims=[], names=new Set();
         for(const row of rows.children) {
             const nameField=row.querySelector('input'), termsField=row.querySelector('textarea');
-            const name=nameField.value.trim(), words=keywordList(termsField.value);
+            const name=nameField.value.trim();
             if(!name) return invalid(nameField,'请填写维度名称。');
             if(names.has(comparable(name))) return invalid(nameField,'维度名称重复，请修改后保存。');
+            const words=keywordList(termsField.value.trim() || (optionalKeywords()?name:''));
             if(!words.length) return invalid(termsField,'请至少填写一个提取关键词。');
             names.add(comparable(name));
             dims.push([name,words.join(' ')]);
+        }
+        if(creatingType) {
+            try { createCustomProfile(type,dims); }
+            catch(error) {
+                const message=error.message||'文件类型保存失败，请重试。';
+                if (/名称|重名|重复|已存在/.test(message)) return invalid(typeName,message);
+                el('rdDimError').textContent=message;
+                return;
+            }
+            dialog.close();
+            reader.querySelector('[data-mode][aria-pressed="true"]')?.focus({preventScroll:true});
+            return;
         }
         let message=profiles[mode].name+'的提取维度已保存。';
         try { localStorage.setItem(configKey+mode,JSON.stringify(dims)); }
@@ -329,6 +409,26 @@
         setStatus(message);
     };
     window.addEventListener('storage',event=>{
+        if (event.key === null || event.key.startsWith(typePrefix)) {
+            const ids = event.key ? [event.key.slice(typePrefix.length)] : Object.keys(profiles).filter(id=>profiles[id].custom);
+            for (const id of ids) {
+                const profile = readCustomType(id);
+                const tab = [...typeBar.querySelectorAll('[data-mode]')].find(b=>b.dataset.mode===id);
+                activeDimensions.delete(id);
+                if (profile) {
+                    profiles[id] = profile;
+                    if (!tab) typeBar.insertAdjacentHTML('beforeend',chip(id,profile));
+                } else if (profiles[id]?.custom) {
+                    delete profiles[id];
+                    tab?.remove();
+                    if (mode === id) {
+                        if (dialog.open) dialog.close();
+                        setMode('bp');
+                    }
+                }
+            }
+            if (event.key !== null) return;
+        }
         if(event.key!==null && !event.key.startsWith(configKey)) return;
         if(event.key===null) activeDimensions.clear();
         else activeDimensions.delete(event.key.slice(configKey.length));
@@ -508,7 +608,7 @@
         const text=el('rdText').value.trim();
         if (!text) { setStatus('请先导入文件、粘贴正文或载入公开材料。'); el('rdText').focus();return; }
         const blocks=imported?.blocks||chunks(text);
-        result={mode,sampleMode:imported?.sampleMode,publicMode:imported?.publicMode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
+        result={mode,typeName:profiles[mode].name,sampleMode:imported?.sampleMode,publicMode:imported?.publicMode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
         try {sessionStorage.setItem(key,JSON.stringify(result));} catch {try{sessionStorage.removeItem(key);}catch{}}
         window.navigateApp('research/reader/result');
     };
@@ -516,7 +616,7 @@
     window.renderReaderResult = function() {
         if(!result) return false;
         const matches=result.groups.filter(g=>g.items.length);
-        detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+resultTypeName(result.mode)+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
+        detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+esc(resultTypeName(result.mode,result.typeName))+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
         const doc=profiles[result.publicMode]?.publicDocument;
         if(doc) detail.querySelector('.rd-source h3').after(sourceLink(doc));
         return true;
@@ -530,14 +630,14 @@
         }
         if(b.hasAttribute('data-export')) {
             const doc=profiles[result.publicMode]?.publicDocument;
-            const text=[result.title,resultTypeName(result.mode),...(doc ? [doc.publisher,doc.url] : []),...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
+            const text=[result.title,resultTypeName(result.mode,result.typeName),...(doc ? [doc.publisher,doc.url] : []),...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
             const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
             a.href=url;a.download='伴读要点-'+result.title.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
         }
     };
     if (result && Object.hasOwn(archivedTypes, result.mode)) {
         mode = 'industryReport';
-    } else if (result) {
+    } else if (result && Object.hasOwn(profiles,result.mode)) {
         mode = result.mode;
         imported = {title:result.title,blocks:result.blocks,publicMode:result.publicMode,sampleMode:result.sampleMode};
         el('rdText').value = result.blocks.map(block => block.text).join('\n');
