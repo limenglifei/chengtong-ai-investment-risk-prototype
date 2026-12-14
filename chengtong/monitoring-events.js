@@ -229,6 +229,7 @@
         button.addEventListener('click', () => showCategory(key));
         filters.append(button);
     }
-    root.append(header, filters, feed, dialog);
+    root.prepend(header);
+    root.append(filters, feed, dialog);
     showCategory('all');
 })();

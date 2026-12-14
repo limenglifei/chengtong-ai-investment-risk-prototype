@@ -110,10 +110,17 @@
                 const colors = { '高': 'bg-danger-100 text-danger-700', '中': 'bg-warning-100 text-warning-700', '低': 'bg-success-100 text-success-700' };
                 badge.className = 'px-2 py-0.5 rounded-full text-xs font-medium ' + colors[record.level];
             } else {
-                cells[0].textContent = record.name;
-                cells[1].replaceChildren(...record.indicators.map(item => node('span', item, 'mr-1 px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs')));
-                cells[2].textContent = record.freq;
-                cells[3].textContent = [...record.sources, record.customSource].filter(Boolean).join('、') || '—';
+                const link = button(record.name,() => details('订阅详情',monitorFacts(record),'本订阅及附件保存在当前浏览器。'));
+                link.className='sub-task-link'; link.title='查看订阅详情';
+                cells[0].replaceChildren(link);
+                const dimensions=monitorObjects(record).map(([label,text])=>label+' · '+text);
+                const criteria=[...dimensions,...(record.impact || []),...(record.sentiment || []),...(record.eventTypes || []),...(record.indicators || [])];
+                cells[1].replaceChildren(...criteria.slice(0,3).map(item=>node('span',item,'mr-1 px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs')));
+                if (criteria.length>3) cells[1].append(node('small','另 '+(criteria.length-3)+' 项'));
+                if (!criteria.length) cells[1].textContent=record.target || '不限对象';
+                cells[1].title=criteria.join('、');
+                cells[2].textContent = record.freq || '实时';
+                cells[3].textContent = [...(record.sources || []), ...splitTerms(record.customSource)].join('、') || '—';
             }
             const checkbox = row.querySelector('input');
             checkbox.checked = record.enabled;
@@ -124,7 +131,7 @@
                 row.style.opacity = record.enabled ? '1' : '0.6';
                 save(kind, items);
             };
-            const [edit, remove] = all('button', row);
+            const [edit, remove] = all('button', row.lastElementChild);
             edit.title = '编辑' + record.name;
             remove.title = '删除' + record.name;
             edit.onclick = () => isRule ? editRuleRecord(index) : editMonitorRecord(index);
@@ -231,6 +238,105 @@
         removeUnusedFiles(keys).catch(() => console.warn('无法清理设备上已移除的任务附件。'));
     }
 
+    const objectFields = [
+        ['city','城市','taskObjectCity'], ['company','企业','taskObjectCompany'],
+        ['product','产品','taskObjectProduct'], ['technology','技术','taskObjectTechnology'],
+        ['person','人物','taskObjectPerson']
+    ];
+    const dateNames = {all:'不限日期', today:'当天', week:'近 7 天', month:'近 30 天', quarter:'近 90 天', custom:'自定义日期范围'};
+    const eventFamilies = [
+        ['政策监管',['政策发布','监管措施','行政处罚']],
+        ['产业与技术',['产业动态','技术研发','产品发布','产能建设']],
+        ['企业经营',['经营业绩','高管变动','战略合作','重大订单']],
+        ['投融资',['融资动态','并购重组','股权变动']],
+        ['宏观与地缘',['宏观经济','国际贸易','地缘冲突']]
+    ];
+    const splitTerms = text => [...new Set(String(text || '').split(/[，,、；;\r\n]+/u).map(s => s.trim()).filter(Boolean))];
+    function monitorObjects(record) {
+        return objectFields.flatMap(([key,label]) => record.objects?.[key]?.length ? [[label,record.objects[key].join('、')]] : []);
+    }
+    function dateLabel(record) {
+        return record.dateRange === 'custom'
+            ? [record.dateFrom,record.dateTo].filter(Boolean).join(' 至 ')
+            : dateNames[record.dateRange] || dateNames.all;
+    }
+    function monitorFacts(record) {
+        const allSources = [...new Set([...(record.sources || []),...splitTerms(record.customSource)])];
+        const facts = [['订阅名称',record.name],['发布日期范围',dateLabel(record)],['信源站点',allSources.join('、') || '未设置']];
+        const dimensions = monitorObjects(record);
+        facts.push(...(dimensions.length ? dimensions : [['监控对象','不限']]),
+            ['影响层级',record.impact?.join('、') || '不限'],['舆情性质',record.sentiment?.join('、') || '不限'],
+            ['事件类型',record.eventTypes?.join('、') || '不限事件类型'],['推送频率',record.freq || '实时']);
+        const extras = [['行情与业务指标',record.indicators?.join('、')],['补充监控标的',record.target],['预警阈值',record.threshold],
+            ['分类标签',record.tags?.join('、')],['补充关键词',record.keywords],['任务描述',record.desc],['描述附件',record.attachments?.map(f=>f.name).join('、')]];
+        return [...facts,...extras.filter(([,text]) => text)];
+    }
+    function buildEventSelector(selected = []) {
+        const picker = id('taskEventTypeGroup');
+        picker.replaceChildren();
+        function updateSelection() {
+            const selected = all('[data-event-type]:checked',picker).map(input=>input.value);
+            id('subEventSummary').textContent = selected.join('、') || '不限事件类型';
+        }
+        for (const [family,children] of eventFamilies) {
+            const group = node('div',null,'sub-event-group');
+            const label = node('label',null,'sub-event-parent');
+            const parent = node('input'); parent.type = 'checkbox'; parent.dataset.eventFamily = family;
+            label.append(parent,node('span',family)); group.append(label);
+            const options = node('div',null,'sub-chips sub-event-children');
+            for (const title of children) {
+                const option = node('label'), child = node('input');
+                child.type='checkbox'; child.value=title; child.dataset.eventType=title; child.checked=selected.includes(title);
+                option.append(child,node('span',title)); options.append(option);
+            }
+            const inputs = all('input',options);
+            function syncFamily() {
+                const count = inputs.filter(input=>input.checked).length;
+                parent.checked=count===inputs.length; parent.indeterminate=count>0 && count<inputs.length;
+            }
+            parent.onchange = () => {inputs.forEach(child => {child.checked=parent.checked;}); updateSelection();};
+            options.onchange = () => {syncFamily(); updateSelection();};
+            syncFamily(); group.append(options); picker.append(group);
+        }
+        updateSelection();
+    }
+    function mountMonitorForm() {
+        const range = id('newTaskDateRange');
+        if (!range || range.dataset.mounted) return;
+        range.dataset.mounted = 'true';
+        const refreshDates = () => {
+            const custom = range.value==='custom';
+            id('taskCustomDates').hidden=!custom;
+            for (const input of [id('newTaskDateFrom'),id('newTaskDateTo')]) {input.required=custom; input.disabled=!custom;}
+        };
+        range.onchange=refreshDates;
+        refreshDates(); buildEventSelector();
+        for (const groupId of ['taskSourceGroup','taskImpactGroup','taskSentimentGroup','taskEventTypeGroup']) {
+            id(groupId).setAttribute('aria-label',id(groupId).closest('fieldset').querySelector('legend').textContent.replace('必填','').trim());
+        }
+        id('newTaskName').focus({preventScroll:true});
+    }
+    function monitorError(input,message) {
+        id('taskSaveStatus').textContent=message;
+        input.setCustomValidity(message);input.reportValidity();input.setCustomValidity('');
+        return false;
+    }
+    function validMonitorCriteria() {
+        const name=id('newTaskName'), range=id('newTaskDateRange');
+        if (!name.value.trim()) return monitorError(name,'请填写订阅名称。');
+        if (!range.value) return monitorError(range,'请选择发布日期范围。');
+        if (range.value==='custom') {
+            const start=id('newTaskDateFrom'), end=id('newTaskDateTo');
+            if (!start.value || !start.validity.valid) return monitorError(start,'请选择有效的开始日期。');
+            if (!end.value || !end.validity.valid) return monitorError(end,'请选择有效的结束日期。');
+            if (start.value>end.value) return monitorError(end,'结束日期须不早于开始日期。');
+        }
+        if (!checks('taskSourceGroup').length && !splitTerms(value('newTaskCustomSource')).length)
+            return monitorError(id('taskSourceGroup').querySelector('input'),'请至少选择或添加一个信源站点。');
+        return true;
+    }
+
+
     const monitorFields = {
         name: 'newTaskName', desc: 'newTaskDesc', target: 'newTaskTarget', freq: 'newTaskFreq',
         threshold: 'newTaskThreshold', keywords: 'newTaskKeywords', customSource: 'newTaskCustomSource'
@@ -238,9 +344,20 @@
     function editMonitorRecord(index) {
         const record = monitors[index];
         showModal('addMonitorTask');
-        modal.querySelector('h3').textContent = '编辑监控任务';
+        mountMonitorForm();
+        modal.querySelector('h3').textContent = '编辑订阅';
         id('newTaskName').dataset.index = index;
         for (const [key, field] of Object.entries(monitorFields)) id(field).value = record[key] || '';
+        id('newTaskDateRange').value = record.dateRange || 'all';
+        id('newTaskDateRange').dispatchEvent(new Event('change'));
+        id('newTaskDateFrom').value = record.dateFrom || '';
+        id('newTaskDateTo').value = record.dateTo || '';
+        for (const [key,,fieldId] of objectFields) id(fieldId).value = (record.objects?.[key] || []).join('、');
+        setChecks('taskImpactGroup',record.impact || []);
+        setChecks('taskSentimentGroup',record.sentiment || []);
+        buildEventSelector(record.eventTypes || []);
+        id('subCustomSource').open = Boolean(record.customSource);
+        id('subMonitorAdvanced').open = Boolean(record.target || record.threshold || record.keywords || record.tags?.length || record.indicators?.length);
         setChecks('taskIndicatorGroup', record.indicators || []);
         setChecks('taskSourceGroup', record.sources || []);
         setChecks('taskTagGroup', record.tags || []);
@@ -248,19 +365,26 @@
         window.taskDescriptionTools.mount(field);
         window.taskDescriptionTools.restore(field, record.attachments || []);
     }
+    window.editMonitorTask = editMonitorRecord;
     window.saveMonitorTask = async function () {
         const field = id('taskDescriptionField');
         const editor = window.taskDescriptionTools;
         if (!field || field.dataset.saving) return;
         const status = id('taskSaveStatus');
         if (editor.busy(field)) { status.textContent = '附件正在读取，请稍候再保存。'; return; }
-        if (!must(id('newTaskName'), '请输入任务名称')) return;
+        if (!validMonitorCriteria()) return;
         const idx = id('newTaskName').dataset.index;
         const original = idx === undefined ? null : monitors[idx];
-        const record = Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]));
+        const record = {...original,...Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]))};
+        record.dateRange = value('newTaskDateRange');
+        record.dateFrom = record.dateRange === 'custom' ? value('newTaskDateFrom') : '';
+        record.dateTo = record.dateRange === 'custom' ? value('newTaskDateTo') : '';
+        record.objects = Object.fromEntries(objectFields.map(([key,,input]) => [key,splitTerms(value(input))]));
+        record.impact = checks('taskImpactGroup');
+        record.sentiment = checks('taskSentimentGroup');
+        record.eventTypes = all('#taskEventTypeGroup [data-event-type]:checked').map(input => input.value);
         record.freq ||= '实时';
         record.indicators = checks('taskIndicatorGroup');
-        if (!record.indicators.length) { alert('请选择至少一项监控指标'); return; }
         record.sources = checks('taskSourceGroup');
         record.tags = checks('taskTagGroup');
         record.enabled = original?.enabled ?? true;
@@ -271,7 +395,7 @@
             pending.map(({id, name, type, size}) => ({id, name, type, size}))
         );
         field.dataset.saving = 'true';
-        const form = field.closest('.p-6');
+        const form = field.closest('.sub-form');
         form.inert = true;
         try {
             if (pending.length) {
@@ -302,10 +426,7 @@
             delete field.dataset.saving;
         }
         renderSettings('monitors');
-        const facts = [['任务名称', record.name], ['监控指标', record.indicators.join('、')], ['推送频率', record.freq],
-            ['监控标的', record.target], ['预警阈值', record.threshold]];
-        if (record.attachments.length) facts.push(['描述附件', record.attachments.map(file => file.name).join('、')]);
-        details('监控方案已保存', facts, '可在「系统设置 → 监控任务」中修改。当前任务及附件保存在本浏览器。');
+        details('订阅已保存',monitorFacts(record),'可在「系统设置 → 监控任务」中查看或编辑。本订阅及附件保存在当前浏览器。');
     };
     renderSettings('rules');
     renderSettings('monitors');
@@ -943,7 +1064,11 @@
     const fixModal = () => {
         if (id('complianceFormatHint') && !id('workflowComplianceFile')) wireComplianceUpload();
         const descriptionField = id('taskDescriptionField');
-        if (descriptionField) window.taskDescriptionTools.mount(descriptionField);
+        if (descriptionField) {
+            mountMonitorForm();
+            window.taskDescriptionTools.mount(descriptionField);
+            if (!id('newTaskName').dataset.index && id('newTaskTarget').value) id('subMonitorAdvanced').open=true;
+        }
         if (id('exitReminderType')) mountExitForm();
     };
     new MutationObserver(fixModal).observe(modal, {childList:true});

@@ -331,9 +331,6 @@
                         <h2 class="text-xl font-bold dark:text-white">智能监测</h2>
                         <p class="text-sm text-secondary-500 mt-1">跟踪关键事件与持仓异动</p>
                     </div>
-                    <button onclick="showModal(&#39;addMonitorTask&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
-                        <i class="fas fa-plus mr-2"></i>新增监控任务
-                    </button>
                 </div>
 
                 <section class="monitor-quotes" aria-label="行情快照 · 示例数据">
@@ -347,7 +344,9 @@
                 </section>
 
                 <section id="monitorEventsCard" aria-labelledby="mev-heading" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
-                    <div id="monitorEvents"></div>
+                    <div id="monitorEvents">
+                        <button type="button" class="mev-create-task" onclick="showModal(&#39;addMonitorTask&#39;)" aria-haspopup="dialog" aria-controls="modalContent"><i class="fas fa-plus" aria-hidden="true"></i>新增监控任务</button>
+                    </div>
                 </section>
 
                 <div class="monitor-analysis-grid">
@@ -889,7 +888,7 @@
                             <div class="overflow-x-auto">
                                 <table class="w-full text-sm">
                                     <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
-                                        <tr><th class="px-4 py-3 text-left font-medium">任务名称</th><th class="px-4 py-3 text-left font-medium">监控指标</th><th class="px-4 py-3 text-left font-medium">推送频率</th><th class="px-4 py-3 text-left font-medium">监控信源</th><th class="px-4 py-3 text-center font-medium">状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
+                                        <tr><th class="px-4 py-3 text-left font-medium">任务名称</th><th class="px-4 py-3 text-left font-medium">监控对象与条件</th><th class="px-4 py-3 text-left font-medium">推送频率</th><th class="px-4 py-3 text-left font-medium">监控信源</th><th class="px-4 py-3 text-center font-medium">状态</th><th class="px-4 py-3 text-center font-medium">操作</th></tr>
                                     </thead>
                                     <tbody class="divide-y divide-secondary-100 dark:divide-secondary-700">
                                         <tr class="table-row-hover"><td class="px-4 py-3 font-medium dark:text-white">持仓股异动监控</td><td class="px-4 py-3"><span class="px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs">股价</span> <span class="px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs">成交量</span></td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">实时</td><td class="px-4 py-3 text-secondary-600 dark:text-secondary-300">行情终端</td><td class="px-4 py-3 text-center"><label class="toggle-switch"><input type="checkbox" checked="" onchange="toggleMonitorTask(this)"/><span class="toggle-slider"></span></label></td><td class="px-4 py-3 text-center"><button onclick="editMonitorTask(0)" class="text-primary-600 hover:text-primary-700 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteMonitorTask(0)" class="text-secondary-400 hover:text-danger-600"><i class="fas fa-trash"></i></button></td></tr>
@@ -1189,62 +1188,38 @@ function showModal(type) {
             </div>
         `,
         addMonitorTask: `
-            <div class="p-6">
-                <h3 class="text-lg font-semibold mb-4 dark:text-white">新增监控任务</h3>
-                <div class="space-y-4">
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">任务名称</label><input type="text" id="newTaskName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：动力电池企业产能跟踪"></div>
-                    <div id="taskDescriptionField">
-                        <label for="newTaskDesc" class="block text-sm font-medium mb-1 dark:text-white">任务描述</label>
-                        <textarea id="newTaskDesc" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" rows="3" placeholder="填写关注对象、监测事项和预警条件，也可从附件或会议纪要追加内容。"></textarea>
-                        <div id="taskDescriptionTools"></div>
-                        <p id="taskSaveStatus" class="text-xs text-secondary-500 mt-1" role="status"></p>
+            <form class="sub-form" onsubmit="event.preventDefault();saveMonitorTask()" aria-labelledby="subTaskTitle" novalidate>
+                <header class="sub-header"><div><h3 id="subTaskTitle">新建订阅</h3><p>同一维度内任一值命中即可，已设置的不同条件需同时满足。</p></div><button class="sub-close" type="button" aria-label="关闭" onclick="closeModal()">×</button></header>
+                <div class="sub-body">
+                    <div class="sub-grid">
+                        <label class="sub-field" for="newTaskName"><span>订阅名称 <span class="sub-required">必填</span></span><input type="text" id="newTaskName" required placeholder="如合肥先进制造动态"></label>
+                        <label class="sub-field" for="newTaskDateRange"><span>发布日期范围 <span class="sub-required">必填</span></span><select id="newTaskDateRange" required><option value="">请选择发布日期范围</option><option value="all">不限日期</option><option value="today">当天</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="quarter">近 90 天</option><option value="custom">自定义日期范围</option></select></label>
                     </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">监控指标（可多选）</label>
-                        <div class="grid grid-cols-2 gap-2" id="taskIndicatorGroup">
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="股价" class="rounded text-primary-600"><span class="text-sm dark:text-white">股价</span></label>
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="成交量" class="rounded text-primary-600"><span class="text-sm dark:text-white">成交量</span></label>
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="宏观指标" class="rounded text-primary-600"><span class="text-sm dark:text-white">宏观指标</span></label>
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="汇率" class="rounded text-primary-600"><span class="text-sm dark:text-white">汇率</span></label>
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="研报评级" class="rounded text-primary-600"><span class="text-sm dark:text-white">研报评级</span></label>
-                            <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="政策舆情" class="rounded text-primary-600"><span class="text-sm dark:text-white">政策舆情</span></label>
-                        </div>
-                    </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">监控标的 / 目标实体</label><input type="text" id="newTaskTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代、动力电池行业"></div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-sm font-medium mb-1 dark:text-white">推送频率</label>
-                            <select id="newTaskFreq" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select>
-                        </div>
-                        <div><label class="block text-sm font-medium mb-1 dark:text-white">预警阈值</label><input type="text" id="newTaskThreshold" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：涨跌幅≥±5%"></div>
-                    </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">信源站点（可多选）</label>
-                        <div class="flex flex-wrap gap-2" id="taskSourceGroup">
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="36氪" class="rounded text-primary-600"><span class="text-sm dark:text-white">36氪</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="财新网" class="rounded text-primary-600"><span class="text-sm dark:text-white">财新网</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="TechCrunch" class="rounded text-primary-600"><span class="text-sm dark:text-white">TechCrunch</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="彭博社" class="rounded text-primary-600"><span class="text-sm dark:text-white">彭博社</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="Reuters" class="rounded text-primary-600"><span class="text-sm dark:text-white">Reuters</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="华尔街见闻" class="rounded text-primary-600"><span class="text-sm dark:text-white">华尔街见闻</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="证券时报" class="rounded text-primary-600"><span class="text-sm dark:text-white">证券时报</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="证监会官网" class="rounded text-primary-600"><span class="text-sm dark:text-white">证监会官网</span></label>
-                        </div>
-                        <div class="mt-2"><input type="text" id="newTaskCustomSource" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" placeholder="自定义信源站点 URL，多个用逗号分隔..."></div>
-                    </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">分类标签</label>
-                        <div class="flex flex-wrap gap-2" id="taskTagGroup">
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="技术升级" class="rounded text-primary-600"><span class="text-sm dark:text-white">技术升级</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="商业化落地" class="rounded text-primary-600"><span class="text-sm dark:text-white">商业化落地</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="融资动态" class="rounded text-primary-600"><span class="text-sm dark:text-white">融资动态</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="战略合作" class="rounded text-primary-600"><span class="text-sm dark:text-white">战略合作</span></label>
-                            <label class="flex items-center gap-2 px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer hover:bg-secondary-50 dark:hover:bg-secondary-700"><input type="checkbox" value="应用场景" class="rounded text-primary-600"><span class="text-sm dark:text-white">应用场景</span></label>
-                        </div>
-                    </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">关键词（多个用空格分隔）</label><input type="text" id="newTaskKeywords" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：产能 扩产 项目投产"></div>
+                    <div id="taskCustomDates" class="sub-grid" hidden><label class="sub-field" for="newTaskDateFrom"><span>开始日期</span><input type="date" id="newTaskDateFrom" placeholder=""></label><label class="sub-field" for="newTaskDateTo"><span>结束日期</span><input type="date" id="newTaskDateTo" placeholder=""></label></div>
+                    <fieldset><legend>信源站点 <span class="sub-required">必填</span></legend><p class="sub-help" id="subSourceHint">至少选择一个站点，也可添加自定义站点。</p>
+                        <div class="sub-chips" id="taskSourceGroup"><label><input type="checkbox" value="中国政府网"><span>中国政府网</span></label><label><input type="checkbox" value="商务部"><span>商务部</span></label><label><input type="checkbox" value="证监会官网"><span>证监会官网</span></label><label><input type="checkbox" value="新华社"><span>新华社</span></label><label><input type="checkbox" value="证券时报"><span>证券时报</span></label><label><input type="checkbox" value="36氪"><span>36氪</span></label><label><input type="checkbox" value="财新网"><span>财新网</span></label><label><input type="checkbox" value="TechCrunch"><span>TechCrunch</span></label><label><input type="checkbox" value="彭博社"><span>彭博社</span></label><label><input type="checkbox" value="Reuters"><span>Reuters</span></label><label><input type="checkbox" value="华尔街见闻"><span>华尔街见闻</span></label> </div>
+                        <details class="sub-custom-source" id="subCustomSource"><summary>自定义信源站点</summary><label class="sub-field" for="newTaskCustomSource"><span>自定义站点</span><input type="text" id="newTaskCustomSource" placeholder="输入站点名称或网址，多个用逗号分隔"></label></details>
+                    </fieldset>
+                    <fieldset><legend>监控对象</legend><p class="sub-help">填写一个或多个维度，多个关键词用逗号或顿号分隔。</p><div class="sub-grid"><label class="sub-field" for="taskObjectCity"><span>城市</span><input type="text" id="taskObjectCity" placeholder="如合肥市、芜湖市"></label>
+                        <label class="sub-field" for="taskObjectCompany"><span>企业</span><input type="text" id="taskObjectCompany" placeholder="如合芯微电子"></label>
+                        <label class="sub-field" for="taskObjectProduct"><span>产品</span><input type="text" id="taskObjectProduct" placeholder="如车规功率模块"></label>
+                        <label class="sub-field" for="taskObjectTechnology"><span>技术</span><input type="text" id="taskObjectTechnology" placeholder="如碳化硅、先进封装"></label>
+                        <label class="sub-field" for="taskObjectPerson"><span>人物</span><input type="text" id="taskObjectPerson" placeholder="如林明远"></label></div></fieldset>
+                    <div class="sub-grid"><fieldset><legend>影响层级</legend><div class="sub-chips" id="taskImpactGroup"><label><input type="checkbox" value="宏观"><span>宏观</span></label><label><input type="checkbox" value="行业"><span>行业</span></label><label><input type="checkbox" value="企业"><span>企业</span></label><label><input type="checkbox" value="个体"><span>个体</span></label> </div></fieldset><fieldset><legend>舆情性质</legend><div class="sub-chips" id="taskSentimentGroup"><label><input type="checkbox" value="中立"><span>中立</span></label><label><input type="checkbox" value="反面"><span>反面</span></label><label><input type="checkbox" value="正面"><span>正面</span></label> </div></fieldset></div>
+                    <fieldset><legend>事件类型</legend><details class="sub-event-picker" id="subEventPicker"><summary><span id="subEventSummary">不限事件类型</span></summary><div id="taskEventTypeGroup"></div></details><p class="sub-help">可跨类别多选，勾选一级类别可选中该类全部事件。</p></fieldset>
+                    <fieldset id="taskDescriptionField"><legend>任务描述</legend><label for="newTaskDesc" class="sr-only">任务描述</label>
+                        <textarea id="newTaskDesc" rows="2" placeholder="填写关注事项，或从会议纪要附件中追加内容。"></textarea><div id="taskDescriptionTools"></div>
+                    </fieldset>
+                    <details class="sub-advanced" id="subMonitorAdvanced"><summary>行情与阈值条件</summary><div class="sub-advanced-body">
+                        <fieldset><legend>行情与业务指标</legend><div class="sub-chips" id="taskIndicatorGroup"><label><input type="checkbox" value="股价"><span>股价</span></label><label><input type="checkbox" value="成交量"><span>成交量</span></label><label><input type="checkbox" value="宏观指标"><span>宏观指标</span></label><label><input type="checkbox" value="汇率"><span>汇率</span></label><label><input type="checkbox" value="研报评级"><span>研报评级</span></label><label><input type="checkbox" value="政策舆情"><span>政策舆情</span></label> </div></fieldset>
+                        <label class="sub-field" for="newTaskTarget"><span>补充监控标的</span><input type="text" id="newTaskTarget" placeholder="如指数、币种或其他未分类标的"></label>
+                        <div class="sub-grid"><label class="sub-field" for="newTaskFreq"><span>推送频率</span><select id="newTaskFreq"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select></label><label class="sub-field" for="newTaskThreshold"><span>预警阈值</span><input type="text" id="newTaskThreshold" placeholder="如涨跌幅超过 5%"></label></div>
+                        <fieldset><legend>分类标签</legend><div class="sub-chips" id="taskTagGroup"><label><input type="checkbox" value="技术升级"><span>技术升级</span></label><label><input type="checkbox" value="商业化落地"><span>商业化落地</span></label><label><input type="checkbox" value="融资动态"><span>融资动态</span></label><label><input type="checkbox" value="战略合作"><span>战略合作</span></label><label><input type="checkbox" value="应用场景"><span>应用场景</span></label> </div></fieldset><label class="sub-field" for="newTaskKeywords"><span>补充关键词</span><input type="text" id="newTaskKeywords" placeholder="多个关键词用空格分隔"></label>
+                    </div></details>
+                    <p id="taskSaveStatus" class="sub-save-status" role="status" aria-live="polite"></p>
                 </div>
-                <div class="flex justify-end gap-2 mt-6">
-                    <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
-                    <button onclick="saveMonitorTask()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">生成监测方案</button>
-                </div>
-            </div>
+                <footer class="sub-footer"><button type="button" class="sub-cancel" onclick="closeModal()">取消</button><button type="submit" class="sub-save">保存订阅</button></footer>
+            </form>
         `,
         addBenchmark: `
             <div class="p-6">
@@ -1552,7 +1527,7 @@ function saveNewRule() {
 
 // Monitor Task Management
 function toggleMonitorTask(checkbox) { checkbox.closest('tr').style.opacity = checkbox.checked ? '1' : '0.6'; }
-function editMonitorTask(index) { alert('编辑监控任务：可修改监控指标、推送频率、信源配置等。'); }
+function editMonitorTask() { alert('订阅表单正在加载，请稍后再试。'); }
 function deleteMonitorTask(index) {
     if (confirm('确定要删除这个监控任务吗？')) {
         const rows = document.querySelectorAll('#monitorTaskTable tr');
@@ -1560,10 +1535,7 @@ function deleteMonitorTask(index) {
     }
 }
 function saveMonitorTask() {
-    const name = document.getElementById('newTaskName').value;
-    if (!name) { alert('请填写任务名称'); return; }
-    closeModal();
-    setTimeout(() => alert(`监控任务「${name}」已创建成功！`), 300);
+    document.getElementById('taskSaveStatus').textContent = '订阅功能正在加载，请稍后再保存。';
 }
 
 // Write Mode Switch

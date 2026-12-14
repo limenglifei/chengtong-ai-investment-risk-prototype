@@ -2,8 +2,8 @@
     'use strict';
     const forms = new WeakMap();
     const formats = /\.(pdf|docx|pptx|txt|md)$/i;
-    const names = { target: '监控标的', indicators: '监控指标', threshold: '预警阈值', freq: '监控频率' };
-    const fields = { target: '#newTaskTarget', threshold: '#newTaskThreshold', freq: '#newTaskFreq' };
+    const names = { city:'城市',company:'企业',product:'产品',technology:'技术',person:'人物',target: '补充监控标的', indicators: '行情与业务指标', threshold: '预警阈值', freq: '监控频率' };
+    const fields = {city:'#taskObjectCity',company:'#taskObjectCompany',product:'#taskObjectProduct',technology:'#taskObjectTechnology',person:'#taskObjectPerson',target: '#newTaskTarget', threshold: '#newTaskThreshold', freq: '#newTaskFreq' };
     const aliases = {
         '股价': ['收盘价','涨跌幅'], '研报评级': ['评级下调','评级上调'], '政策舆情': ['政策发布','政策舆情'],
         'DR007 偏离度': ['DR007'], '在岸离岸汇率价差': ['在岸离岸价差','在岸与离岸汇差'],
@@ -49,6 +49,14 @@
             const named = text.match(/(?:监测|跟踪|监控|关注)\s*([A-Za-z0-9\u3400-\u9fff·]{2,24}?)的(?:股价|成交量|汇率|业绩|融资|回款|产能|订单|评级|风险)/);
             if (named) suggestions.target = named[1];
         }
+        for (const [key,label] of [['city','城市'],['company','企业'],['product','产品'],['technology','技术'],['person','人物']]) {
+            const pattern = new RegExp('(?:^|[。！？；;，,\\n\\r]|监控|监测|关注|目标)\\s*'+label+'\\s*[：:为]\\s*([^。！？；;\\r\\n]+)');
+            const match = text.match(pattern);
+            if (match) {
+                const content = match[1].split(/[，,、]\s*(?:城市|企业|产品|技术|人物|预警阈值|阈值|频率)\s*[：:为]/)[0];
+                suggestions[key] = content.trim();
+            }
+        }
         const threshold = text.split(/[。！？!?；;\r\n，,]/).find(clause =>
             /(?:[<>≥≤±]|超过|低于|高于|大于|小于|达到|超出|突破|跌破|至少|至多|上限|下限|阈值)[^。！？；\r\n]{0,20}[-+]?\d/.test(clause));
         if (threshold) suggestions.threshold = threshold.trim();
@@ -64,6 +72,7 @@
             citations.indicators = [...new Set(matches.filter(Boolean))];
         }
         const excerpts = { target:suggestions.target, threshold:suggestions.threshold, freq:freq?.[0] };
+        for (const key of ['city','company','product','technology','person']) excerpts[key]=suggestions[key];
         for (const [key,excerpt] of Object.entries(excerpts)) {
             if (excerpt && suggestions[key]) citations[key] = sentences.filter(sentence => sentence.includes(excerpt)).slice(0,1);
         }
