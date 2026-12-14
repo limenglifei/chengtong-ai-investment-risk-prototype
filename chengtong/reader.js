@@ -24,7 +24,7 @@
     let mode = 'bp', imported = null, result = null;
     try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && profiles[saved.mode] && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
     const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
-    reader.innerHTML = '<section class="rd-wrap"><header class="rd-head"><h2>AI 伴读</h2><p>按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></section>';
+    reader.innerHTML = '<section class="rd-wrap research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6"><header class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700"><h2 class="research-workbench-title font-semibold dark:text-white">AI 伴读</h2><p class="research-workbench-description text-xs text-secondary-500 mt-1">按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="p-5"><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></div></section>';
     const setStatus = msg => { el('rdStatus').textContent = msg; };
     function setMode(k) {
         mode = k;
@@ -100,7 +100,7 @@
             return path;
         });
     }
-    async function readFile(file, onProgress = () => {}) {
+    async function readDocumentBlocks(file, onProgress = () => {}) {
         const ext = file.name.split('.').pop().toLowerCase();
         if (file.size > 15*1024*1024) throw Error('文件超过 15 MB，请分段导入。');
         if (['txt','md'].includes(ext)) return chunks(await file.text());
@@ -130,14 +130,19 @@
         }
         throw Error('请选择 PDF、DOCX、PPTX、TXT 或 MD 格式。');
     }
+    window.readInvestmentDocument = async function (file, onProgress) {
+        const blocks = await readDocumentBlocks(file, onProgress);
+        if (!blocks.some(block => block.text.trim())) throw Error('未读到文字。扫描件请先做 OCR。');
+        const length = blocks.reduce((sum, block) => sum + block.text.length, blocks.length - 1);
+        if (length > maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
+        return blocks;
+    };
     el('rdFile').onchange = async e => {
         const file=e.target.files[0]; if (!file) return;
         const locks=[el('rdRun'),el('rdExample'),el('rdText'),el('rdFile'),...reader.querySelectorAll('[data-mode]')];locks.forEach(n=>n.disabled=true);
         setStatus('正在读取 '+file.name);
         try {
-            const blocks=await readFile(file,setStatus), text=blocks.map(b=>b.text).join('\n');
-            if (!text.trim()) throw Error('未读到文字。扫描件请先做 OCR。');
-            if (text.length>maxChars) throw Error('正文超过 40 万字，请按章节拆分导入。');
+            const blocks=await window.readInvestmentDocument(file,setStatus), text=blocks.map(b=>b.text).join('\n');
             imported={title:file.name,blocks};el('rdText').value=text;count();setStatus('已读取 '+file.name+'，可核对正文后提取。');
         } catch(err) {
             setStatus(err.name==='PasswordException'?'PDF 受密码保护，请导入解锁副本。': '导入失败。'+(err.message||'请检查文件或粘贴正文。'));

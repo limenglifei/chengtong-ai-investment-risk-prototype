@@ -1,0 +1,107 @@
+.ra-panel {
+    --ra-bg: #fff;
+    --ra-subtle: #f7f9fc;
+    --ra-border: #dce4ed;
+    --ra-soft: #edf3fb;
+    --ra-text: #263851;
+    --ra-secondary: #51647a;
+    --ra-link: #1d4ed8;
+    --ra-focus: #2563eb;
+    margin: 0 0 1rem;
+    border: 1px solid var(--ra-border);
+    border-radius: .7rem;
+    background: var(--ra-bg);
+    color: var(--ra-text);
+    font-size: .875rem;
+    min-width: 0;
+}
+.dark .ra-panel {
+    --ra-bg: #1e293b;
+    --ra-subtle: #223045;
+    --ra-border: #475569;
+    --ra-soft: #2b3c56;
+    --ra-text: #e4ecf7;
+    --ra-secondary: #b6c4d5;
+    --ra-link: #a7c9ff;
+    --ra-focus: #93c5fd;
+}
+.ra-panel > summary {
+    padding: .8rem 1rem;
+    cursor: pointer;
+    color: var(--ra-text);
+    font-weight: 650;
+    list-style-position: inside;
+}
+.ra-panel summary::marker { color: var(--ra-link); }
+.ra-panel > .ra-body { border-top: 1px solid var(--ra-border); }
+.ra-body { padding: 1rem; display: grid; gap: .85rem; min-width: 0; }
+.ra-body h3, .ra-body h4 { font-size: .925rem; font-weight: 650; line-height: 1.5; }
+.ra-note { font-size: .8rem; line-height: 1.6; color: var(--ra-secondary, inherit); }
+.ra-note:empty { display: none; }
+.ra-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem; }
+.ra-field { min-width: 0; display: grid; gap: .3rem; font-size: .8rem; }
+.ra-field > span { font-weight: 550; }
+.ra-field input, .ra-field select, .ra-field textarea {
+    min-width: 0;
+    width: 100%;
+    border: 1px solid var(--ra-border);
+    border-radius: .45rem;
+    padding: .43rem .6rem;
+    font: inherit;
+    color: var(--ra-text);
+    background: var(--ra-bg);
+}
+.ra-field textarea { resize: vertical; }
+.ra-btn {
+    font-size: .8rem;
+    font-weight: 550;
+    line-height: 1.5;
+    padding: .43rem .75rem;
+    border: 1px solid var(--ra-border);
+    border-radius: .45rem;
+    background: var(--ra-bg);
+    color: var(--ra-link);
+    cursor: pointer;
+}
+.ra-btn:hover, .ra-btn[aria-pressed="true"] { background: var(--ra-soft); }
+.ra-btn.ra-primary { background: #1d4ed8; color: white; border-color: #1d4ed8; }
+.ra-btn.ra-primary:hover { background: #1e40af; }
+.ra-panel :is(button,input,summary,select,textarea):focus-visible { outline: 2px solid var(--ra-focus); outline-offset: 2px; }
+.ra-materials, .ra-company-list, .ra-analysis, .ra-results { display: grid; gap: .75rem; min-width: 0; }
+.ra-material, .ra-company {
+    padding: .8rem;
+    background: var(--ra-subtle);
+    border-radius: .55rem;
+    border: 1px solid var(--ra-border);
+    display: grid;
+    gap: .65rem;
+    min-width: 0;
+}
+.ra-material .ra-actions .ra-field:first-child { flex: 1 1 13rem; }
+.ra-cited { min-width: 0; }
+.ra-cited h4 { margin-top: 1rem; }
+.ra-quote { margin-top: .45rem; border-left: 3px solid var(--ra-border, #cbd5e1); padding-left: .75rem; overflow-wrap: anywhere; }
+.ra-quote strong { font-size: .8rem; }
+.ra-quote p { margin: .2rem 0; }
+.ra-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem .8rem; }
+.ra-extract { font-size: .8rem; }
+.ra-extract summary { cursor: pointer; color: var(--ra-link); }
+.ra-extract[open] > :not(summary) { margin-top: .5rem; }
+.ra-sample-peer { display: block; padding: .45rem .75rem; font-size: .8rem; cursor: pointer; }
+.ra-scroll { overflow-x: auto; max-width: 100%; }
+.ra-table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; }
+.ra-table th, .ra-table td { padding: .5rem .62rem; vertical-align: top; border-bottom: 1px solid var(--ra-border,#cbd5e1); }
+.ra-table th { color: var(--ra-secondary,inherit); font-weight: 650; background: var(--ra-subtle,transparent); }
+.ra-table td { overflow-wrap: anywhere; }
+.ra-table .ra-btn { white-space: nowrap; }
+.ra-results .ra-table { min-width: 43rem; }
+.ra-event-list .ra-table { min-width: 43rem; }
+#ra-ownership .ra-table { min-width: 35rem; }
+@media (max-width: 640px) {
+    .ra-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .ra-body { padding: .7rem; }
+    .ra-material, .ra-company { padding: .65rem; }
+}
+@media (max-width: 390px) {
+    .ra-grid { grid-template-columns: minmax(0,1fr); }
+}

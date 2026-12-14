@@ -4,8 +4,11 @@
     <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
-    <link rel="stylesheet" href="./interface.css?v=20261214-research">
+    <link rel="stylesheet" href="./interface.css?v=20261214-analysis">
     <link rel="stylesheet" href="./reader-settings.css">
+    <link rel="stylesheet" href="./monitoring.css?v=20261214-1">
+    <link rel="stylesheet" href="./research-analysis.css?v=20261214-1">
+    <link rel="stylesheet" href="./data-governance.css?v=20261214-1">
     <style>
         * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
         .sidebar-item { transition: all 0.2s ease; }
@@ -454,10 +457,10 @@
                     <a data-research-view="reader" href="#/research/reader" aria-controls="page-reader page-readerResult"><i class="fas fa-book-open-reader" aria-hidden="true"></i>AI 伴读</a>
                 </nav>
                 <section id="research-writing" aria-label="AI 写作">
-                <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
-                    <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
-                        <h3 class="font-semibold dark:text-white">AI报告写作工作台</h3>
-                        <p class="text-xs text-secondary-500 mt-1">支持主题写作与智能写作两种模式</p>
+                <div class="research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
+                    <div class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <h3 class="research-workbench-title font-semibold dark:text-white">AI报告写作工作台</h3>
+                        <p class="research-workbench-description text-xs text-secondary-500 mt-1">支持主题写作与智能写作两种模式</p>
                     </div>
                     <div class="p-5">
                         <div class="flex gap-1 mb-6 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit">
@@ -2212,6 +2215,9 @@ function backToDueDiligence() {
 <script src="./assets/fflate.js"></script>
 <script src="./research.js"></script>
 <script src="./workflows.js"></script>
-<script src="./reader.js?v=20261214-r2"></script>
+<script src="./reader.js?v=20261214-analysis"></script>
 <script src="./app.js?v=20261214-r2"></script>
+<script src="./monitoring.js?v=20261214-1"></script>
+<script src="./research-analysis.js?v=20261214-1"></script>
+<script src="./data-governance.js?v=20261214-1"></script>
 </body></html>

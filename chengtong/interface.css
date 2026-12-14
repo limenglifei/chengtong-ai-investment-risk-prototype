@@ -13,3 +13,22 @@
 .dark .research-nav a { color:#aebfd3; }
 .dark .research-nav a:hover { background:#20344d; }
 .dark .research-nav a[aria-current="page"] { color:#a4caff; border-color:#6da6f6; }
+
+.research-workbench, #page-readerResult .rd-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-inline: 0;
+}
+.research-workbench-head .research-workbench-title {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+}
+.research-workbench-head .research-workbench-description {
+    margin-top: .25rem;
+    font-size: .75rem;
+    line-height: 1rem;
+    font-weight: 400;
+}
