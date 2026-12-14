@@ -63,13 +63,15 @@
                 list.push(entry('dd-'+index+'-'+key,category,report.name+' · '+title,items+'。','企业尽调 · 内置示例报告',short+' '+report.industry+' '+tags,{subject:short}));
             }
         }
+        const eventLibraries = {policy:'policy',geo:'industry',market:'finance',tech:'industry',safety:'risk',supply:'risk',strategy:'industry',governance:'risk',compliance:'risk',social:'industry'};
         for (const row of document.querySelectorAll('#monitorEvents [data-event-id][data-source-url]')) {
             const title = row.querySelector('strong')?.textContent;
             const brief = row.querySelector('.mev-brief')?.textContent;
-            const library = ({policy:'policy',geo:'industry',enterprise:'risk'})[row.dataset.eventCategory];
+            const library = eventLibraries[row.dataset.eventCategory];
             if (!title || !brief || !library) continue;
+            const group = window.monitorEventTaxonomy.find(item => item.id === row.dataset.eventCategory);
             list.push(entry('event-'+row.dataset.eventId,library,title,brief,
-                (row.dataset.publisher || '智能监测')+' · '+(row.querySelector('time')?.textContent || ''),title,{url:row.dataset.sourceUrl}));
+                (row.dataset.publisher || '智能监测')+' · '+(row.querySelector('time')?.textContent || ''),[title,group?.title].filter(Boolean).join(' '),{url:row.dataset.sourceUrl}));
         }
         const ledger = readStorage('ct-invest.governance.v1',{});
         for (const [key,field] of [['oa','归档文件'],['business','项目阶段'],['finance','经营现金流（万元）'],['external','外部事件']]) {

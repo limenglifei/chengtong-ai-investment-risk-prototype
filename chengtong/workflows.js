@@ -244,13 +244,6 @@
         ['person','人物','taskObjectPerson']
     ];
     const dateNames = {all:'不限日期', today:'当天', week:'近 7 天', month:'近 30 天', quarter:'近 90 天', custom:'自定义日期范围'};
-    const eventFamilies = [
-        ['政策监管',['政策发布','监管措施','行政处罚']],
-        ['产业与技术',['产业动态','技术研发','产品发布','产能建设']],
-        ['企业经营',['经营业绩','高管变动','战略合作','重大订单']],
-        ['投融资',['融资动态','并购重组','股权变动']],
-        ['宏观与地缘',['宏观经济','国际贸易','地缘冲突']]
-    ];
     const splitTerms = text => [...new Set(String(text || '').split(/[，,、；;\r\n]+/u).map(s => s.trim()).filter(Boolean))];
     function monitorObjects(record) {
         return objectFields.flatMap(([key,label]) => record.objects?.[key]?.length ? [[label,record.objects[key].join('、')]] : []);
@@ -274,21 +267,29 @@
     function buildEventSelector(selected = []) {
         const picker = id('taskEventTypeGroup');
         picker.replaceChildren();
+        const checkedTypes = new Set(selected);
+        function typeChoices(types) {
+            const options = node('div',null,'sub-chips sub-event-children');
+            for (const title of types) {
+                const label = node('label'), input = node('input');
+                input.type='checkbox'; input.value=title; input.dataset.eventType=title; input.checked=checkedTypes.has(title);
+                label.append(input,node('span',title)); options.append(label);
+            }
+            return options;
+        }
         function updateSelection() {
             const selected = all('[data-event-type]:checked',picker).map(input=>input.value);
             id('subEventSummary').textContent = selected.join('、') || '不限事件类型';
         }
-        for (const [family,children] of eventFamilies) {
+        const known = new Set();
+        for (const {id:familyId,title:family,types} of window.monitorEventTaxonomy) {
             const group = node('div',null,'sub-event-group');
             const label = node('label',null,'sub-event-parent');
             const parent = node('input'); parent.type = 'checkbox'; parent.dataset.eventFamily = family;
+            group.dataset.familyId = familyId;
             label.append(parent,node('span',family)); group.append(label);
-            const options = node('div',null,'sub-chips sub-event-children');
-            for (const title of children) {
-                const option = node('label'), child = node('input');
-                child.type='checkbox'; child.value=title; child.dataset.eventType=title; child.checked=selected.includes(title);
-                option.append(child,node('span',title)); options.append(option);
-            }
+            types.forEach(type=>known.add(type));
+            const options = typeChoices(types);
             const inputs = all('input',options);
             function syncFamily() {
                 const count = inputs.filter(input=>input.checked).length;
@@ -297,6 +298,14 @@
             parent.onchange = () => {inputs.forEach(child => {child.checked=parent.checked;}); updateSelection();};
             options.onchange = () => {syncFamily(); updateSelection();};
             syncFamily(); group.append(options); picker.append(group);
+        }
+        const previous = [...checkedTypes].filter(type=>!known.has(type));
+        if (previous.length) {
+            const history = node('div',null,'sub-event-group');
+            const options = typeChoices(previous);
+            options.onchange = updateSelection;
+            history.append(node('span','历史订阅已选类型','sub-event-parent'),options);
+            picker.append(history);
         }
         updateSelection();
     }
@@ -382,7 +391,9 @@
         record.objects = Object.fromEntries(objectFields.map(([key,,input]) => [key,splitTerms(value(input))]));
         record.impact = checks('taskImpactGroup');
         record.sentiment = checks('taskSentimentGroup');
-        record.eventTypes = all('#taskEventTypeGroup [data-event-type]:checked').map(input => input.value);
+        const selectedTypes = new Set(all('#taskEventTypeGroup [data-event-type]:checked').map(input => input.value));
+        const retainedTypes = (original?.eventTypes || []).filter(type => selectedTypes.delete(type));
+        record.eventTypes = [...retainedTypes,...selectedTypes];
         record.freq ||= '实时';
         record.indicators = checks('taskIndicatorGroup');
         record.sources = checks('taskSourceGroup');
