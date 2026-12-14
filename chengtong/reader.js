@@ -24,12 +24,12 @@
     let mode = 'bp', imported = null, result = null;
     try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && profiles[saved.mode] && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
     const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
-    reader.innerHTML = '<section class="rd-wrap"><header class="rd-head"><h2>AI研报伴读</h2><p>按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><h3>提取维度</h3><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></section>';
+    reader.innerHTML = '<section class="rd-wrap"><header class="rd-head"><h2>AI 伴读</h2><p>按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></section>';
     const setStatus = msg => { el('rdStatus').textContent = msg; };
     function setMode(k) {
         mode = k;
         reader.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode === k)));
-        el('rdDims').innerHTML = profiles[k].dims.map(([name])=>'<li>'+name+'</li>').join('');
+        displayDimensions();
         if (imported?.sample && imported.mode !== k) { el('rdText').value = ''; imported = null; }
         count(); setStatus('');
     }
@@ -163,6 +163,137 @@
         '趋势与机会': '有望 新增长点 放量 渗透加快 国产替代 增量市场',
         '风险与假设': '敏感性 情景 样本范围 尚待 不足以 不代表 下行 不及预期'
     };
+    const configKey = 'ct-invest.reader.dimensions.v1.';
+    const activeDimensions = new Map();
+    const comparable = text => text.trim().normalize('NFKC').toLowerCase();
+    function keywordList(text) {
+        const seen = new Set();
+        return text.trim().split(/[\s,，、;；]+/u).filter(term=>{
+            const key = comparable(term);
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }
+    function defaultsFor(profile) {
+        return profiles[profile].dims.map(([label,terms])=>{
+            const vocabulary = keywordList(terms+' '+phraseHints[label]).filter(term=>term.length>=2);
+            return [label,vocabulary.join(' ')];
+        });
+    }
+    function currentDimensions() {
+        if (!activeDimensions.has(mode)) {
+            let dims = defaultsFor(mode);
+            try {
+                const saved = JSON.parse(localStorage.getItem(configKey+mode));
+                if (Array.isArray(saved) && saved.length && saved.every(row=>Array.isArray(row) && row.length===2 &&
+                    row.every(v=>typeof v==='string' && v.trim()) && keywordList(row[1]).length) &&
+                    new Set(saved.map(([label])=>comparable(label))).size===saved.length) dims=saved;
+            } catch {}
+            activeDimensions.set(mode,dims);
+        }
+        return activeDimensions.get(mode);
+    }
+    function displayDimensions() {
+        el('rdDims').replaceChildren(...currentDimensions().map(([name])=>{
+            const li=document.createElement('li');
+            li.textContent=name;
+            return li;
+        }));
+    }
+    const dialog=document.createElement('dialog');
+    dialog.id='rdDimensionDialog';
+    dialog.setAttribute('aria-labelledby','rdDimTitle');
+    dialog.setAttribute('aria-describedby','rdDimHelp');
+    dialog.innerHTML=[
+        '<form novalidate><header class="rd-dim-header"><h2 id="rdDimTitle"></h2>',
+        '<p id="rdDimHelp">维度名称和关键词用于匹配原文。多个关键词可用空格或逗号分隔。</p></header>',
+        '<div class="rd-dim-scroll"><div id="rdDimRows"></div>',
+        '<button class="rd-link rd-dim-add" type="button" id="rdDimAdd">＋ 新增维度</button></div>',
+        '<footer class="rd-dim-footer"><p id="rdDimError" role="alert"></p><div class="rd-dim-actions">',
+        '<button class="rd-link" type="button" id="rdDimReset">恢复默认</button>',
+        '<div><button class="rd-secondary" type="button" id="rdDimCancel">取消</button>',
+        '<button class="rd-primary" type="submit" id="rdDimSave">保存设置</button></div></div></footer></form>'
+    ].join('');
+    reader.append(dialog);
+    const rows=el('rdDimRows');
+    function createRow([name,terms]) {
+        const row=document.createElement('div');
+        row.className='rd-dim-row';
+        row.innerHTML='<label>维度名称<input class="rd-dim-name" placeholder="如：客户留存"></label>'+
+            '<label>提取关键词<textarea class="rd-dim-terms" rows="2" placeholder="如：续约率 复购率 客户流失"></textarea></label>'+
+            '<button type="button" class="rd-dim-remove">删除</button>';
+        row.querySelector('input').value=name;
+        row.querySelector('textarea').value=terms;
+        return row;
+    }
+    function populateEditor(dims) {
+        rows.replaceChildren(...dims.map(createRow));
+        el('rdDimError').textContent='';
+    }
+    el('rdEditDims').onclick=()=>{
+        el('rdDimTitle').textContent=profiles[mode].name+' · 提取维度';
+        populateEditor(currentDimensions());
+        dialog.showModal();
+        dialog.querySelector('.rd-dim-scroll').scrollTop=0;
+    };
+    el('rdDimAdd').onclick=()=>{
+        const row=createRow(['','']);
+        rows.append(row);
+        row.querySelector('input').focus();
+        el('rdDimError').textContent='';
+    };
+    el('rdDimReset').onclick=()=>populateEditor(defaultsFor(mode));
+    el('rdDimCancel').onclick=()=>dialog.close();
+    rows.onclick=event=>{
+        const button=event.target.closest('.rd-dim-remove');
+        if(!button) return;
+        const row=button.closest('.rd-dim-row');
+        const adjacent=row.nextElementSibling||row.previousElementSibling;
+        row.remove();
+        (adjacent?.querySelector('input')||el('rdDimAdd')).focus();
+        el('rdDimError').textContent='';
+    };
+    rows.oninput=event=>{
+        event.target.removeAttribute('aria-invalid');
+        el('rdDimError').textContent='';
+    };
+    function invalid(field,message) {
+        el('rdDimError').textContent=message;
+        field.setAttribute('aria-invalid','true');
+        field.focus();
+    }
+    dialog.querySelector('form').onsubmit=event=>{
+        event.preventDefault();
+        if(!rows.children.length) {
+            el('rdDimError').textContent='请至少保留一个提取维度。';
+            el('rdDimAdd').focus();
+            return;
+        }
+        const dims=[], names=new Set();
+        for(const row of rows.children) {
+            const nameField=row.querySelector('input'), termsField=row.querySelector('textarea');
+            const name=nameField.value.trim(), words=keywordList(termsField.value);
+            if(!name) return invalid(nameField,'请填写维度名称。');
+            if(names.has(comparable(name))) return invalid(nameField,'维度名称重复，请修改后保存。');
+            if(!words.length) return invalid(termsField,'请至少填写一个提取关键词。');
+            names.add(comparable(name));
+            dims.push([name,words.join(' ')]);
+        }
+        let message=profiles[mode].name+'的提取维度已保存。';
+        try { localStorage.setItem(configKey+mode,JSON.stringify(dims)); }
+        catch { message='当前浏览器无法保存设置，维度已在本次页面中生效。'; }
+        activeDimensions.set(mode,dims);
+        displayDimensions();
+        dialog.close();
+        setStatus(message);
+    };
+    window.addEventListener('storage',event=>{
+        if(event.key!==null && !event.key.startsWith(configKey)) return;
+        if(event.key===null) activeDimensions.clear();
+        else activeDimensions.delete(event.key.slice(configKey.length));
+        displayDimensions();
+    });
     const factual = /(?:提供|解决|实现|采用|开发|覆盖|完成|签订|签约|获得|上升|下降|提高|增长|下滑|减少|预计|计划|将于|用于|通过|负责|试点|分为|包括|带动|主要|依赖|可能|影响|具有|集中在|需[要先]|尚[无待存]|不足|受限|未|仍|占|为|约|按|已|由|达|较)/;
     const quantity = /(?:\d[\d,.]*(?:\.\d+)?\s*(?:[%％]|亿元|万元|元|家|人|套|吨|天|周|个月|月|年|个|倍|条|栋|份)|百分之[零〇一二两三四五六七八九十百千万]+)/;
     const calendar = /(?:(?:\d{2,4}\s*年\s*)?(?:\d{1,2}|[一二三四五六七八九十]+)\s*(?:月|周)|[上下一二三四]季度|[上下]半年|第[一二三四\d]+季度)/;
@@ -198,7 +329,7 @@
     }
     function matchFeatures(text, dimension) {
         const found = new Set(text.toLowerCase().match(dimension.pattern) || []);
-        if (dimension.label === '进度与里程碑' && calendar.test(text) && timing.test(text)) found.add('时间与节点');
+        if (dimension.matchMilestones && calendar.test(text) && timing.test(text)) found.add('时间与节点');
         return [...found];
     }
     function bigrams(text) {
@@ -253,9 +384,11 @@
     }
     function extract(blocks,dims) {
         const dimensions = dims.map(([label,terms])=>{
-            const vocabulary = [...new Set((terms+' '+(phraseHints[label]||'')).toLowerCase().split(/\s+/))].filter(term=>term.length>=2);
-            vocabulary.sort((a,b)=>b.length-a.length);
-            return {label, pattern:new RegExp(vocabulary.join('|'),'g'), freq:new Map(), candidates:[]};
+            const vocabulary = [...new Set([label.toLowerCase(), ...terms.toLowerCase().split(/\s+/)])]
+                .filter(Boolean).sort((a,b)=>b.length-a.length);
+            const literals = vocabulary.map(term=>term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+            return {label, pattern:new RegExp(literals.join('|'),'g'), matchMilestones:vocabulary.includes('里程碑'),
+                freq:new Map(), candidates:[]};
         });
         let section = null, ordinal = 0, count = 0;
         blocks.forEach((block,pos)=>{
@@ -271,7 +404,9 @@
                     continue;
                 }
                 ordinal++;
-                if (text.length < 6 || !sentenceEvidence(text)) { previous=null; continue; }
+                // A complete sentence can describe a custom topic without using finance-specific verbs.
+                const completeStatement = /[。！？!?；;][”’」』]?$|[:：]\s*\S/.test(text);
+                if (text.length < 5 || (!sentenceEvidence(text) && !completeStatement)) { previous=null; continue; }
                 const current = {pos, start:unit.start, end:unit.end, text};
                 let item = current;
                 if (previous && carry.test(text) && current.end-previous.start <= 260) {
@@ -333,7 +468,7 @@
         const text=el('rdText').value.trim();
         if (!text) { setStatus('请先导入文件、粘贴正文或使用示例。'); el('rdText').focus();return; }
         const blocks=imported?.blocks||chunks(text);
-        result={mode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,profiles[mode].dims)};
+        result={mode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
         try {sessionStorage.setItem(key,JSON.stringify(result));} catch {try{sessionStorage.removeItem(key);}catch{}}
         window.navigateApp('reader/result');
     };
