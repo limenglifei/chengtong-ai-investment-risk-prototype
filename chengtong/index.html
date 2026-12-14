@@ -4,10 +4,12 @@
     <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
-    <link rel="stylesheet" href="./interface.css?v=20261214-analysis">
+    <link rel="stylesheet" href="./interface.css?v=20261214-monitor-layout">
     <link rel="stylesheet" href="./reader-settings.css">
-    <link rel="stylesheet" href="./monitoring.css?v=20261214-1">
-    <link rel="stylesheet" href="./research-analysis.css?v=20261214-1">
+    <link rel="stylesheet" href="./monitoring.css?v=20261214-layout">
+    <link rel="stylesheet" href="./monitoring-events.css?v=20261214-layout">
+    <link rel="stylesheet" href="./task-description.css?v=20261214-1">
+    <link rel="stylesheet" href="./research-analysis.css?v=20261214-flat">
     <link rel="stylesheet" href="./data-governance.css?v=20261214-1">
     <style>
         * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
@@ -342,44 +344,36 @@
 
             <!-- ==================== MONITORING PAGE ==================== -->
             <div id="page-monitoring" class="page-content hidden fade-in">
-                <div class="flex justify-between items-center mb-6">
+                <div class="monitor-page-head">
                     <div>
                         <h2 class="text-xl font-bold dark:text-white">智能监测</h2>
-                        <p class="text-sm text-secondary-500 mt-1">宏观经济、二级市场自动化预警与多维异动监测</p>
+                        <p class="text-sm text-secondary-500 mt-1">跟踪关键事件与持仓异动</p>
                     </div>
                     <button onclick="showModal(&#39;addMonitorTask&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
                         <i class="fas fa-plus mr-2"></i>新增监控任务
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
-                        <div class="flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-success-500 pulse-dot"></span><span class="text-xs text-secondary-500">上证指数</span></div>
-                        <div class="text-xl font-bold dark:text-white">3,245.67</div>
-                        <div class="text-xs text-success-600 mt-1"><i class="fas fa-arrow-up mr-1"></i>+0.82%</div>
-                    </div>
-                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
-                        <div class="flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-danger-500 pulse-dot"></span><span class="text-xs text-secondary-500">创业板指</span></div>
-                        <div class="text-xl font-bold dark:text-white">2,108.34</div>
-                        <div class="text-xs text-danger-600 mt-1"><i class="fas fa-arrow-down mr-1"></i>-1.24%</div>
-                    </div>
-                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
-                        <div class="flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-warning-500 pulse-dot"></span><span class="text-xs text-secondary-500">美元指数</span></div>
-                        <div class="text-xl font-bold dark:text-white">103.45</div>
-                        <div class="text-xs text-warning-600 mt-1"><i class="fas fa-minus mr-1"></i>0.00%</div>
-                    </div>
-                    <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
-                        <div class="flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-success-500 pulse-dot"></span><span class="text-xs text-secondary-500">黄金现货</span></div>
-                        <div class="text-xl font-bold dark:text-white">2,456.80</div>
-                        <div class="text-xs text-success-600 mt-1"><i class="fas fa-arrow-up mr-1"></i>+0.56%</div>
-                    </div>
-                </div>
+                <section class="monitor-quotes" aria-label="行情快照 · 示例数据">
+                    <div class="monitor-quotes-caption"><i class="fas fa-chart-line" aria-hidden="true"></i><div><h3>行情快照</h3><p>示例数据</p></div></div>
+                    <dl class="monitor-quote-list">
+                        <div class="monitor-quote"><dt>上证指数</dt><dd><strong>3,245.67</strong><span class="quote-up">+0.82%</span></dd></div>
+                        <div class="monitor-quote"><dt>创业板指</dt><dd><strong>2,108.34</strong><span class="quote-down">−1.24%</span></dd></div>
+                        <div class="monitor-quote"><dt>美元指数</dt><dd><strong>103.45</strong><span class="quote-steady">0.00%</span></dd></div>
+                        <div class="monitor-quote"><dt>黄金现货</dt><dd><strong>2,456.80</strong><span class="quote-up">+0.56%</span></dd></div>
+                    </dl>
+                </section>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-                    <div class="lg:col-span-2 bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                <section id="monitorEventsCard" aria-labelledby="mev-heading" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
+                    <div id="monitorEvents"></div>
+                    <div id="monitorGlobalSignals"></div>
+                </section>
+
+                <div class="monitor-analysis-grid">
+                    <div id="monitorHoldingsCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
                         <h3 class="font-semibold mb-4 dark:text-white">持仓股异动监测</h3>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
+                            <table class="monitor-stocks w-full text-sm">
                                 <thead class="bg-secondary-50 dark:bg-secondary-700/50 text-secondary-600 dark:text-secondary-300">
                                     <tr><th class="px-4 py-2 text-left">标的名称</th><th class="px-4 py-2 text-right">最新价</th><th class="px-4 py-2 text-right">涨跌幅</th><th class="px-4 py-2 text-right">成交量</th><th class="px-4 py-2 text-center">预警状态</th><th class="px-4 py-2 text-center">操作</th></tr>
                                 </thead>
@@ -393,28 +387,22 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div id="monitorMarketSignals"></div>
                     </div>
-                    <div class="space-y-6">
-                        <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                    <div class="monitor-side-stack">
+                        <div id="monitorMacroCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
                             <h3 class="font-semibold mb-4 dark:text-white">宏观指标监测</h3>
-                            <div class="space-y-4">
-                                <div><div class="flex justify-between text-sm mb-1"><span class="text-secondary-600 dark:text-secondary-300">GDP增速</span><span class="font-medium dark:text-white">5.2%</span></div><div class="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2"><div class="bg-primary-500 h-2 rounded-full" style="width: 52%"></div></div></div>
-                                <div><div class="flex justify-between text-sm mb-1"><span class="text-secondary-600 dark:text-secondary-300">CPI同比</span><span class="font-medium dark:text-white">0.8%</span></div><div class="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2"><div class="bg-success-500 h-2 rounded-full" style="width: 8%"></div></div></div>
-                                <div><div class="flex justify-between text-sm mb-1"><span class="text-secondary-600 dark:text-secondary-300">PMI</span><span class="font-medium dark:text-white">49.8</span></div><div class="w-full bg-secondary-100 dark:bg-secondary-700 rounded-full h-2"><div class="bg-warning-500 h-2 rounded-full" style="width: 49.8%"></div></div></div>
-                            </div>
+                            <div id="monitorMacroSignals"></div>
                         </div>
-                        <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
-                            <h3 class="font-semibold mb-4 dark:text-white">政策舆情监测</h3>
-                            <div class="space-y-3">
-                                <div class="p-3 bg-warning-50 dark:bg-warning-900/20 rounded-lg border-l-4 border-warning-500"><p class="text-sm font-medium dark:text-warning-300">央行降准0.25个百分点</p><p class="text-xs text-secondary-500 mt-1">释放长期资金约5000亿元</p><p class="text-xs text-secondary-400 mt-1">2小时前 · 央行</p></div>
-                                <div class="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-lg border-l-4 border-primary-500"><p class="text-sm font-medium dark:text-primary-300">新能源补贴政策延续</p><p class="text-xs text-secondary-500 mt-1">购置税减免延长至2027年</p><p class="text-xs text-secondary-400 mt-1">5小时前 · 发改委</p></div>
-                            </div>
+                        <div id="monitorFundingCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                            <h3 class="font-semibold mb-4 dark:text-white">资金汇率监测</h3>
+                            <div id="monitorLiquiditySignals"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 项目退出提醒 -->
-                <div class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
+                <div id="monitorExitCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="font-semibold dark:text-white">项目退出提醒</h3>
                         <button onclick="showModal(&#39;addExitTask&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-sm font-medium hover:bg-primary-100 transition">
@@ -441,6 +429,7 @@
                             </div>
                         </div>
                     </div>
+                    <div id="monitorForecastSignals"></div>
                 </div>
             </div>
             <!-- ==================== RESEARCH PAGE ==================== -->
@@ -460,12 +449,12 @@
                 <div class="research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
                     <div class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
                         <h3 class="research-workbench-title font-semibold dark:text-white">AI报告写作工作台</h3>
-                        <p class="research-workbench-description text-xs text-secondary-500 mt-1">支持主题写作与智能写作两种模式</p>
+                        <p class="research-workbench-description text-xs text-secondary-500 mt-1">支持场景写作与智能写作两种模式</p>
                     </div>
                     <div class="p-5">
                         <div class="flex gap-1 mb-6 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit">
                             <button onclick="switchWriteMode(&#39;template&#39;)" id="btn-template" class="px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">
-                                <i class="fas fa-file-alt mr-2"></i>主题写作
+                                <i class="fas fa-file-alt mr-2"></i>场景写作
                             </button>
                             <button onclick="switchWriteMode(&#39;smart&#39;)" id="btn-smart" class="px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">
                                 <i class="fas fa-magic mr-2"></i>智能写作
@@ -513,7 +502,7 @@
                                         <div><label class="block text-sm font-medium mb-1 dark:text-white">标的/行业</label><input type="text" id="templateSubject" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代 / 新能源汽车"/></div>
                                     </div>
                                     <div class="mb-4"><label class="block text-sm font-medium mb-1 dark:text-white">核心要点（选填）</label><textarea id="templatePoints" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="输入关键数据、核心观点..."></textarea></div>
-                                    <button onclick="generateTemplateReport()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700"><i class="fas fa-magic mr-2"></i>按主题生成报告</button>
+                                    <button onclick="generateTemplateReport()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700"><i class="fas fa-magic mr-2"></i>按场景生成报告</button>
                                 </div>
                             </div>
                             <!-- 同行对标专属表单 -->
@@ -1226,25 +1215,14 @@ function showModal(type) {
         addMonitorTask: `
             <div class="p-6">
                 <h3 class="text-lg font-semibold mb-4 dark:text-white">新增监控任务</h3>
-                <!-- 会议纪要智能解析入口 -->
-                <div class="mb-5 p-4 bg-gradient-to-r from-primary-50 to-primary-100/50 dark:from-primary-900/20 dark:to-primary-900/10 border border-primary-200 dark:border-primary-800 rounded-xl">
-                    <div class="flex items-center gap-2 mb-2">
-                        <i class="fas fa-file-circle-check text-primary-600"></i>
-                        <p class="text-sm font-semibold text-primary-700 dark:text-primary-300">会议纪要智能解析</p>
-                        <span class="text-xs px-2 py-0.5 bg-primary-600 text-white rounded-full">推荐</span>
-                    </div>
-                    <p class="text-xs text-secondary-500 mb-3">上传会议纪要文件，AI 自动识别会议要点并解析出监控任务，回填至下方表单，确认后即可创建</p>
-                    <div id="minutesUploadBox" onclick="document.getElementById('minutesFileInput').click()" class="border-2 border-dashed border-primary-300 dark:border-primary-700 rounded-lg p-4 text-center cursor-pointer hover:border-primary-500 hover:bg-white/50 dark:hover:bg-secondary-800/50 transition">
-                        <i class="fas fa-cloud-upload-alt text-2xl text-primary-400 mb-1"></i>
-                        <p class="text-sm text-secondary-600 dark:text-secondary-300">点击或拖拽上传会议纪要</p>
-                        <p class="text-xs text-secondary-400 mt-1">支持 PDF、Word、TXT 格式</p>
-                    </div>
-                    <input type="file" id="minutesFileInput" accept=".pdf,.doc,.docx,.txt" class="hidden" onchange="parseMeetingMinutes(this)">
-                    <div id="minutesParseStatus" class="hidden mt-3"></div>
-                </div>
                 <div class="space-y-4">
                     <div><label class="block text-sm font-medium mb-1 dark:text-white">任务名称</label><input type="text" id="newTaskName" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：字节与 OpenAI 大模型动态监测"></div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">分析需求描述</label><textarea id="newTaskDesc" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-16 resize-none text-sm" placeholder="描述您的监测需求，系统将自动拆解生成监测方案..."></textarea></div>
+                    <div id="taskDescriptionField">
+                        <label for="newTaskDesc" class="block text-sm font-medium mb-1 dark:text-white">任务描述</label>
+                        <textarea id="newTaskDesc" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm" rows="3" placeholder="填写关注对象、监测事项和预警条件，也可从附件或会议纪要追加内容。"></textarea>
+                        <div id="taskDescriptionTools"></div>
+                        <p id="taskSaveStatus" class="text-xs text-secondary-500 mt-1" role="status"></p>
+                    </div>
                     <div><label class="block text-sm font-medium mb-1 dark:text-white">监控指标（可多选）</label>
                         <div class="grid grid-cols-2 gap-2" id="taskIndicatorGroup">
                             <label class="flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer"><input type="checkbox" value="股价" class="rounded text-primary-600"><span class="text-sm dark:text-white">股价</span></label>
@@ -1258,7 +1236,7 @@ function showModal(type) {
                     <div><label class="block text-sm font-medium mb-1 dark:text-white">监控标的 / 目标实体</label><input type="text" id="newTaskTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：OpenAI / 字节跳动 / 大模型行业"></div>
                     <div class="grid grid-cols-2 gap-3">
                         <div><label class="block text-sm font-medium mb-1 dark:text-white">推送频率</label>
-                            <select id="newTaskFreq" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select>
+                            <select id="newTaskFreq" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select>
                         </div>
                         <div><label class="block text-sm font-medium mb-1 dark:text-white">预警阈值</label><input type="text" id="newTaskThreshold" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：涨跌幅≥±5%"></div>
                     </div>
@@ -1625,71 +1603,6 @@ function saveMonitorTask() {
     setTimeout(() => alert(`监控任务「${name}」已创建成功！`), 300);
 }
 
-// 会议纪要智能解析 → 回填监控任务表单
-function parseMeetingMinutes(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const statusBox = document.getElementById('minutesParseStatus');
-    statusBox.classList.remove('hidden');
-    const steps = [
-        { icon: 'fa-file-arrow-up', text: `已接收文件「${file.name}」，正在提取文本内容...` },
-        { icon: 'fa-brain', text: 'AI 正在识别会议要点、涉及标的与关注指标...' },
-        { icon: 'fa-list-check', text: '正在拆解监控任务并生成监测方案...' },
-        { icon: 'fa-circle-check', text: '解析完成，已回填下方表单，请确认后创建任务' }
-    ];
-    let i = 0;
-    function renderStep() {
-        const isLast = i === steps.length - 1;
-        statusBox.innerHTML = `
-            <div class="flex items-center gap-2 text-sm ${isLast ? 'text-success-600 dark:text-success-400' : 'text-secondary-600 dark:text-secondary-300'}">
-                ${isLast
-                    ? '<i class="fas ' + steps[i].icon + '"></i>'
-                    : '<i class="fas fa-circle-notch fa-spin text-primary-500"></i>'}
-                <span>${steps[i].text}</span>
-            </div>
-            ${!isLast ? '<div class="w-full bg-secondary-200 dark:bg-secondary-700 rounded-full h-1.5 mt-2"><div class="bg-primary-500 h-1.5 rounded-full transition-all duration-500" style="width:' + ((i + 1) / steps.length * 100) + '%"></div></div>' : ''}
-        `;
-        if (!isLast) { i++; setTimeout(renderStep, 900); }
-        else backfillTaskForm();
-    }
-    renderStep();
-}
-
-function backfillTaskForm() {
-    // 模拟 AI 从会议纪要中解析出的监控任务要素
-    const parsed = {
-        name: '宁德时代固态电池产线进展动态监测',
-        desc: '根据调研纪要，宁德时代固态电池中试线已进入设备调试阶段，管理层预计2027年小批量量产。需持续监测其量产进度、技术路线变化、供应链配套及二级市场反应，及时预警超预期进展或延期风险。',
-        indicators: ['股价', '成交量', '政策舆情', '研报评级'],
-        target: '宁德时代(300750.SZ) / 固态电池产业链',
-        freq: '每日',
-        threshold: '涨跌幅≥±3% 或 单日成交量超均值2倍',
-        sources: ['财新网', '华尔街见闻', '证券时报', '证监会官网'],
-        tags: ['技术升级', '商业化落地'],
-        keywords: '宁德时代 固态电池 中试线 量产 硫化物 能量密度'
-    };
-    document.getElementById('newTaskName').value = parsed.name;
-    document.getElementById('newTaskDesc').value = parsed.desc;
-    document.getElementById('newTaskTarget').value = parsed.target;
-    document.getElementById('newTaskFreq').value = parsed.freq;
-    document.getElementById('newTaskThreshold').value = parsed.threshold;
-    document.getElementById('newTaskKeywords').value = parsed.keywords;
-    const checkGroup = (groupId, values) => {
-        document.querySelectorAll('#' + groupId + ' input[type="checkbox"]').forEach(cb => {
-            cb.checked = values.includes(cb.value);
-        });
-    };
-    checkGroup('taskIndicatorGroup', parsed.indicators);
-    checkGroup('taskSourceGroup', parsed.sources);
-    checkGroup('taskTagGroup', parsed.tags);
-    // 高亮提示已回填字段
-    ['newTaskName', 'newTaskDesc', 'newTaskTarget', 'newTaskThreshold', 'newTaskKeywords'].forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.add('ring-2', 'ring-success-400');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-success-400'), 2500);
-    });
-}
-
 // Write Mode Switch
 function switchWriteMode(mode) {
     currentWriteMode = mode;
@@ -1704,7 +1617,7 @@ function selectTemplate(type) {
     selectedTemplate = type;
     document.querySelectorAll('.template-card').forEach(c => c.classList.remove('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20'));
     event.currentTarget.classList.add('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/20');
-    // 同行对标主题使用专属表单，其余主题使用通用表单
+    // 同行对标场景使用专属表单，其余场景使用通用表单
     document.getElementById('template-form').classList.toggle('hidden', type === 'peer-benchmark');
     document.getElementById('benchmark-form').classList.toggle('hidden', type !== 'peer-benchmark');
     if (type !== 'peer-benchmark') document.getElementById('benchPeerDropdown').classList.add('hidden');
@@ -1712,7 +1625,7 @@ function selectTemplate(type) {
 function generateTemplateReport() {
     const title = document.getElementById('templateTitle').value;
     if (!title) { alert('请填写报告标题'); return; }
-    alert(`正在按主题生成报告...\n\n已自动拉取最新数据，预计需要 30 秒。`);
+    alert(`正在按场景生成报告...\n\n已自动拉取最新数据，预计需要 30 秒。`);
 }
 
 // 同行对标：对标公司下拉多选
@@ -2214,10 +2127,12 @@ function backToDueDiligence() {
 
 <script src="./assets/fflate.js"></script>
 <script src="./research.js"></script>
-<script src="./workflows.js"></script>
+<script src="./task-description.js?v=20261214-1"></script>
+<script src="./workflows.js?v=20261214-task-description"></script>
 <script src="./reader.js?v=20261214-analysis"></script>
 <script src="./app.js?v=20261214-r2"></script>
-<script src="./monitoring.js?v=20261214-1"></script>
-<script src="./research-analysis.js?v=20261214-1"></script>
+<script src="./monitoring.js?v=20261214-layout"></script>
+<script src="./monitoring-events.js?v=20261214-layout"></script>
+<script src="./research-analysis.js?v=20261214-flat-writing"></script>
 <script src="./data-governance.js?v=20261214-1"></script>
 </body></html>

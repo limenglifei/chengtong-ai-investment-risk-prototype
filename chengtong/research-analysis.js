@@ -47,6 +47,17 @@
         panel.append(summary, body);
         return [panel, body];
     }
+    function reportSection(key, title, explanation) {
+        const section = el('section', null, 'ra-panel ra-report-section');
+        section.id = key;
+        const heading = el('h3', title);
+        heading.id = key + '-title';
+        section.setAttribute('aria-labelledby', heading.id);
+        const body = el('div', null, 'ra-body');
+        body.append(note(explanation));
+        section.append(heading, body);
+        return [section, body];
+    }
     function table(headers, rows) {
         const out = el('table', null, 'ra-table');
         const head = out.createTHead().insertRow();
@@ -177,7 +188,7 @@
                 status.textContent = '已更新当前稿件的研报引用，可在编辑器修改并导出。';
             } else {
                 stagedEvidence = comparison.cloneNode(true);
-                status.textContent = '已选入下一篇稿件，完成主题写作或智能写作后可编辑引用。';
+                status.textContent = '已选入下一篇稿件，完成场景写作或智能写作后可编辑引用。';
             }
         }, true);
         result.replaceChildren(comparison, group(cite));
@@ -453,7 +464,7 @@
         const report = ddReports.find(item => title.textContent.includes(item.name));
         if (!report) return;
         const {controller, paths} = traceOwnership(report);
-        const [ownership, inside] = fold('ra-ownership', '关联方穿透与最终受益人线索', '示例资料按持股路径逐层相乘，同一自然人经不同路径持有的比例相加。控制协议、代持及未披露股东需另行核验。');
+        const [ownership, inside] = reportSection('ra-ownership', '关联方穿透与最终受益人线索', '示例资料按持股路径逐层相乘，同一自然人经不同路径持有的比例相加。控制协议、代持及未披露股东需另行核验。');
         const sums = new Map();
         let unknown = 0;
         for (const p of paths) {
@@ -478,7 +489,7 @@
         inside.append(group(field('路径筛选', only)), pathGrid);
         renderPaths();
 
-        const [tracking, trackingBody] = fold('ra-risk-tracking', '主体与实控人风险跟踪', '查询诉讼、执行、行政处罚和舆情线索。当前为本地示例档案，可演练新增事件和复核；天眼查等数据接口及后台自动采集待接入。');
+        const [tracking, trackingBody] = reportSection('ra-risk-tracking', '主体与实控人风险跟踪', '查询诉讼、执行、行政处罚和舆情线索。当前为本地示例档案，可演练新增事件和复核；天眼查等数据接口及后台自动采集待接入。');
         const storageKey = 'invest-dd-tracking-v1/' + report.code;
         const state = readRiskState(storageKey);
         const records = eventRegister(report, controller);

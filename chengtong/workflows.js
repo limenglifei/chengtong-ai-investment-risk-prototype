@@ -19,7 +19,7 @@
         } catch { return fallback; }
     }
     function save(key, rows) {
-        try { localStorage.setItem(storagePrefix + key, JSON.stringify(rows)); }
+        try { localStorage.setItem(storagePrefix + key, JSON.stringify(rows)); return true; }
         catch { alert('浏览器存储不可用，本次修改仅在当前页面有效。'); }
     }
     function button(label, action) {
@@ -130,7 +130,11 @@
             remove.onclick = () => {
                 if (!confirm('确定删除「' + record.name + '」？')) return;
                 items.splice(index, 1);
-                save(kind, items);
+                const persisted = save(kind, items);
+                if (!isRule && record.attachments?.length) {
+                    if (persisted) cleanAttachments(record.attachments.map(file => file.id));
+                    else items.splice(index, 0, record);
+                }
                 renderSettings(kind);
             };
             return row;
@@ -174,6 +178,58 @@
         renderSettings('rules');
         closeModal();
     };
+    // Files are kept separately from the small JSON task records.
+    function openAttachmentDatabase() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('ct-investment-task-attachments', 1);
+            request.onupgradeneeded = () => request.result.createObjectStore('files', {keyPath: 'id'});
+            request.onerror = () => reject(request.error);
+            request.onblocked = () => {
+                request.onsuccess = () => request.result.close();
+                reject(new Error('附件存储被其他标签页占用，请关闭旧页面后重试。'));
+            };
+            request.onsuccess = () => resolve(request.result);
+        });
+    }
+    async function attachmentTransaction(mode, operation) {
+        const db = await openAttachmentDatabase();
+        try {
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction('files', mode);
+                let request;
+                tx.oncomplete = () => resolve(request?.result);
+                tx.onabort = () => reject(tx.error || new Error('附件存储操作中断。'));
+                try { request = operation(tx.objectStore('files')); }
+                catch (error) { tx.abort(); reject(error); }
+            });
+        } finally { db.close(); }
+    }
+    window.taskAttachmentStore = {
+        async get(key) {
+            const entry = await attachmentTransaction('readonly', store => store.get(key));
+            if (!entry) throw new Error('当前浏览器中没有找到该附件原件。');
+            return entry;
+        }
+    };
+    async function storeFiles(files) {
+        if (!files.length) return;
+        await attachmentTransaction('readwrite', store => {
+            for (const {id, file, text} of files) store.put({id, file, text});
+        });
+    }
+    async function removeUnusedFiles(keys) {
+        if (!keys.length) return;
+        const used = new Set(load('monitors', monitors).flatMap(item => (item.attachments || []).map(file => file.id)));
+        const unused = keys.filter(key => !used.has(key));
+        if (!unused.length) return;
+        await attachmentTransaction('readwrite', store => {
+            for (const key of unused) store.delete(key);
+        });
+    }
+    function cleanAttachments(keys) {
+        removeUnusedFiles(keys).catch(() => console.warn('无法清理设备上已移除的任务附件。'));
+    }
+
     const monitorFields = {
         name: 'newTaskName', desc: 'newTaskDesc', target: 'newTaskTarget', freq: 'newTaskFreq',
         threshold: 'newTaskThreshold', keywords: 'newTaskKeywords', customSource: 'newTaskCustomSource'
@@ -184,40 +240,78 @@
         modal.querySelector('h3').textContent = '编辑监控任务';
         id('newTaskName').dataset.index = index;
         for (const [key, field] of Object.entries(monitorFields)) id(field).value = record[key] || '';
-        setChecks('taskIndicatorGroup', record.indicators);
-        setChecks('taskSourceGroup', record.sources);
-        setChecks('taskTagGroup', record.tags);
+        setChecks('taskIndicatorGroup', record.indicators || []);
+        setChecks('taskSourceGroup', record.sources || []);
+        setChecks('taskTagGroup', record.tags || []);
+        const field = id('taskDescriptionField');
+        window.taskDescriptionTools.mount(field);
+        window.taskDescriptionTools.restore(field, record.attachments || []);
     }
-    window.saveMonitorTask = function () {
+    window.saveMonitorTask = async function () {
+        const field = id('taskDescriptionField');
+        const editor = window.taskDescriptionTools;
+        if (!field || field.dataset.saving) return;
+        const status = id('taskSaveStatus');
+        if (editor.busy(field)) { status.textContent = '附件正在读取，请稍候再保存。'; return; }
         if (!must(id('newTaskName'), '请输入任务名称')) return;
         const idx = id('newTaskName').dataset.index;
-        const record = Object.fromEntries(Object.entries(monitorFields).map(([key, field]) => [key, value(field)]));
+        const original = idx === undefined ? null : monitors[idx];
+        const record = Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]));
+        record.freq ||= '实时';
         record.indicators = checks('taskIndicatorGroup');
         if (!record.indicators.length) { alert('请选择至少一项监控指标'); return; }
         record.sources = checks('taskSourceGroup');
         record.tags = checks('taskTagGroup');
-        record.enabled = monitors[idx]?.enabled ?? true;
-        if (idx === undefined) monitors.push(record); else monitors[idx] = record;
-        save('monitors', monitors);
+        record.enabled = original?.enabled ?? true;
+        const pending = editor.pending(field);
+        const retained = new Set(editor.retained(field));
+        const previous = original?.attachments || [];
+        record.attachments = previous.filter(item => retained.has(item.id)).concat(
+            pending.map(({id, name, type, size}) => ({id, name, type, size}))
+        );
+        field.dataset.saving = 'true';
+        const form = field.closest('.p-6');
+        form.inert = true;
+        try {
+            if (pending.length) {
+                status.textContent = '正在保存附件和任务…';
+                await storeFiles(pending);
+            }
+            if (!field.isConnected || id('modalOverlay').classList.contains('hidden')) {
+                cleanAttachments(pending.map(file => file.id)); return;
+            }
+            const next = load('monitors', monitors).slice();
+            if (original) {
+                const equal = item => JSON.stringify(item) === JSON.stringify(original);
+                const pos = next[idx] && equal(next[idx]) ? Number(idx) : next.findIndex(equal);
+                if (pos < 0) throw new Error('任务已在其他窗口变更，请重新打开后再保存。');
+                next[pos] = record;
+            } else next.push(record);
+            localStorage.setItem(storagePrefix + 'monitors', JSON.stringify(next));
+            monitors.splice(0, monitors.length, ...next);
+            cleanAttachments(previous.filter(file => !retained.has(file.id)).map(file => file.id));
+        } catch (error) {
+            cleanAttachments(pending.map(file => file.id));
+            status.textContent = error.name === 'QuotaExceededError'
+                ? '浏览器存储空间不足，请移除部分附件或缩短描述后重试。'
+                : '任务未保存。' + (error.message || '请检查浏览器存储后重试。');
+            return;
+        } finally {
+            form.inert = false;
+            delete field.dataset.saving;
+        }
         renderSettings('monitors');
-        details('监控方案已保存', [['任务名称', record.name], ['监控指标', record.indicators.join('、')], ['推送频率', record.freq],
-            ['监控标的', record.target], ['预警阈值', record.threshold]], '可在「系统设置 → 监控任务」中修改。当前方案保存在本浏览器。');
-    };
-    window.parseMeetingMinutes = function (input) {
-        const file = input.files?.[0];
-        if (!file) return;
-        if (!/\.(pdf|docx?|txt)$/i.test(file.name)) { alert('请选择 PDF、Word 或 TXT 文件'); return; }
-        backfillTaskForm();
-        const status = id('minutesParseStatus');
-        status.classList.remove('hidden');
-        status.textContent = '已选择「' + file.name + '」。下方已填入会议纪要示例方案，请核对并编辑。';
+        const facts = [['任务名称', record.name], ['监控指标', record.indicators.join('、')], ['推送频率', record.freq],
+            ['监控标的', record.target], ['预警阈值', record.threshold]];
+        if (record.attachments.length) facts.push(['描述附件', record.attachments.map(file => file.name).join('、')]);
+        details('监控方案已保存', facts, '可在「系统设置 → 监控任务」中修改。当前任务及附件保存在本浏览器。');
     };
     renderSettings('rules');
     renderSettings('monitors');
 
     const exits = load('exits', []);
     const exitGrid = document.querySelector('#page-monitoring button[onclick*="addExitTask"]').parentElement.nextElementSibling;
-    const stockTable = document.querySelector('#page-monitoring table');
+    const stockTable = document.querySelector('#monitorHoldingsCard table');
     for (const row of stockTable.tBodies[0].rows) {
         const [name, code] = all('p', row.cells[0]).map(el => el.textContent);
         row.querySelector('button').onclick = () => details(name + ' · 持仓异动详情', [
@@ -481,13 +575,8 @@
     };
     const fixModal = () => {
         if (id('complianceFormatHint') && !id('workflowComplianceFile')) wireComplianceUpload();
-        if (id('minutesUploadBox')) {
-            const box = id('minutesUploadBox'), input = id('minutesFileInput');
-            enableDrop(box, files => { input.files = files; parseMeetingMinutes(input); });
-            const subtitle = box.previousElementSibling;
-            subtitle.textContent = '选择会议纪要可载入示例监控方案，确认各项参数后保存到本浏览器。';
-            asClickable(box, () => input.click());
-        }
+        const descriptionField = id('taskDescriptionField');
+        if (descriptionField) window.taskDescriptionTools.mount(descriptionField);
         if (modal.querySelector('h3')?.textContent === '新建退出提醒任务') {
             const submit = all('button', modal).find(el => el.textContent.trim() === '保存任务');
             if (submit) submit.onclick = saveExit;

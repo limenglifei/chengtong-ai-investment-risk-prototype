@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const page = document.getElementById('page-monitoring');
-  if (!page || document.getElementById('monitorWorkbench')) return;
-  const holdings = Array.from(page.querySelectorAll('table:first-of-type tbody tr')).map(tr => {
+  if (!page || document.getElementById('monitorIndicatorDetail')) return;
+  const holdings = Array.from(page.querySelectorAll('#monitorHoldingsCard table:first-of-type tbody tr')).map(tr => {
     const cells = tr.cells;
     if (!cells[0] || !cells[1]) return null;
     const parts = cells[0].querySelectorAll('p');
@@ -10,10 +10,9 @@
     const name = parts[0]?.textContent.trim();
     return name && price && /^\d{6}/.test(parts[1]?.textContent.trim() || '') ? { name, code: parts[1].textContent.trim(), price } : null;
   }).filter(Boolean);
-  const groups = {macro:'宏观预期差', liquidity:'资金与汇率', global:'全球传导', market:'指数与持仓', forecast:'机构预测跟踪'};
   const scenarios = {base:'基准样本', up:'上行情景', down:'下行情景', edgeUp:'正向边界', edgeDown:'负向边界'};
   const dates = ['12-08','12-09','12-10','12-11'];
-  let group = 'macro', scenario = 'base', selected = '', onlyAlerts = false, stockMode = 'total';
+  let scenario = 'base', stockMode = 'total';
   const scenarioIndex = () => Object.keys(scenarios).indexOf(scenario);
   const choose = (...values) => values[scenarioIndex()];
   const fmt = (v, d=2) => Number(v).toFixed(d);
@@ -107,55 +106,163 @@
   const control = (label, attr, val, cls) => {
     const el=node('button',label,cls); el.type='button'; el.setAttribute(attr,val); return el;
   };
-  const root=node('section',undefined,'mw');
-  root.id='monitorWorkbench'; root.setAttribute('aria-label','多维监测工作台');
-  root.innerHTML='<header class="mw-head"><div><div class="mw-eyebrow">监测工作台</div><h3>指标与预警</h3><p>演示数据 · 样本观察日 2026-12-11</p></div><label class="mw-scenario">数据情景<select id="mwScenario"></select></label></header><nav class="mw-tabs" aria-label="选择监测维度"></nav><div class="mw-content"><div class="mw-tools"><h4 id="mwSummary" aria-live="polite"></h4><label class="mw-toggle"><input id="mwOnlyAlerts" type="checkbox">仅看预警</label></div><div id="mwMarketOptions" hidden><label>持仓预警口径 <select id="mwStockMode"><option value="total">三日累计</option><option value="each">连续三日同向、每日均超阈值</option></select></label></div><div id="mwLedger"></div><section id="mwDetail" hidden tabindex="-1" aria-label="指标依据"></section></div>';
-  page.firstElementChild.after(root);
-  const legacy=node('p','行情与持仓快照 · 独立演示样本','mw-legacy');
-  root.after(legacy);
-  for (const [key,title] of Object.entries(scenarios)) byId('mwScenario').add(new Option(title,key));
-  for (const [key,title] of Object.entries(groups)) root.querySelector('nav').append(control(title,'data-mw-group',key,'mw-tab'));
-  const status = m => node('span',m.alert?'预警':'正常','mw-status '+(m.alert?'mw-risk':'mw-ok'));
-  function grid(headers,rows) {
-    const frame=node('div',undefined,'mw-scroll'),table=node('table',undefined,'mw-table'), head=table.createTHead().insertRow(), body=table.createTBody();
-    for(const label of headers) { const th=node('th',label); th.scope='col'; head.append(th); }
-    for(const row of rows){const tr=body.insertRow(); for(const cell of row){const td=tr.insertCell(); if(cell instanceof Node)td.append(cell);else td.textContent=cell;}}
-    frame.append(table);return frame;
+  const modules = [
+    {host: 'monitorMacroSignals', key: 'macro'},
+    {host: 'monitorLiquiditySignals', key: 'liquidity'},
+    {host: 'monitorMarketSignals', key: 'market', fold: '指数与持仓预警规则'},
+    {host: 'monitorGlobalSignals', key: 'global', fold: '全球利率与商品传导'},
+    {host: 'monitorForecastSignals', key: 'forecast', fold: '机构预测与退出复核'}
+  ];
+  const statusText = metric => metric.snapshot ? '快照' : metric.alert ? '预警' : '正常';
+  const status = metric => node('span',statusText(metric),'mw-status '+(metric.snapshot ? 'mw-neutral' : metric.alert ? 'mw-risk' : 'mw-ok'));
+  const cpi = {
+    id: 'cpi', title: 'CPI 同比', indicator: 'CPI', value: '0.8%', reference: '原有示例快照',
+    snapshot: true, fields: [['指标口径','居民消费价格指数同比变化。'],['数据说明','示例快照未标注统计期、市场预期及历史差值。']],
+    rule: '本条快照未设置预警阈值。'
+  };
+  function measurements(key) {
+    const metrics = models[key]();
+    if (key === 'macro') metrics.splice(1,0,cpi);
+    return metrics;
   }
-  function renderDetail(m) {
-    const box=byId('mwDetail');
-    box.replaceChildren();
-    box.hidden=!m;
-    if(!m)return;
-    const head=node('div',undefined,'mw-detailhead'),name=node('div',undefined,'mw-detailname'), actions=node('div',undefined,'mw-actions');
-    name.append(node('h4',m.title+' · 预警依据'),status(m));
-    head.append(name,control('收起依据','data-mw-close','','mw-link'));box.append(head);
+  function grid(headers,rows) {
+    const frame=node('div',undefined,'mw-scroll'), table=node('table',undefined,'mw-table');
+    const head=table.createTHead().insertRow(), body=table.createTBody();
+    for(const label of headers) {const th=node('th',label);th.scope='col';head.append(th);}
+    for(const row of rows) {
+      const tr=body.insertRow();
+      for(const cell of row) {
+        const td=tr.insertCell();
+        if(cell instanceof Node)td.append(cell);else td.textContent=cell;
+      }
+    }
+    frame.append(table);
+    return frame;
+  }
+  // The same dialog works from each business card while keeping the underlying page compact.
+  const dialog = node('dialog',undefined,'mw mw-dialog');
+  dialog.id='monitorIndicatorDetail';
+  dialog.setAttribute('aria-labelledby','monitorIndicatorTitle');
+  const detailBox = node('div',undefined,'mw-dialog-body');
+  dialog.append(detailBox);
+  page.append(dialog);
+  let activeModule=null, activeMetric=null;
+  function openDetail(group, metric) {
+    activeModule=group;activeMetric=metric;
+    const head=node('header',undefined,'mw-detailhead'), title=node('h4',metric.title,'mw-title');
+    title.id='monitorIndicatorTitle';
+    const badge=node('div',undefined,'mw-detailname');
+    badge.append(title,status(metric));
+    const close=control('关闭','data-mw-close','','mw-link');
+    head.append(badge,close);
     const terms=node('dl',undefined,'mw-terms');
-    for(const [key,val] of [['判定规则',m.rule],...m.fields]) {
+    for(const [key,val] of [['判定规则',metric.rule],...metric.fields]) {
       const pair=node('div');pair.append(node('dt',key),node('dd',val));terms.append(pair);
     }
-    box.append(terms);
-    if(m.exposures)box.append(node('h5','被投项目敞口与折算敏感性（示例）'),grid(['模拟项目','回款（万美元）','采购（万美元）','债务（万美元）','净敞口（万美元）','折算影响（万元人民币）'],m.exposures));
-    if(m.forecast) {box.append(node('h5','同机构预测修订记录'),grid(['记录日期','机构','预测财年','EPS（元/股）','目标价（元）','评级'],m.forecast));}
-    actions.append(control('配置监控任务','data-mw-task',m.id,'mw-primary'));
-    if(m.forecast)actions.append(control('登记退出复核提醒','data-mw-exit',m.id,'mw-secondary'));
-    box.append(actions);
+    detailBox.replaceChildren(head,node('p',(metric.snapshot?'指标快照':'示例数据 · 2026-12-11 · '+scenarios[scenario]),'mw-byline'),terms);
+    if(metric.exposures) detailBox.append(node('h5','项目外币敞口与折算影响（示例）'),grid(['模拟项目','回款（万美元）','采购（万美元）','债务（万美元）','净敞口（万美元）','折算影响（万元人民币）'],metric.exposures));
+    if(metric.forecast) detailBox.append(node('h5','同机构预测修订记录'),grid(['记录日期','机构','预测财年','EPS（元/股）','目标价（元）','评级'],metric.forecast));
+    const actions=node('div',undefined,'mw-actions');
+    actions.append(control('配置监控任务','data-mw-task',metric.id,'mw-primary'));
+    if(metric.forecast)actions.append(control('登记退出复核提醒','data-mw-exit',metric.id,'mw-secondary'));
+    detailBox.append(actions);
+    dialog.showModal();
+    detailBox.scrollTop=0;
+    close.focus({preventScroll:true});
   }
-  function render() {
-    const all=models[group](),visible=onlyAlerts?all.filter(m=>m.alert):all;
-    for(const btn of root.querySelectorAll('[data-mw-group]'))btn.setAttribute('aria-pressed',String(btn.dataset.mwGroup===group));
-    byId('mwSummary').textContent=groups[group]+' · '+all.length+' 项 / '+all.filter(m=>m.alert).length+' 项预警';
-    byId('mwMarketOptions').hidden=group!=='market';
-    const rows=visible.map(m=>{
-      const label=node('div',undefined,'mw-indicator');label.append(node('strong',m.title),node('small',m.indicator));
-      const btn=control(m.id===selected?'收起依据':'查看依据','data-mw-open',m.id,'mw-link');
-      btn.setAttribute('aria-expanded',String(selected===m.id));btn.setAttribute('aria-controls','mwDetail');
-      return [label,m.value,m.reference,status(m),btn];
+  dialog.addEventListener('click',event=>{
+    if(event.target===dialog){dialog.close();return;}
+    const btn=event.target.closest('button');
+    if(!btn)return;
+    if(btn.hasAttribute('data-mw-close'))dialog.close();
+    else if(activeMetric && btn.hasAttribute('data-mw-task')){
+      dialog.close();
+      configure(activeMetric,activeModule);
+    } else if(activeMetric?.forecast && btn.hasAttribute('data-mw-exit')){
+      dialog.close();
+      exitReminder(activeMetric);
+    }
+  });
+  function metricButtons(metrics) {
+    const list=node('div',undefined,'mw-cards');
+    for(const metric of metrics){
+      const btn=control('','data-mw-open',metric.id,'mw-metric');
+      btn.setAttribute('aria-haspopup','dialog');
+      btn.setAttribute('aria-controls',dialog.id);
+      btn.setAttribute('aria-label',metric.title+'，'+metric.value+'，'+statusText(metric)+'，查看依据');
+      const label=node('span',metric.title,'mw-metric-name');
+      const chevron=node('i',undefined,'fas fa-chevron-right mw-chevron');
+      chevron.setAttribute('aria-hidden','true');label.append(chevron);
+      const reading=node('span',undefined,'mw-reading');
+      reading.append(node('strong',metric.value),status(metric));
+      btn.append(label,reading,node('small',metric.reference,'mw-reference'));
+      list.append(btn);
+    }
+    return list;
+  }
+  function metricTable(metrics) {
+    const rows=metrics.map(m=>{
+      const btn=control('查看依据','data-mw-open',m.id,'mw-link');
+      btn.setAttribute('aria-haspopup','dialog');
+      btn.setAttribute('aria-controls',dialog.id);
+      btn.setAttribute('aria-label','查看'+m.title+'的依据');
+      return [m.title,m.value,m.reference,status(m),btn];
     });
-    byId('mwLedger').replaceChildren(rows.length?grid(['监测项','观测值','对照口径 / 变化','状态','操作'],rows):node('p','当前情景下，本维度没有触发预警的指标。','mw-empty'));
-    if(!visible.some(m=>m.id===selected))selected='';
-    renderDetail(visible.find(m=>m.id===selected));
+    return grid(['监测项','观测值','对照口径 / 变化','状态','操作'],rows);
   }
+  function selectControl(label,options,attr){
+    const wrap=node('label',undefined,'mw-control');
+    const select=node('select');select.setAttribute(attr,'');
+    for(const [key,text] of Object.entries(options))select.add(new Option(text,key));
+    wrap.append(node('span',label),select);
+    return wrap;
+  }
+  const panels = [];
+  function mount(config) {
+    const host=byId(config.host);
+    if(!host)return;
+    const key=config.key;
+    host.classList.add('mw','mw-module');
+    const body=node('div',undefined,'mw-body');
+    if(config.fold) {
+      const fold=node('details',undefined,'mw-fold'), summary=node('summary',config.fold);
+      fold.append(summary,body);host.append(fold);
+    } else host.append(body);
+    const tools=node('div',undefined,'mw-tools');
+    const scenarioControl=selectControl('示例情景',scenarios,'data-mw-scenario');
+    const alertLabel=node('label',undefined,'mw-toggle'), alertInput=node('input');
+    alertInput.type='checkbox';alertInput.setAttribute('data-mw-alerts','');
+    alertLabel.append(alertInput,'仅预警');
+    tools.append(scenarioControl,alertLabel);
+    if(key==='market')tools.append(selectControl('持仓口径',{total:'三日累计',each:'连续三日每日同向超限'},'data-mw-stock-mode'));
+    const ledger=node('div',undefined,'mw-ledger'); ledger.setAttribute('data-mw-ledger',key);
+    body.append(tools,ledger);
+    const scenarioPicker=scenarioControl.querySelector('select');
+    function render() {
+      const all=measurements(key), metrics=alertInput.checked?all.filter(m=>m.alert):all;
+      scenarioPicker.value=scenario;
+      ledger.replaceChildren(metrics.length ? (config.fold ? metricTable(metrics) : metricButtons(metrics)) : node('p','当前情景没有触发预警的指标。','mw-empty'));
+    }
+    host.addEventListener('change',event=>{
+      if(event.target===scenarioPicker){
+        scenario=scenarioPicker.value;
+        for(const panel of panels)panel();
+      } else {
+        if(event.target.hasAttribute('data-mw-stock-mode'))stockMode=event.target.value;
+        render();
+      }
+    });
+    host.addEventListener('click',event=>{
+      const btn=event.target.closest('[data-mw-open]');
+      if(!btn)return;
+      const m=measurements(key).find(metric=>metric.id===btn.dataset.mwOpen);
+      if(m)openDetail(key,m);
+    });
+    panels.push(render);
+    render();
+  }
+
+
   const originalModal=window.showModal;
   function catalog() {
     const container=byId('taskIndicatorGroup');
@@ -167,7 +274,7 @@
       const caption=node('label',undefined,'flex items-center gap-2 p-2 border border-secondary-200 dark:border-secondary-600 rounded-lg cursor-pointer');
       caption.append(input,node('span',label,'text-sm dark:text-white'));container.append(caption);values.add(label);
     };
-    for(const get of Object.values(models))for(const m of get())add(m.indicator);
+    for(const key of Object.keys(models))for(const m of measurements(key))add(m.indicator);
     // Preserve previously saved indicator names when an older task is reopened.
     for(const label of document.querySelectorAll('#setting-monitor-tasks tbody td:nth-child(2) span'))add(label.textContent.trim());
   }
@@ -176,15 +283,15 @@
     if(kind==='addMonitorTask')catalog();
     return result;
   };
-  function configure(m) {
+  function configure(m,group) {
     window.showModal('addMonitorTask');
     const inputs=byId('taskIndicatorGroup')?.querySelectorAll('input');
     if(!inputs)return;
     for(const input of inputs)input.checked=input.value===m.indicator;
     byId('newTaskName').value=m.title+'监测';
     byId('newTaskTarget').value=m.target||m.title;
-    byId('newTaskThreshold').value=m.rule;
-    byId('newTaskDesc').value='来自指标工作台的示例规则。数据情景：'+scenarios[scenario]+'。';
+    byId('newTaskThreshold').value=m.snapshot?'':m.rule;
+    byId('newTaskDesc').value='智能监测示例规则，情景为'+scenarios[scenario]+'。';
     byId('newTaskFreq').value=group==='macro'?'每周':'每日';
   }
   function exitReminder(m) {
@@ -194,27 +301,5 @@
     if(type && Array.from(type.options).some(o=>o.value==='自定义'))type.value='自定义';
     if(note)note.value='退出复核（示例情景）：'+m.title+'；'+m.fields[1][1]+'；评级 '+m.fields[2][1]+'。请核实持仓、估值和退出安排。';
   }
-  root.addEventListener('change',e=>{
-    if(e.target.id==='mwScenario')scenario=e.target.value;
-    else if(e.target.id==='mwOnlyAlerts')onlyAlerts=e.target.checked;
-    else if(e.target.id==='mwStockMode')stockMode=e.target.value;
-    else return;
-    render();
-  });
-  root.addEventListener('click',e=>{
-    const button=e.target.closest('button');if(!button)return;
-    if(button.hasAttribute('data-mw-group')){group=button.dataset.mwGroup;selected='';render();return;}
-    if(button.hasAttribute('data-mw-open')||button.hasAttribute('data-mw-close')) {
-      const old=selected,id=button.dataset.mwOpen;
-      selected=id && id!==old?id:'';
-      render();
-      const focus=selected?byId('mwDetail'):root.querySelector('[data-mw-open="'+old+'"]');
-      if(focus){focus.focus({preventScroll:true});focus.scrollIntoView({block:'nearest'});}
-      return;
-    }
-    const m=models[group]().find(x=>x.id===selected); if(!m)return;
-    if(button.hasAttribute('data-mw-task'))configure(m);
-    if(button.hasAttribute('data-mw-exit')&&m.forecast)exitReminder(m);
-  });
-  render();
+  modules.forEach(mount);
 })();

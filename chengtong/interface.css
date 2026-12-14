@@ -32,3 +32,66 @@
     line-height: 1rem;
     font-weight: 400;
 }
+
+/* Monitoring overview and layout */
+#page-monitoring {
+    --monitor-stroke: #dde5ef;
+    --monitor-ink: #1d2f47;
+    --monitor-muted: #586a80;
+    --monitor-sheet: #fff;
+    --monitor-blue: #3167b3;
+}
+.dark #page-monitoring {
+    --monitor-stroke: #39495e;
+    --monitor-ink: #edf3fa;
+    --monitor-muted: #acc1d5;
+    --monitor-sheet: #1e293b;
+    --monitor-blue: #83b6ff;
+}
+.monitor-page-head { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.monitor-page-head h2 { color:var(--monitor-ink); font-size:clamp(22px,2vw,27px); line-height:1.25; letter-spacing:-.02em; }
+.monitor-page-head p { color:var(--monitor-muted); }
+.monitor-page-head button { flex:none; }
+.monitor-quotes { display:flex; align-items:center; gap:0; padding:13px 18px; margin-bottom:18px; background:var(--monitor-sheet); border:1px solid var(--monitor-stroke); border-radius:12px; }
+.monitor-quotes-caption { display:flex; align-items:center; gap:9px; padding-right:20px; }
+.monitor-quotes-caption i { color:var(--monitor-blue); font-size:15px; }
+.monitor-quotes-caption h3 { white-space:nowrap; color:var(--monitor-ink); font-size:13px; font-weight:650; }
+.monitor-quotes-caption p { color:var(--monitor-muted); font-size:11px; line-height:1.6; }
+.monitor-quote-list { flex:1; min-width:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.monitor-quote { min-width:0; padding-inline:clamp(8px,1.55vw,26px); border-inline-start:1px solid var(--monitor-stroke); }
+.monitor-quote dt { font-size:12px; color:var(--monitor-muted); }
+.monitor-quote dd { display:flex; align-items:baseline; gap:3px 8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; }
+.monitor-quote strong { font-size:18px; font-weight:650; line-height:1.35; letter-spacing:-.025em; color:var(--monitor-ink); }
+.monitor-quote dd span { font-size:12px; white-space:nowrap; font-weight:550; }
+.quote-up { color:#16704f; } .quote-down { color:#ad403b; } .quote-steady { color:var(--monitor-muted); }
+.dark .quote-up { color:#82d8b7; } .dark .quote-down { color:#ffaaa4; }
+#monitorEventsCard { border-color:var(--monitor-stroke); border-top:3px solid var(--monitor-blue); box-shadow:0 2px 8px rgba(38,63,92,.05); margin-bottom:20px; }
+.monitor-analysis-grid { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(300px,1fr); align-items:start; gap:18px; margin-bottom:20px; }
+.monitor-side-stack { min-width:0; display:grid; gap:16px; }
+#monitorHoldingsCard, #monitorMacroCard, #monitorFundingCard, #monitorExitCard { min-width:0; border-color:var(--monitor-stroke); }
+#monitorHoldingsCard h3, #monitorMacroCard h3, #monitorFundingCard h3, #monitorExitCard h3 { font-size:17px; font-weight:650; line-height:1.4; color:var(--monitor-ink); }
+.monitor-stocks th, .monitor-stocks td { white-space:nowrap; }
+.monitor-stocks { font-variant-numeric:tabular-nums; }
+@media (max-width:1180px) and (min-width:901px) {
+    .monitor-stocks td, .monitor-stocks th { padding-inline:8px; }
+    .monitor-analysis-grid { grid-template-columns:minmax(0,1.65fr) minmax(263px,1fr); gap:14px; }
+}
+@media (max-width:900px) {
+    .monitor-analysis-grid { grid-template-columns:minmax(0,1fr); }
+    .monitor-quote { padding-inline:9px; }
+}
+@media (max-width:660px) {
+    .monitor-quotes { padding:10px 13px; display:block; margin-bottom:14px; }
+    .monitor-quotes-caption { gap:7px; padding:0 0 7px; border-bottom:1px solid var(--monitor-stroke); }
+    .monitor-quotes-caption i { font-size:13px; }
+    .monitor-quotes-caption div { display:flex; gap:9px; align-items:baseline; }
+    .monitor-quote-list { margin-top:8px; grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:7px; }
+    .monitor-quote { padding-inline:12px 0; }
+    .monitor-quote:nth-child(odd) { padding-left:0; border:0; }
+    .monitor-quote strong { font-size:16px; }
+    .monitor-page-head { margin-bottom:12px; }
+    #monitorEventsCard, #monitorHoldingsCard, #monitorMacroCard, #monitorFundingCard, #monitorExitCard { padding:14px; }
+    .monitor-stocks th, .monitor-stocks td { padding:8px 4px; }
+    .monitor-stocks :is(th,td):nth-child(2), .monitor-stocks :is(th,td):nth-child(4) { display:none; }
+    .monitor-stocks td:first-child .w-8 { display:none; }
+}
