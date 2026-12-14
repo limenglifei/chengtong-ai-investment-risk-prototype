@@ -475,7 +475,7 @@
         const blocks=imported?.blocks||chunks(text);
         result={mode,title:imported?.title||text.split('\n')[0].slice(0,60),blocks,groups:extract(blocks,currentDimensions())};
         try {sessionStorage.setItem(key,JSON.stringify(result));} catch {try{sessionStorage.removeItem(key);}catch{}}
-        window.navigateApp('reader/result');
+        window.navigateApp('research/reader/result');
     };
     const detail=el('page-readerResult');
     window.renderReaderResult = function() {
@@ -486,7 +486,7 @@
     };
     detail.onclick = e => {
         const b=e.target.closest('button');if(!b)return;
-        if(b.hasAttribute('data-return')) window.navigateApp('reader');
+        if(b.hasAttribute('data-return')) window.navigateApp('research/reader');
         if(b.hasAttribute('data-source')) {
             detail.querySelector('.rd-highlight')?.classList.remove('rd-highlight');
             const target=el('rd-source-'+b.dataset.source);target.classList.add('rd-highlight');target.scrollIntoView({block:'nearest'});el('rdSourceBody').focus({preventScroll:true});

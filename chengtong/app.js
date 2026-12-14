@@ -35,10 +35,30 @@ function escapeMarkup(value) {
     function parent(next) {
         if (history.state?.from === next) history.back(); else go(next,true);
     }
+    const writingTab = document.querySelector('[data-research-view="writing"]');
+    const readerTab = document.querySelector('[data-research-view="reader"]');
+    function showResearch(detail, subpage) {
+        const reading = detail === 'reader';
+        if (reading && readerTab.hidden) return go('research', true);
+        if (!reading && writingTab.hidden) return go('research/reader', true);
+        const showingResult = reading && subpage === 'result';
+        if (showingResult && !window.renderReaderResult()) return go('research/reader', true);
+        id('research-writing').hidden = reading;
+        id('page-reader').hidden = !reading || showingResult;
+        id('page-readerResult').hidden = !showingResult;
+        const activeTab = reading ? readerTab : writingTab;
+        for (const tab of [writingTab, readerTab]) {
+            if (tab === activeTab) tab.setAttribute('aria-current', 'page');
+            else tab.removeAttribute('aria-current');
+        }
+        return showingResult ? '伴读结果' : activeTab.textContent.trim();
+    }
     function render() {
-        const [page,detail,extra] = path().split('/');
+        const route = path();
+        if (route === 'reader' || route === 'reader/result') return go('research/' + route, true);
+        const [page,detail,extra] = route.split('/');
         const active = links.find(link=>link.dataset.page===page && link.style.display!=='none');
-        if (!active || extra!==undefined) {
+        if (!active || (extra!==undefined && route!=='research/reader/result')) {
             const first = links.find(link=>link.style.display!=='none');
             if (!first) return;
             go(!active?first.dataset.page:page,true); return;
@@ -52,12 +72,20 @@ function escapeMarkup(value) {
             if (selected) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
             a.title=menuTitle[a.dataset.page];
         });
+        const dimensionDialog = id('rdDimensionDialog');
+        if (dimensionDialog?.open && route !== 'research/reader') dimensionDialog.close();
         if (currentPage==='office' && page!=='office') window.OfficeWorkspace.leave();
         currentPage=page;
         document.querySelectorAll('.page-content').forEach(p=>p.classList.toggle('hidden',p.id!=='page-'+page));
         id('pageTitle').textContent=menuTitle[page];
         id('contentArea').scrollTop=0;
-        if(page==='office') {
+        if(page==='research') {
+            if(detail!==undefined && detail!=='reader') return go('research',true);
+            const title = showResearch(detail,extra);
+            if(!title) return;
+            document.title=title+' · 投研赋能 · 诚通深改投研风控平台';
+            return;
+        } else if(page==='office') {
             if(!window.OfficeWorkspace.render(detail||'mail')) return go('office',true);
         } else if(page==='settings') {
             if(detail && !tabs.includes(detail)) return go(page,true);
@@ -65,9 +93,7 @@ function escapeMarkup(value) {
         } else if(detail!==undefined) {
             if(page==='compliance' && /^\d+$/.test(detail) && fileReports[+detail]) drawAnnotation(+detail);
             else if(page==='dueDiligence' && /^\d+$/.test(detail) && ddReports[+detail]) drawDiligence(+detail);
-            else if(page==='reader' && detail==='result' && window.renderReaderResult()) {
-                id('page-reader').classList.add('hidden');id('page-readerResult').classList.remove('hidden');id('pageTitle').textContent='伴读结果';
-            } else if(page==='knowledgeBase' && window.openAssetDetail(detail)) {id('pageTitle').textContent='知识资产详情';}
+            else if(page==='knowledgeBase' && window.openAssetDetail(detail)) {id('pageTitle').textContent='知识资产详情';}
             else return go(page,true);
         }
         document.title=id('pageTitle').textContent+' · 诚通深改投研风控平台';

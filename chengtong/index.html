@@ -4,7 +4,7 @@
     <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
-    <link rel="stylesheet" href="./interface.css">
+    <link rel="stylesheet" href="./interface.css?v=20261214-research">
     <link rel="stylesheet" href="./reader-settings.css">
     <link rel="stylesheet" href="./office.css">
     <style>
@@ -111,10 +111,6 @@
             <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="research" href="#/research">
                 <i class="fas fa-flask w-5 text-center"></i>
                 <span class="sidebar-text">投研赋能</span>
-            </a>
-            <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="reader" href="#/reader">
-                <i class="fas fa-book-open-reader w-5 text-center"></i>
-                <span class="sidebar-text">AI 伴读</span>
             </a>
             <a class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-secondary-600 dark:text-secondary-300" data-page="dueDiligence" href="#/dueDiligence">
                 <i class="fas fa-building-shield w-5 text-center"></i>
@@ -454,11 +450,15 @@
                 <div class="flex justify-between items-center mb-6">
                     <div>
                         <h2 class="text-xl font-bold dark:text-white">投研赋能</h2>
-                        <p class="text-sm text-secondary-500 mt-1">AI辅助报告撰写、财务分析、同业对标、项目跟踪</p>
+                        <p class="text-sm text-secondary-500 mt-1">报告写作、财务分析、同业对标与材料要点提取</p>
                     </div>
                 </div>
 
-                <!-- AI写作工作台 -->
+                <nav class="research-nav" aria-label="投研赋能工具">
+                    <a data-research-view="writing" href="#/research" aria-controls="research-writing" aria-current="page"><i class="fas fa-pen-nib" aria-hidden="true"></i>AI 写作</a>
+                    <a data-research-view="reader" href="#/research/reader" aria-controls="page-reader page-readerResult"><i class="fas fa-book-open-reader" aria-hidden="true"></i>AI 伴读</a>
+                </nav>
+                <section id="research-writing" aria-label="AI 写作">
                 <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
                     <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
                         <h3 class="font-semibold dark:text-white">AI报告写作工作台</h3>
@@ -666,6 +666,9 @@
                     </div>
                 </div>
 
+                </section>
+                <section id="page-reader" aria-label="AI 伴读" hidden></section>
+                <section id="page-readerResult" aria-label="伴读结果" hidden></section>
             </div>
 
             <!-- ==================== DUE DILIGENCE PAGE ==================== -->
@@ -770,10 +773,7 @@
                 <div id="ddReportBody"></div>
             </div>
 
-            <!-- AI 伴读 -->
-            <section id="page-reader" class="page-content hidden fade-in"></section>
             <section id="page-office" class="page-content hidden fade-in"></section>
-            <section id="page-readerResult" class="page-content hidden fade-in"></section>
 
             <!-- ==================== KNOWLEDGE BASE PAGE ==================== -->
             <div id="page-knowledgeBase" class="page-content hidden fade-in">
@@ -1013,7 +1013,7 @@
                         <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden">
                             <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
                                 <h3 class="font-semibold dark:text-white">菜单权限配置</h3>
-                                <p class="text-xs text-secondary-500 mt-0.5">按角色分配左侧功能菜单的可见权限，保存后立即生效</p>
+                                <p class="text-xs text-secondary-500 mt-0.5">按角色设置菜单及投研工具的可见权限，保存后生效</p>
                             </div>
                             <div class="p-5">
                                 <div class="flex flex-wrap gap-2 mb-5" id="roleSelector">
@@ -2024,8 +2024,8 @@ function deleteUser(idx) {
 const menuList = [
     { key: 'compliance', name: '合规核查', desc: '制度逻辑自证、条款互斥排查、合规问答' },
     { key: 'monitoring', name: '智能监测', desc: '宏观与市场异动监测、预警推送' },
-    { key: 'research', name: '投研赋能', desc: 'AI 报告写作、财务分析、同业对标' },
-    { key: 'reader', name: 'AI 伴读', desc: '材料要点提取与原文对照' },
+    { key: 'research', name: '投研赋能 / AI 写作', desc: 'AI 报告写作、财务分析、同业对标' },
+    { key: 'reader', name: '投研赋能 / AI 伴读', desc: '材料要点提取与原文对照' },
     { key: 'dueDiligence', name: '企业尽调', desc: '企业尽职调查、风险扫描与尽调报告' },
     { key: 'knowledgeBase', name: '知识底座', desc: '知识库与数据底座管理、数据接入' },
     { key: 'office', name: '智能协同办公', desc: '邮件编辑、OA 播报与附件字段回填' },
@@ -2091,9 +2091,11 @@ function applySidebarPermissions() {
     const perm = menuPermissions['投资经理'];
     document.querySelectorAll('.sidebar-item[data-page]').forEach(item => {
         const page = item.dataset.page;
-        const view = perm[page] ? perm[page][0] : true;
+        const view = page === 'research' ? perm.research[0] || perm.reader[0] : perm[page]?.[0] ?? true;
         item.style.display = view ? '' : 'none';
     });
+    document.querySelector('[data-research-view="writing"]').hidden = !perm.research[0];
+    document.querySelector('[data-research-view="reader"]').hidden = !perm.reader[0];
 }
 
 // ============ 企业尽调 ============
@@ -2216,10 +2218,10 @@ function backToDueDiligence() {
 <script src="./assets/fflate.js"></script>
 <script src="./research.js"></script>
 <script src="./workflows.js"></script>
-<script src="./reader.js?v=20261214-office"></script>
+<script src="./reader.js?v=20261214-research"></script>
 <script src="./office-mail.js"></script>
 <script src="./office-oa.js"></script>
 <script src="./office-fields.js"></script>
 <script src="./office.js"></script>
-<script src="./app.js?v=20261214-office"></script>
+<script src="./app.js?v=20261214-research"></script>
 </body></html>
