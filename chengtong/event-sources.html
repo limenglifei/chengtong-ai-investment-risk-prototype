@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>监测事件演示原文 · 诚通深改智能体应用</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #213047; background: #f4f7fb; font: 1rem/1.8 system-ui, "Microsoft YaHei", sans-serif; }
+        main { width: min(100% - 2rem, 45rem); margin: clamp(1.3rem, 7vh, 4rem) auto; }
+        .back { display: inline-block; margin-bottom: 1rem; }
+        a { color: #2155a0; text-underline-offset: .2rem; }
+        a:focus-visible { outline: 2px solid currentColor; outline-offset: .2rem; }
+        nav, article { padding: clamp(1.25rem, 5vw, 3rem); background: white; border: 1px solid #dce5f0; border-radius: .9rem; }
+        article { display: none; scroll-margin-top: 4rem; overflow-wrap: anywhere; }
+        article:target { display: block; }
+        main:has(article:target) nav { display: none; }
+        article header { border-bottom: 1px solid #dce5f0; margin-bottom: 1.4rem; padding-bottom: 1.1rem; }
+        header p { margin: 0; color: #53657a; font-size: .88rem; }
+        time { font-variant-numeric: tabular-nums; }
+        h1 { line-height: 1.45; font-size: clamp(1.35rem, 4vw, 1.8rem); margin: .45rem 0; }
+        p { margin: 0 0 1rem; }
+        article > p:last-child { margin-bottom: 0; }
+        ul { padding-left: 1.3rem; }
+    </style>
+</head>
+<body>
+<main>
+    <a class="back" href="./index.html#/monitoring">返回智能监测</a>
+    <nav aria-label="选择演示原文">
+        <h1>事件演示原文</h1>
+        <ul>
+            <li><a href="#shipping-route">设备运输改线记录</a></li>
+            <li><a href="#storage-purchase">星港储能美元采购付款计划</a></li>
+            <li><a href="#energy-supply">能源供应与替代采购情景记录</a></li>
+            <li><a href="#equipment-delivery">海岳装备客户验收进度记录</a></li>
+        </ul>
+    </nav>
+    <article id="shipping-route" aria-labelledby="shipping-title">
+        <header>
+            <p>地缘情景样本 · 演示原文</p>
+            <h1 id="shipping-title">设备运输改线记录</h1>
+            <p>情景日期 <time datetime="2026-12-11">2026-12-11</time></p>
+        </header>
+        <p>本情景设定原定的主要航线临时调整，海岳装备有两批在途设备需要绕行。物流人员已向承运方询问备选航线的预计到港日和报价。</p>
+        <p>交付计划暂按原合同保留。取得新船期后，项目组将分别核对到货验收、开票和收款节点，再向客户确认可接受的交付窗口。</p>
+        <p>运费差额与责任方仍待核实。请先查阅对应合同的贸易条款，再更新项目付款和回款计划。</p>
+    </article>
+    <article id="storage-purchase" aria-labelledby="storage-title">
+        <header>
+            <p>模拟企业月报 · 演示原文</p>
+            <h1 id="storage-title">星港储能美元采购付款计划</h1>
+            <p>记录日期 <time datetime="2026-12-10">2026-12-10</time></p>
+        </header>
+        <p>模拟项目星港储能更新进口部件采购安排，计划将一笔美元采购款的付款窗口提前至下一统计期。</p>
+        <p>采购组将按采购合同确认付款币种、到期日与付款条件。财务组将同时段的美元回款、在手美元和套保到期日列在同一张资金计划表中。</p>
+        <p>本次月报先记录付款时点的变化。净美元支出及资金缺口待到账记录与合同核对后确认。</p>
+    </article>
+    <article id="energy-supply" aria-labelledby="energy-title">
+        <header>
+            <p>地缘情景样本 · 演示原文</p>
+            <h1 id="energy-title">能源供应与替代采购情景记录</h1>
+            <p>情景日期 <time datetime="2026-12-09">2026-12-09</time></p>
+        </header>
+        <p>情景假设某能源出口渠道短期受限，进口方需要寻找备选货源和运输路线。替代货源的情景报价上调，运费与交货窗口仍待承运方确认。</p>
+        <p>现货采购可按新报价测算当期成本。长协订单需先确认合同采用的定价基准、调价周期与交货条件，再推算影响出现在哪个结算期。</p>
+        <p>投后跟踪同时记录采购成本与下游合同的调价约定，观察原料价格和物流费用分别由哪一方承担。</p>
+    </article>
+    <article id="equipment-delivery" aria-labelledby="equipment-title">
+        <header>
+            <p>模拟投后记录 · 演示原文</p>
+            <h1 id="equipment-title">海岳装备客户验收进度记录</h1>
+            <p>记录日期 <time datetime="2026-12-08">2026-12-08</time></p>
+        </header>
+        <p>模拟项目海岳装备本批交付设备已进入客户验收阶段。客户签署验收确认单后，项目组将按合同发起尾款结算。</p>
+        <p>本次记录只确认验收窗口已经开始，客户签字时间仍待跟进。项目组将补录验收确认单、开票条件和尾款支付期限。</p>
+        <p>如客户调整验收日，财务人员将按合同重新推算预计回款月份，复核该月的短期资金安排。</p>
+    </article>
+</main>
+</body>
+</html>

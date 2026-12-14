@@ -311,22 +311,86 @@
 
     const exits = load('exits', []);
     const exitGrid = document.querySelector('#page-monitoring button[onclick*="addExitTask"]').parentElement.nextElementSibling;
+    const holdings = [
+        // 标的名称、证券代码、示例价（元/股）、涨跌幅（%）、成交量（万股）、预警状态。
+        ['宁德时代', '300750.SZ', 185.60, -5.23, 128.5, '异常放量下跌'],
+        ['比亚迪', '002594.SZ', 245.80, 2.15, 85.3],
+        ['迈瑞医疗', '300760.SZ', 298.50, -3.12, 42.1, '跌破均线'],
+        ['贵州茅台', '600519.SH', 1680.00, 0.85, 15.8],
+        ['中芯国际', '688981.SH', 52.35, 1.82, 68.4],
+        ['汇川技术', '300124.SZ', 62.45, 0.35, 28.6],
+        ['招商银行', '600036.SH', 36.82, 1.04, 2580.6],
+        ['中国平安', '601318.SH', 48.76, -1.33, 3145.2],
+        ['长江电力', '600900.SH', 26.48, 0.68, 4392.8],
+        ['美的集团', '000333.SZ', 66.18, 2.81, 1864.3, '放量上涨'],
+        ['立讯精密', '002475.SZ', 33.27, -1.54, 3752.1],
+        ['紫金矿业', '601899.SH', 17.62, 3.28, 9473.5, '放量上涨'],
+        ['中国移动', '600941.SH', 104.36, -0.46, 986.7],
+        ['恒瑞医药', '600276.SH', 42.58, 1.72, 2287.4],
+        ['隆基绿能', '601012.SH', 17.36, -3.45, 6835.9, '跌破均线'],
+        ['三一重工', '600031.SH', 16.84, 0.96, 4263.8],
+        ['万华化学', '600309.SH', 76.90, -1.18, 845.3],
+        ['中信证券', '600030.SH', 22.46, 2.37, 5190.6],
+        ['海尔智家', '600690.SH', 28.68, 0.00, 1551.2],
+        ['中国中车', '601766.SH', 6.82, 1.19, 7588.9],
+        ['京东方A', '000725.SZ', 4.18, -0.95, 12640.7],
+        ['中兴通讯', '000063.SZ', 29.34, 2.02, 1041.8],
+        ['海康威视', '002415.SZ', 31.26, -0.67, 2332.6],
+        ['宝钢股份', '600019.SH', 6.54, 1.08, 3846.9]
+    ].map(([name, symbol, price, change, volume, status = '正常']) => ({
+        name, symbol, cents: Math.round(price * 100), change, volume, status
+    }));
     const stockTable = document.querySelector('#monitorHoldingsCard table');
-    for (const row of stockTable.tBodies[0].rows) {
-        const [name, code] = all('p', row.cells[0]).map(el => el.textContent);
-        row.querySelector('button').onclick = () => details(name + ' · 持仓异动详情', [
-            ['证券代码', code], ...[1, 2, 3, 4].map(i => [stockTable.tHead.rows[0].cells[i].textContent, row.cells[i].textContent])
-        ], '行情与预警来自原型内置样例。');
+    const priceFormat = new Intl.NumberFormat('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const stockColors = ['bg-blue-100 text-blue-700', 'bg-green-100 text-green-700', 'bg-purple-100 text-purple-700',
+        'bg-orange-100 text-orange-700', 'bg-red-100 text-red-700', 'bg-cyan-100 text-cyan-700'];
+    const stockStatusColors = {
+        '正常': 'bg-success-100 text-success-700',
+        '异常放量下跌': 'bg-danger-100 text-danger-700',
+        '跌破均线': 'bg-warning-100 text-warning-700',
+        '放量上涨': 'bg-warning-100 text-warning-700'
+    };
+    function holdingRow(stock, index) {
+        const row = node('tr', null, 'table-row-hover');
+        const label = node('div', null, 'flex items-center gap-2');
+        const avatar = node('span', stock.name[0], 'w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ' + stockColors[index % stockColors.length]);
+        avatar.setAttribute('aria-hidden', 'true');
+        const identity = node('div');
+        identity.append(node('p', stock.name, 'font-medium dark:text-white'), node('p', stock.symbol, 'text-xs text-secondary-500'));
+        label.append(avatar, identity);
+        const first = node('td', null, 'px-4 py-3');
+        first.append(label);
+        const price = priceFormat.format(stock.cents / 100);
+        const change = (stock.change > 0 ? '+' : '') + stock.change.toFixed(2) + '%';
+        const changeColor = stock.change < 0 ? 'text-danger-600' : stock.change > 0 ? 'text-success-600' : 'text-secondary-500';
+        const volume = stock.volume.toFixed(1) + '万股';
+        const status = node('td', null, 'px-4 py-3 text-center');
+        status.append(node('span', stock.status, 'px-2 py-0.5 rounded-full text-xs ' + stockStatusColors[stock.status]));
+        const action = node('td', null, 'px-4 py-3 text-center');
+        const detail = node('button', null, 'text-primary-600 hover:text-primary-700 text-xs');
+        detail.type = 'button';
+        detail.setAttribute('aria-label', '查看' + stock.name + '行情详情');
+        const eye = node('i', null, 'fas fa-eye mr-1');
+        eye.setAttribute('aria-hidden', 'true');
+        detail.append(eye, '查看');
+        detail.onclick = () => details(stock.name + ' · 持仓异动详情', [
+            ['证券代码', stock.symbol], ['最新价', price + ' 元/股'], ['涨跌幅', change],
+            ['成交量', volume], ['预警状态', stock.status]
+        ], '示例持仓行情快照');
+        action.append(detail);
+        row.append(first, node('td', price, 'px-4 py-3 text-right dark:text-white'),
+            node('td', change, 'px-4 py-3 text-right font-medium ' + changeColor),
+            node('td', volume, 'px-4 py-3 text-right text-secondary-600 dark:text-secondary-300'), status, action);
+        return row;
     }
+    stockTable.tBodies[0].replaceChildren(...holdings.map(holdingRow));
+    const stockCount = id('monitorStockCount');
+    if (stockCount) stockCount.textContent = holdings.length + ' 只 · 示例持仓';
     for (const card of exitGrid.children) {
         const [name, condition] = all('p', card).map(el => el.textContent);
         asClickable(card, () => details(name + ' · 退出提醒', [['提醒条件', condition], ['当前状态', card.querySelector('span').textContent]], '内置项目示例'));
     }
     const exitTemplate = exitGrid.firstElementChild.cloneNode(true);
-    const holdings = Array.from(stockTable.tBodies[0].rows, row => {
-        const [name, symbol] = all('p', row.cells[0]).map(el => el.textContent.trim());
-        return {name, symbol, cents: Math.round(Number(row.cells[1].textContent.replaceAll(',', '')) * 100)};
-    });
     const priceCardUpdates = new Map();
     const quoteKey = symbol => storagePrefix + 'exit-quote:' + symbol;
     const money = cents => (cents / 100).toFixed(2);
