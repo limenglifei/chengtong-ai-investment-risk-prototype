@@ -681,7 +681,7 @@
         const css = output.createElement('style');
         css.textContent = '@page { margin:16mm } body{font:12px/1.6 system-ui,sans-serif;color:#172338} h2{font-size:22px} h3,h4{margin:1em 0 .2em} p{margin:.25em 0} table{width:100%;border-collapse:collapse} td{padding:5px;border-bottom:1px solid #ccc} button,i{display:none} tr{break-inside:avoid}';
         output.head.append(css);
-        output.body.append(node('p', '诚通深改 · 投研风控工作台 · 演示报告'), body.cloneNode(true));
+        output.body.append(node('p', '投研风控平台 · 演示报告'), body.cloneNode(true));
         for (const action of all('button', output)) {
             if (action.dataset.handled !== undefined) action.replaceWith(node('p', '处理状态：' + (action.dataset.handled === 'yes' ? '已处理' : '待处理')));
             else action.remove();
@@ -752,26 +752,14 @@
         };
     }
     function appendSubmission(item) {
-        const card = node('div', null, 'p-5');
-        const row = node('div', null, 'flex items-start gap-3');
-        const icon = node('div', null, 'w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center flex-shrink-0');
-        icon.setAttribute('aria-hidden', 'true');
-        icon.append(node('i', null, 'fas fa-file-lines text-primary-600'));
-        const info = node('div', null, 'compliance-doc-info flex-1');
-        const titleRow = node('div', null, 'flex justify-between items-start');
-        const title = node('div');
-        title.append(node('h4', item.name, 'font-medium dark:text-white'),
-            node('p', item.category + ' · ' + item.department + ' · ' + item.when, 'text-sm text-secondary-500 mt-1'));
-        titleRow.append(title);
-        const actions = node('div', null, 'flex gap-2 mt-3');
-        actions.append(button('查看校验记录', () => details('文件校验记录', [
+        const card = node('div', null, 'p-5 space-y-2');
+        card.append(node('h4', item.name, 'font-medium dark:text-white'),
+            node('p', item.category + ' · ' + item.department + ' · ' + item.when, 'text-sm text-secondary-500'),
+            button('查看校验记录', () => details('文件校验记录', [
                 ['文件名称', item.name], ['文件大小', item.bytes + ' 字节'], ['文件分类', item.category],
                 ['所属部门', item.department], ['所选检查项', item.checks.join('、')], ['登记时间', item.when],
                 ['校验结果', '文件非空，扩展名符合所选分类。正文条款待审核。']
             ], '本地演示仅保存文件信息。')));
-        info.append(titleRow, actions);
-        row.append(icon, info);
-        card.append(row);
         fileList.prepend(card);
     }
     submissions.forEach(appendSubmission);

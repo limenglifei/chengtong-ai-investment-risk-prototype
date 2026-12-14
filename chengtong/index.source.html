@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-CN"><head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>诚通深改 · 投研风控工作台</title>
+    <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
     <link rel="stylesheet" href="./interface.css?v=20261214-event-stock">
@@ -54,43 +54,55 @@
         .modal-tab { transition: all 0.2s; }
         .modal-tab.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
     </style>
-    <link rel="stylesheet" href="./business.css">
-    <link rel="stylesheet" href="./assets/login.css">
 </head>
 <body class="bg-secondary-50 text-secondary-900 dark:bg-secondary-900 dark:text-secondary-100 transition-colors duration-300">
 
 <!-- Login Screen -->
-<div id="loginScreen">
-    <header class="ct-auth-brand">
-        <span class="brand-mark" aria-hidden="true">诚</span><strong>诚通深改</strong>
-        <span class="ct-auth-product">投研风控工作台</span>
-    </header>
-    <main class="ct-auth-main"><section class="ct-auth-panel" aria-labelledby="loginTitle">
-        <h1 id="loginTitle">工作台登录</h1>
-        <form id="loginForm">
-            <div><label for="username">账号</label><input type="text" id="username" autocomplete="off" value="invest_manager" placeholder="请输入账号"></div>
-            <div><label for="password">密码</label><input type="password" id="password" autocomplete="off" value="password" placeholder="请输入密码"></div>
-            <button id="loginSubmit" type="submit" disabled><span id="loginCaption">正在加载工作台…</span></button>
+<div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-primary-900 via-primary-800 to-secondary-900">
+    <div class="w-full max-w-md p-8 mx-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center shadow-lg">
+                <i class="fas fa-brain text-2xl text-white" aria-hidden="true"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-white mb-2">诚通深改智能体应用</h1>
+            <p class="text-primary-200 text-sm">AI+投研风控一体化平台</p>
+        </div>
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-primary-100 mb-1">账号</label>
+                <input type="text" id="username" autocomplete="off" value="invest_manager" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="请输入账号"/>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-primary-100 mb-1">密码</label>
+                <input type="password" id="password" autocomplete="off" value="password" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="请输入密码"/>
+            </div>
+            <button id="loginSubmit" type="submit" disabled class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-400 hover:to-primary-500 text-white font-semibold rounded-lg shadow-lg transform transition hover:scale-[1.02]">
+                <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i><span id="loginCaption">正在加载工作台…</span>
+            </button>
         </form>
-        <p class="ct-auth-note"><span>演示账号</span>invest_manager / password</p>
-    </section></main>
+        <div class="mt-6 text-center text-xs text-primary-300">
+            <p>演示环境 · 示例业务数据<br>演示账号：invest_manager / password</p>
+        </div>
+    </div>
 </div>
 
 <!-- Main App -->
 <div id="mainApp" class="hidden h-screen flex overflow-hidden">
     <!-- Sidebar -->
     <aside id="sidebar" class="w-64 bg-white dark:bg-secondary-800 border-r border-secondary-200 dark:border-secondary-700 flex flex-col transition-all duration-300 z-20">
-        <div class="sidebar-brand p-4 border-b border-secondary-200 dark:border-secondary-700">
+        <div class="p-4 border-b border-secondary-200 dark:border-secondary-700">
             <div class="flex items-center gap-3">
-                <span class="brand-mark w-10 h-10 rounded-lg flex items-center justify-center bg-primary-700 text-white font-bold" aria-hidden="true">诚</span>
+                <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center shadow-md">
+                    <i class="fas fa-brain text-white text-lg"></i>
+                </div>
                 <div class="sidebar-text">
-                    <p class="brand-caption text-xs text-secondary-500 dark:text-secondary-400">诚通深改</p>
-                    <h1 class="brand-name font-bold text-sm text-secondary-900 dark:text-white leading-tight">投研风控工作台</h1>
+                    <h1 class="font-bold text-sm text-secondary-900 dark:text-white leading-tight">诚通深改智能体</h1>
+                    <p class="text-xs text-secondary-500 dark:text-secondary-400">AI+投研风控一体化</p>
                 </div>
             </div>
         </div>
         <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-            <div class="sidebar-text text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2 px-3">业务导航</div>
+            <div class="sidebar-text text-xs font-semibold text-secondary-400 uppercase tracking-wider mb-2 px-3">核心模块</div>
             <a class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium" data-page="compliance" href="#/compliance">
                 <i class="fas fa-shield-alt w-5 text-center"></i>
                 <span class="sidebar-text">合规核查</span>
@@ -148,7 +160,9 @@
                     <i class="fas fa-bell text-secondary-600 dark:text-secondary-300"></i>
                     <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger-500 rounded-full"></span>
                 </button>
-                <span class="workspace-environment hidden md:block text-xs text-secondary-500 dark:text-secondary-400">演示环境</span>
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-success-50 dark:bg-success-900/30 text-success-700 dark:text-success-400 rounded-full text-xs font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>演示环境
+                </div>
             </div>
         </header>
 
@@ -616,6 +630,22 @@
                     </button>
                 </div>
 
+                <!-- 尽调报告概览 -->
+                <div class="bg-gradient-to-r from-primary-600 to-primary-800 rounded-xl p-5 mb-6 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-semibold"><i class="fas fa-bolt mr-2"></i>企业尽调报告</h3>
+                            <p class="text-xs text-primary-200 mt-1">从企业档案或尽调任务打开报告，按股权路径和风险事项核对资料。</p>
+                        </div>
+                        <div class="flex flex-wrap gap-x-8 gap-y-3 text-center">
+                            <div><div class="text-xl font-bold">工商</div><div class="text-xs text-primary-200">登记信息</div></div>
+                            <div><div class="text-xl font-bold">股权</div><div class="text-xs text-primary-200">持股路径</div></div>
+                            <div><div class="text-xl font-bold">司法</div><div class="text-xs text-primary-200">涉诉记录</div></div>
+                            <div><div class="text-xl font-bold">风险</div><div class="text-xs text-primary-200">风险事项</div></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     <div class="bg-white dark:bg-secondary-800 rounded-xl p-4 border border-secondary-100 dark:border-secondary-700">
                         <div class="flex items-center gap-2 mb-2"><i class="fas fa-folder-open text-primary-500"></i><span class="text-xs text-secondary-500">尽调任务总数</span></div>
@@ -705,35 +735,35 @@
                 </div>
 
                 <div class="knowledge-catalog grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
-                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">企业库</span><i class="fas fa-building text-secondary-400" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold dark:text-white">6,000万+</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">工商 · 经营 · 知产 · 舆情 · 荣誉</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：实时 / 每日</div>
+                    <div class="knowledge-catalog-card bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl p-4 text-white">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-primary-100">企业库</span><i class="fas fa-building text-primary-200" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold">6,000万+</div>
+                        <div class="knowledge-card-meta text-xs text-primary-200 mt-1">工商 · 经营 · 知产 · 舆情 · 荣誉</div>
+                        <div class="knowledge-card-meta text-xs text-primary-300 mt-1">更新计划：实时 / 每日</div>
                     </div>
-                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">产业链库</span><i class="fas fa-diagram-project text-secondary-400" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold dark:text-white">10 大产业链</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">6,832 个产业节点</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：每季度</div>
+                    <div class="knowledge-catalog-card bg-gradient-to-br from-accent-500 to-accent-700 rounded-xl p-4 text-white">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-accent-100">产业链库</span><i class="fas fa-diagram-project text-accent-200" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold">10 大产业链</div>
+                        <div class="knowledge-card-meta text-xs text-accent-200 mt-1">6,832 个产业节点</div>
+                        <div class="knowledge-card-meta text-xs text-accent-300 mt-1">更新计划：每季度</div>
                     </div>
-                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">政策库</span><i class="fas fa-landmark text-secondary-400" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold dark:text-white">12,680+</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">六部门政策文件</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">国家、省、市、区县</div>
+                    <div class="knowledge-catalog-card bg-gradient-to-br from-warning-500 to-warning-700 rounded-xl p-4 text-white">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-warning-100">政策库</span><i class="fas fa-landmark text-warning-200" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold">12,680+</div>
+                        <div class="knowledge-card-meta text-xs text-warning-200 mt-1">六部门政策文件</div>
+                        <div class="knowledge-card-meta text-xs text-warning-300 mt-1">国家、省、市、区县</div>
                     </div>
-                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">新闻舆情库</span><i class="fas fa-newspaper text-secondary-400" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold dark:text-white">862.5万+</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">舆情事件、关联主体</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：分钟级</div>
+                    <div class="knowledge-catalog-card bg-gradient-to-br from-danger-500 to-danger-700 rounded-xl p-4 text-white">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-danger-100">新闻舆情库</span><i class="fas fa-newspaper text-danger-200" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold">862.5万+</div>
+                        <div class="knowledge-card-meta text-xs text-danger-200 mt-1">舆情事件、关联主体</div>
+                        <div class="knowledge-card-meta text-xs text-danger-300 mt-1">更新计划：分钟级</div>
                     </div>
-                    <div class="knowledge-catalog-card bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title font-medium text-sm text-secondary-700 dark:text-secondary-200">合规制度库</span><i class="fas fa-shield-alt text-secondary-400" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold dark:text-white">186</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">内部制度 · 行业规范</div>
-                        <div class="knowledge-card-meta text-xs text-secondary-500 dark:text-secondary-400 mt-1">更新计划：每日</div>
+                    <div class="knowledge-catalog-card bg-gradient-to-br from-success-500 to-success-700 rounded-xl p-4 text-white">
+                        <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-success-100">合规制度库</span><i class="fas fa-shield-alt text-success-200" aria-hidden="true"></i></div>
+                        <div class="knowledge-card-value text-xl font-bold">186</div>
+                        <div class="knowledge-card-meta text-xs text-success-200 mt-1">内部制度 · 行业规范</div>
+                        <div class="knowledge-card-meta text-xs text-success-300 mt-1">更新计划：每日</div>
                     </div>
                 </div>
 

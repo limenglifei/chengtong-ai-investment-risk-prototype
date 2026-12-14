@@ -1,39 +1,37 @@
+/* Critical styling for the login form while the application bundle loads. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 #loginScreen {
-    position:fixed; inset:0; z-index:50; display:flex; flex-direction:column;
-    overflow:auto; background:#f1f4f7; color:#1f2e3e;
-    font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;
+    position: fixed; inset: 0; display: flex; overflow: auto; padding: 16px;
+    color: white; background: linear-gradient(135deg, #1e3a8a, #1e40af 50%, #0f172a);
 }
-#loginScreen * {box-sizing:border-box;}
-#loginScreen.hidden {display:none;}
-.ct-auth-brand {
-    display:flex; align-items:center; gap:14px; flex:none; min-height:68px;
-    padding:12px clamp(18px,4vw,64px); background:#fff; border-bottom:1px solid #d7dfe7;
+#loginScreen > div {
+    width: min(100%, 448px); margin: auto; padding: 32px; border: 1px solid #ffffff33;
+    border-radius: 16px; background: #ffffff1a; box-shadow: 0 25px 50px -12px #0004;
 }
-.brand-mark {
-    display:inline-grid; flex:none; place-items:center; width:34px; height:34px;
-    border-radius:5px; background:#203f60; color:#fff; font:bold 22px/1 "Microsoft YaHei",sans-serif;
+#loginScreen .text-center { text-align: center; }
+#loginScreen .mb-8 { margin-bottom: 32px; }
+#loginScreen .mx-auto {
+    display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px;
+    border-radius: 12px; background: linear-gradient(135deg, #60a5fa, #2563eb);
+    box-shadow: 0 10px 15px -3px #0002;
 }
-.ct-auth-brand strong {font-size:17px; font-weight:650; color:#19344f;}
-.ct-auth-brand .ct-auth-product {padding-left:14px; border-left:1px solid #cad3de; color:#475b6d; font-size:14px;}
-.ct-auth-main {flex:1; display:grid; place-items:center; padding:28px 16px;}
-.ct-auth-panel {
-    width:min(100%,400px); background:#fff; border:1px solid #d4dde5;
-    border-top:3px solid #2a4e6f; border-radius:6px; padding:30px 32px;
+#loginScreen h1 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
+#loginScreen p { margin: 0; color: #bfdbfe; font-size: 14px; line-height: 20px; }
+#loginForm { display: grid; gap: 16px; }
+#loginForm label { display: block; margin-bottom: 4px; color: #dbeafe; font-size: 14px; font-weight: 500; line-height: 20px; }
+#loginForm input, #loginSubmit { width: 100%; border-radius: 8px; padding: 12px 16px; font: inherit; color: white; }
+#loginForm input { border: 1px solid #ffffff33; background: #ffffff1a; }
+#loginForm input:focus-visible, #loginSubmit:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+#loginSubmit {
+    border: 0; background: linear-gradient(90deg, #3b82f6, #2563eb); cursor: pointer;
+    font-weight: 600; box-shadow: 0 10px 15px -3px #0002;
 }
-.ct-auth-panel h1 {font-size:22px; font-weight:650; line-height:1.45; margin:0 0 24px; color:#1b2c3e;}
-#loginForm {display:grid; gap:16px;}
-#loginForm label {display:block; margin-bottom:6px; color:#35495b; font-size:14px; font-weight:550;}
-#loginForm input,#loginSubmit {width:100%; min-height:42px; border-radius:4px; font:inherit;}
-#loginForm input {border:1px solid #bbc7d1; background:white; color:#182936; padding:8px 11px;}
-#loginForm input:focus-visible,#loginSubmit:focus-visible {outline:2px solid #356b98; outline-offset:2px;}
-#loginSubmit {margin-top:3px; border:1px solid #295573; color:white; background:#295573; font-size:15px; font-weight:600; cursor:pointer;}
-#loginSubmit:hover:enabled {background:#214862;}
-#loginSubmit:disabled {cursor:progress; background:#496a82; border-color:#496a82;}
-.ct-auth-note {border-top:1px solid #e0e5eb; padding-top:16px; margin:22px 0 0; color:#536677; font-size:12px;}
-.ct-auth-note span {margin-right:8px; font-weight:600;}
-@media(max-width:480px) {
-    .ct-auth-brand {min-height:56px; gap:10px;}
-    .ct-auth-brand .ct-auth-product {padding-left:10px;}
-    .ct-auth-panel {padding:25px 22px;}
-}
-
+#loginSubmit:disabled { cursor: progress; }
+#loginScreen .mt-6 { margin-top: 24px; }
+#loginScreen .mt-6 p { color: #93c5fd; font-size: 12px; line-height: 16px; }
+/* Font Awesome Free icons by Fonticons, Inc., licensed under CC BY 4.0.
+   See assets/LICENSE-fontawesome.txt. The two inline masks avoid a font request at startup. */
+#loginScreen i { display: inline-block; background-color: currentColor; }
+#loginScreen .fa-brain { width: 24px; height: 24px; mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Cpath%20transform=%22translate(0%20459)%20scale(1%20-1)%22%20d=%22M184%20448Q208%20447%20224%20432Q239%20416%20240%20392V-8Q239%20-32%20224%20-48Q208%20-63%20184%20-64Q162%20-64%20146%20-50Q131%20-36%20128%20-14Q120%20-16%20112%20-16Q85%20-15%2067%203Q49%2021%2048%2048Q48%2059%2052%2069Q29%2078%2014%2098Q0%20118%200%20144Q0%20168%2013%20187Q25%20206%2046%20216Q32%20233%2032%20256Q32%20279%2046%20296Q60%20313%2082%20319Q80%20327%2080%20336Q80%20359%2094%20376Q107%20392%20128%20398Q131%20420%20146%20434Q162%20448%20184%20448ZM328%20448Q350%20448%20366%20434Q381%20420%20384%20398Q405%20392%20418%20376Q432%20359%20432%20336Q432%20327%20430%20319Q452%20313%20466%20296Q480%20279%20480%20256Q480%20233%20466%20216Q487%20206%20499%20187Q512%20168%20512%20144Q512%20118%20498%2098Q483%2078%20460%2069Q464%2059%20464%2048Q463%2021%20445%203Q427%20-15%20400%20-16Q392%20-16%20384%20-14Q381%20-36%20366%20-50Q350%20-64%20328%20-64Q304%20-63%20288%20-48Q273%20-32%20272%20-8V392Q273%20416%20288%20432Q304%20447%20328%20448Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+#loginScreen .fa-sign-in-alt { width: 16px; height: 16px; margin-right: 8px; vertical-align: -.125em; mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Cpath%20transform=%22translate(0%20459)%20scale(1%20-1)%22%20d=%22M218%20342%20341%20219%20218%20342%20341%20219Q352%20208%20352%20192Q352%20176%20341%20165L218%2042Q208%2032%20194%2032Q180%2032%20170%2042Q160%2052%20160%2066V128H32Q18%20128%209%20137Q0%20146%200%20160V224Q0%20238%209%20247Q18%20256%2032%20256H160V318Q160%20332%20170%20342Q180%20352%20194%20352Q208%20352%20218%20342ZM352%2032H416H352H416Q430%2032%20439%2041Q448%2050%20448%2064V320Q448%20334%20439%20343Q430%20352%20416%20352H352Q338%20352%20329%20361Q320%20370%20320%20384Q320%20398%20329%20407Q338%20416%20352%20416H416Q457%20415%20484%20388Q511%20361%20512%20320V64Q511%2023%20484%20-4Q457%20-31%20416%20-32H352Q338%20-32%20329%20-23Q320%20-14%20320%200Q320%2014%20329%2023Q338%2032%20352%2032Z%22/%3E%3C/svg%3E") center / contain no-repeat; }

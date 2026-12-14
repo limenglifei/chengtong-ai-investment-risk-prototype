@@ -73,7 +73,7 @@ function escapeMarkup(value) {
                 dismiss();
                 document.querySelectorAll('.page-content').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='noMenuAccess'));
                 id('pageTitle').textContent='菜单权限';
-                document.title='菜单权限 · 诚通深改 · 投研风控工作台';
+                document.title='菜单权限 · 诚通深改投研风控平台';
                 return;
             }
             go(!active?first.dataset.page:page,true); return;
@@ -97,7 +97,7 @@ function escapeMarkup(value) {
             if(detail!==undefined && detail!=='reader') return go('research',true);
             const title = showResearch(detail,extra);
             if(!title) return;
-            document.title=title+' · 投研赋能 · 诚通深改 · 投研风控工作台';
+            document.title=title+' · 投研赋能 · 诚通深改投研风控平台';
             return;
         } else if(page==='settings') {
             if(detail && !tabs.includes(detail)) return go(page,true);
@@ -108,7 +108,7 @@ function escapeMarkup(value) {
             else if(page==='knowledgeBase' && window.openAssetDetail(detail)) {id('pageTitle').textContent='知识资产详情';}
             else return go(page,true);
         }
-        document.title=id('pageTitle').textContent+' · 诚通深改 · 投研风控工作台';
+        document.title=id('pageTitle').textContent+' · 诚通深改投研风控平台';
     }
     links.forEach(a=>a.addEventListener('click',e=>{
         if (e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
