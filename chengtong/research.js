@@ -144,10 +144,10 @@
         byId('template-form').classList.toggle('hidden', key === 'peer-benchmark');
         byId('benchmark-form').classList.toggle('hidden', key !== 'peer-benchmark');
         const activeForm = byId(key === 'peer-benchmark' ? 'benchmark-form' : 'template-form');
-        scenarioTemplates.mount(key,activeForm);
         const actionRow = activeForm.querySelector('.scenario-actions');
         actionRow.prepend(sourceOptions);
         actionRow.after(sourceStatus);
+        scenarioTemplates.mount(key,sourceOptions);
         byId('benchPeerDropdown').classList.add('hidden');
     };
     window.selectTemplate(templates[0].dataset.template);

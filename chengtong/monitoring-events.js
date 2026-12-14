@@ -186,19 +186,40 @@
     filters.setAttribute('aria-label', '监测事件维度');
     const feed = element('div', 'mev-feed');
     feed.id = 'mev-feed';
+    feed.setAttribute('role', 'region');
+    feed.setAttribute('aria-labelledby', heading.id);
     const rows = events.map(eventRow);
     feed.append(...rows);
+    const rowLimit = 5;
+    let visibleRows = [];
+
+    function fitFeed() {
+        if (visibleRows.length <= rowLimit) {
+            feed.style.maxHeight = '';
+            return;
+        }
+        // Titles and summaries wrap differently as the available width changes.
+        const first = visibleRows[0].getBoundingClientRect();
+        const last = visibleRows[rowLimit - 1].getBoundingClientRect();
+        const height = last.bottom - first.top;
+        if (height > 0) feed.style.maxHeight = height + 'px';
+    }
+    const rowSizes = new ResizeObserver(fitFeed);
+    for (const row of rows) rowSizes.observe(row);
 
     function showCategory(category) {
-        let visibleCount = 0;
         for (const row of rows) {
             row.hidden = category !== 'all' && row.dataset.eventCategory !== category;
-            if (!row.hidden) visibleCount++;
         }
+        visibleRows = rows.filter(row => !row.hidden);
+        if (visibleRows.length > rowLimit) feed.tabIndex = 0;
+        else feed.removeAttribute('tabindex');
+        fitFeed();
+        feed.scrollTop = 0;
         for (const button of filters.children) {
             button.setAttribute('aria-pressed', String(button.dataset.eventFilter === category));
         }
-        count.textContent = '共 ' + visibleCount + ' 条事件';
+        count.textContent = '共 ' + visibleRows.length + ' 条事件';
     }
     for (const [key, label] of Object.entries(dimensions)) {
         const button = element('button', 'mev-filter', label);

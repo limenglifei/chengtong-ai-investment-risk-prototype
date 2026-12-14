@@ -115,14 +115,17 @@
         }
         const picker = el('div','wt-picker');
         picker.id = 'writingTemplatePicker';
-        const row = el('div','wt-picker-row'), label = el('label','text-sm font-medium','报告模板');
+        const row = el('div','wt-picker-row'), label = el('label','','报告模板');
         const select = el('select'); select.id = 'wtTemplateSelect'; label.htmlFor = select.id;
         const file = el('input'); file.type = 'file'; file.hidden = true; file.accept = '.txt,.md,.docx'; file.id = 'wtUploadFile';
         const upload = action('上传自定义模板','wt-secondary',()=>file.click());
-        const hint = el('p','wt-hint', helpText); hint.id = 'wtUploadHint'; file.setAttribute('aria-describedby',hint.id);
+        const notes = el('div','wt-picker-notes');
+        const hint = el('p','wt-hint', helpText); hint.id = 'wtUploadHint'; upload.setAttribute('aria-describedby',hint.id);
+        const configure = el('a','wt-link','配置内置模板'); configure.href = '#/settings/writing-templates';
         const message = el('p','wt-hint'); message.setAttribute('role','status'); message.id = 'wtUploadStatus';
-        row.append(label, select, upload, file);
-        picker.append(row, hint, message);
+        row.append(select, upload, file);
+        picker.append(label, row);
+        notes.append(hint, configure, message);
         let scene = null, reading = 0;
         function refreshPicker() {
             if (!scene) return;
@@ -130,10 +133,15 @@
             select.replaceChildren(new Option('内置模板 · ' + (names[scene] || scene), 'builtin'),
                 ...state.custom.map(item => new Option(item.name, item.id)));
             select.value = state.selected;
+            select.title = select.selectedOptions[0].textContent;
         }
         select.onchange = () => {
             reading++;
-            try { write(scene, state => {state.selected = select.value;}); message.textContent = '已切换报告模板。'; }
+            try {
+                write(scene, state => {state.selected = select.value;});
+                select.title = select.selectedOptions[0].textContent;
+                message.textContent = '已切换报告模板。';
+            }
             catch (err) {message.textContent = err.message; refreshPicker();}
         };
         file.onchange = async () => {
@@ -182,6 +190,10 @@
         }
         rows.oninput = () => {drafts.set(editing, readRows());status.textContent = '';};
         sceneSelect.onchange = () => {editing=sceneSelect.value; status.textContent=''; drawEditor();};
+        configure.addEventListener('click', () => {
+            sceneSelect.value = scene;
+            sceneSelect.dispatchEvent(new Event('change'));
+        });
         id('wtAdd').onclick = () => {
             if (rows.children.length >= maxSections) {status.textContent = '最多可添加 40 个章节。';return;}
             addRow(['','']).focus(); drafts.set(editing,readRows());
@@ -204,10 +216,13 @@
         });
         drawEditor();
         return {
-            mount(key, activeForm) {
-                if (!keys.includes(key) || !activeForm) return;
+            mount(key, sourceOptions) {
+                if (!keys.includes(key) || !sourceOptions.parentElement) return;
                 if (scene !== key) {reading++; message.textContent='';}
-                scene=key; activeForm.prepend(picker); refreshPicker();
+                scene = key;
+                sourceOptions.prepend(picker);
+                sourceOptions.parentElement.after(notes);
+                refreshPicker();
             },
             getSections(key) {
                 if (!keys.includes(key)) return [];

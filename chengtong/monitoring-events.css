@@ -61,6 +61,15 @@
     outline: 2px solid var(--mev-active);
     outline-offset: 2px;
 }
+.mev-feed {
+    min-width: 0;
+    overflow-y: auto;
+}
+.mev-feed[tabindex] { scrollbar-gutter: stable; }
+.mev-feed:focus-visible, .mev-feed .mev-summary:focus-visible {
+    outline: 2px solid var(--mev-active);
+    outline-offset: -2px;
+}
 .mev-row {
     border-top: 1px solid var(--mev-line);
 }
