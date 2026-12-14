@@ -2,7 +2,7 @@
 (() => {
     'use strict';
     const id = key => document.getElementById(key);
-    if (!id('research-writing') || id('ra-evidence')) return;
+    if (!id('research-writing') || id('ra-dupont')) return;
     function el(tag, value, cls) {
         const item = document.createElement(tag);
         if (value != null) item.textContent = value;
@@ -72,166 +72,6 @@
         return wrap;
     }
 
-    const [evidencePanel, evidenceBody] = fold('ra-evidence', '研报观点对照', '添加内外部研报原文，按主题对照观点、检查分歧并引用到写作稿。浏览器按关键词整理，语义模型与外部研报库待接入。');
-    id('panel-template').parentNode.insertBefore(evidencePanel, id('panel-template'));
-    const materials = el('div', null, 'ra-materials');
-    const result = el('div', null, 'ra-analysis');
-    const status = note('');
-    status.setAttribute('role', 'status');
-    let stagedEvidence = null;
-    let comparison = null;
-
-    function invalidate() {
-        stagedEvidence = null;
-        comparison = null;
-        result.replaceChildren();
-        status.textContent = '材料已更新，请重新整理。';
-    }
-    function addMaterial(title = '', type = '内部材料', text = '') {
-        const card = el('section', null, 'ra-material');
-        const titleField = input(title);
-        titleField.placeholder = '研报名称或访谈纪要';
-        titleField.className = 'ra-source-title';
-        const sourceField = select(['内部材料','外部研报'], type);
-        sourceField.className = 'ra-source-type';
-        const content = el('textarea');
-        content.rows = 3;
-        content.value = text;
-        content.className = 'ra-source-text';
-        content.placeholder = '粘贴原文，每段单独一行。保留数字、期间和原始表述。';
-        const remove = action('移除', () => { card.remove(); invalidate(); });
-        card.append(group(field('材料名称', titleField), field('来源类型', sourceField), remove), field('材料原文', content));
-        card.addEventListener('input', invalidate);
-        card.addEventListener('change', invalidate);
-        materials.append(card);
-        return titleField;
-    }
-    const topics = [
-        ['需求与订单', /需求|订单|销量|销售量|渗透率/],
-        ['盈利与成本', /盈利|利润|成本|毛利|费用/],
-        ['供给与产能', /供给|产能|供给端|扩产/],
-        ['估值与定价', /估值|市盈率|市净率|股价|定价/],
-        ['现金流与偿债', /现金流|负债|偿债|回款|流动性/],
-        ['政策与竞争', /补贴|政策|竞争|监管|份额/]
-    ];
-    function direction(text, pattern) {
-        // Attribute direction only to an explicit short topic phrase, not another metric in the paragraph.
-        if (!pattern) return [];
-        const votes = [];
-        const hits = text.matchAll(new RegExp('(' + pattern.source + ')([^，。；、？！\\s]{0,8})', 'g'));
-        for (const hit of hits) {
-            if (/未见|尚未|不确定|可能不会|并未|难以|未能|没有|并非|不会|不再/.test(hit[2])) continue;
-            const up = /回升|增长|上升|扩大|改善|增强|上调|走高|加速/.test(hit[2]);
-            const down = /下降|下滑|放缓|下调|走弱|收缩|减少|承压|恶化/.test(hit[2]);
-            if (up !== down) votes.push({metric:hit[1], direction:up ? '上行' : '下行'});
-        }
-        return votes;
-    }
-    function logic(text) {
-        const link = text.match(/(?:由于|因为)(.+?)[，,]\s*(?:因此|所以|导致|使得)(.+)/) ||
-            text.match(/^(.+?)(?:，因此|，所以|，导致|，使得)(.+)/);
-        return link ? link[1] + ' → ' + link[2] : '原文未明确给出因果关系';
-    }
-    function analyze() {
-        const rows = Array.from(materials.children, card => ({
-            title: card.querySelector('.ra-source-title').value.trim(),
-            type: card.querySelector('.ra-source-type').value,
-            body: card.querySelector('textarea').value.trim()
-        }));
-        if (rows.length < 2 || rows.some(row => !row.title || !row.body)) {
-            status.textContent = '请至少填写两份材料，每份均需名称与原文。';
-            return;
-        }
-        const groups = new Map();
-        rows.forEach((row, order) => {
-            const paragraphs = row.body.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-            paragraphs.forEach((p, n) => {
-                let tags = topics.filter(([, pattern]) => pattern.test(p));
-                if (!tags.length) tags = [['其他观点', null]];
-                for (const [topic, pattern] of tags) {
-                    if (!groups.has(topic)) groups.set(topic, []);
-                    groups.get(topic).push({
-                        doc: order, citation: '[' + (order + 1) + '] ' + row.title + ' · ' + row.type + ' · 第' + (n + 1) + '段',
-                        text: p, tendency: direction(p, pattern), chain: logic(p)
-                    });
-                }
-            });
-        });
-        comparison = el('section');
-        comparison.className = 'ra-cited';
-        comparison.append(el('h3', '研报观点与证据对照'));
-        for (const [name, records] of groups) {
-            const byMetric = new Map();
-            let conflict = false;
-            for (const record of records) {
-                for (const vote of record.tendency) {
-                    if (!byMetric.has(vote.metric)) byMetric.set(vote.metric, []);
-                    const previous = byMetric.get(vote.metric);
-                    if (previous.some(p => p.doc !== record.doc && p.direction !== vote.direction)) conflict = true;
-                    previous.push({doc:record.doc, direction:vote.direction});
-                }
-            }
-            const conclusion = conflict ? '存在方向分歧，需核对期间与统计口径' :
-                new Set(records.map(x => x.doc)).size < 2 ? '仅一份材料覆盖' : '多份材料覆盖，需复核观点是否一致';
-            comparison.append(el('h4', name + ' · ' + conclusion));
-            for (const r of records) {
-                const article = el('div', null, 'ra-quote');
-                article.append(el('strong', r.citation), el('p', r.text), note('原文逻辑：' + r.chain));
-                comparison.append(article);
-            }
-        }
-        const cite = action('引用到写作稿', () => {
-            const editor = id('reportEditor');
-            if (editor.getClientRects().length && editor.querySelector('h1')) {
-                replaceCitations(editor, comparison);
-                stagedEvidence = null;
-                status.textContent = '已更新当前稿件的研报引用，可在编辑器修改并导出。';
-            } else {
-                stagedEvidence = comparison.cloneNode(true);
-                status.textContent = '已选入下一篇稿件，完成场景写作或智能写作后可编辑引用。';
-            }
-        }, true);
-        result.replaceChildren(comparison, group(cite));
-        status.textContent = '已整理 ' + rows.length + ' 份材料、' + groups.size + ' 个主题。';
-    }
-    function replaceCitations(editor, source) {
-        const copy = source.cloneNode(true);
-        const old = editor.querySelector('.ra-cited');
-        if (old) old.replaceWith(copy); else editor.append(copy);
-    }
-    function loadSamples() {
-        if ([...materials.querySelectorAll('input,textarea')].some(node => node.value.trim())) {
-            // Keep current work when the user adds the demonstration set.
-            const loaded = materials.querySelector('[data-ra-sample]');
-            if (loaded) { status.textContent = '示例材料已在列表中。'; return; }
-        }
-        for (const card of [...materials.children]) {
-            if (!card.querySelector('input').value.trim() && !card.querySelector('textarea').value.trim()) card.remove();
-        }
-        addMaterial('渠道调研纪要（示例）', '内部材料', '由于渠道补库，因此下季度需求回升。\n访谈样本为三家示例经销商，仍需核对终端销售数据。');
-        materials.lastChild.dataset.raSample = '1';
-        addMaterial('行业跟踪简报（示例）', '外部研报', '由于终端库存累积，因此下季度需求走弱。\n成本下降，需要验证原材料价格能否持续。');
-        materials.lastChild.dataset.raSample = '1';
-        invalidate();
-    }
-    function useReaderText() {
-        const raw = id('rdText')?.value.trim();
-        if (!raw) {
-            status.textContent = '请先在 AI 伴读导入或粘贴正文，再回到此处取用。';
-            return;
-        }
-        const empty = [...materials.children].find(card => !card.querySelector('input').value.trim() && !card.querySelector('textarea').value.trim());
-        const name = id('rdFile')?.files?.[0]?.name || '伴读材料（请核对标题）';
-        if (empty) {
-            empty.querySelector('input').value = name;
-            empty.querySelector('textarea').value = raw;
-        } else addMaterial(name, '内部材料', raw);
-        invalidate();
-        status.textContent = '已导入当前伴读正文，请核对材料标题和内外部来源。';
-    }
-    addMaterial();
-    addMaterial('', '外部研报');
-    evidenceBody.append(materials, group(action('添加材料', () => { const first = addMaterial(); invalidate(); first.focus(); }), action('取用伴读正文', useReaderText), action('载入示例材料', loadSamples), action('整理观点与分歧', analyze, true)), status, result);
     const [financePanel, financeBody] = fold('ra-dupont', '财报录入与杜邦分析', '按合并财报口径填写，金额单位为万元。总资产与股东权益取期初、期末均值。此处支持本地录入与财报摘录识别，外部财报接口待接入。');
     id('benchmark-form').querySelector('button[onclick*="generateBenchmarkReport"]').before(financePanel);
     const financeInputs = el('div', null, 'ra-company-list');
@@ -385,31 +225,22 @@
     financePanel.addEventListener('toggle', () => { if (financePanel.open) renderCompanies(); });
     renderCompanies();
 
-    for (const key of ['generateTemplateReport','generateSmartReport','generateBenchmarkReport']) {
-        const generate = window[key];
-        if (typeof generate !== 'function') continue;
-        window[key] = (...args) => {
-            const editor = id('reportEditor');
-            const first = editor.firstElementChild;
-            generate(...args);
-            if (editor.firstElementChild === first) return;
-            if (key === 'generateBenchmarkReport' && uniqueCompanies().some(name => {
-                const row = account(name);
-                return row.source || columns.some(([k]) => number(row[k]) !== null);
-            })) {
-                const section = el('section', null, 'ra-du-report');
-                section.append(el('h2','财报与杜邦分解'), note('金额单位为万元，资产及权益使用期初期末均值。'), financialTable(),
-                    table(['公司', ...columns.map(([,label]) => label + '（万元）')], uniqueCompanies().map(name => [name, ...columns.map(([k]) => number(account(name)[k]) ?? '待填')])));
-                const old = editor.querySelector('table');
-                if (old) old.replaceWith(section); else editor.append(section);
-            }
-            if (stagedEvidence) {
-                replaceCitations(editor, stagedEvidence);
-                stagedEvidence = null;
-                status.textContent = '观点与引文已插入本次稿件。';
-            }
-        };
-    }
+    const generateBenchmark = window.generateBenchmarkReport;
+    window.generateBenchmarkReport = async () => {
+        if (!await generateBenchmark()) return;
+        const companies = uniqueCompanies();
+        if (!companies.some(name => {
+            const row = account(name);
+            return row.source || columns.some(([key]) => number(row[key]) !== null);
+        })) return;
+        const section = el('section', null, 'ra-du-report');
+        section.append(el('h2','财报与杜邦分解'), note('金额单位为万元，资产及权益使用期初期末均值。'), financialTable(),
+            table(['公司', ...columns.map(([,label]) => label + '（万元）')], companies.map(name => [name, ...columns.map(([key]) => number(account(name)[key]) ?? '待填')])));
+        const editor = id('reportEditor');
+        const placeholder = editor.querySelector('[data-peer-comparison]');
+        if (placeholder) placeholder.replaceWith(section);
+        else editor.append(section);
+    };
 
     // Only the first level comes from the existing demo reports. Deeper demo records
     // deliberately include undisclosed owners; their shares remain unresolved.

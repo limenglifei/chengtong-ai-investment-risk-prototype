@@ -26,7 +26,8 @@
 #taskDescriptionTools button:focus-visible, #taskDescriptionTools select:focus-visible, #taskDescriptionTools textarea:focus-visible {
     outline:2px solid var(--td-link); outline-offset:2px;
 }
-#taskDescriptionTools #td-minutes[aria-expanded="true"], #taskDescriptionTools #td-analyze { background:var(--td-surface); }
+#taskDescriptionTools #td-analyze { background:var(--td-surface); }
+#td-file-hint { white-space:pre-wrap; }
 .td-hint, #td-status { color:var(--td-muted); font-size:.74rem; margin-top:.3rem; }
 #td-status:empty, .td-files:empty { display:none; }
 .td-files { margin:.55rem 0 0; }

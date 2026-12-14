@@ -81,10 +81,6 @@
         state.upload.disabled = state.fileInput.disabled = state.loading;
         state.cancel.hidden = !state.loading;
     }
-    function togglePanel(state, open) {
-        state.panel.hidden = !open;
-        state.toggle.setAttribute('aria-expanded', String(open));
-    }
     function sizeLabel(size) {
         if (!Number.isFinite(size)) return '';
         return size >= 1048576 ? (size / 1048576).toFixed(1) + ' MB' : Math.max(1,Math.ceil(size/1024)) + ' KB';
@@ -92,6 +88,10 @@
     function appendText(state, text) {
         if (!text.trim()) return;
         const description = state.field.querySelector('#newTaskDesc');
+        if (description.value.trimEnd().endsWith(text.trim())) {
+            showStatus(state,'该内容已在任务描述中。');
+            return;
+        }
         description.value += (description.value.trim() ? '\n' : '') + text.trim();
         description.dispatchEvent(new Event('input', {bubbles:true}));
         showStatus(state, '已追加到任务描述，可在上方编辑。');
@@ -107,7 +107,7 @@
         const serial = ++state.previewSerial;
         const record = state.files.get(id);
         invalidate(state);
-        togglePanel(state, true);
+        state.panel.hidden = false;
         state.selected = id;
         state.select.value = id;
         state.source.value = id ? '' : state.draft;
@@ -271,19 +271,24 @@
         if (!field || forms.has(field)) return;
         const slot = field.querySelector('#taskDescriptionTools');
         if (!slot || !field.querySelector('#newTaskDesc')) return;
-        slot.innerHTML = '<div class="td-toolbar"><button type="button" id="td-upload">上传附件</button><button type="button" id="td-minutes" aria-expanded="false" aria-controls="td-panel">会议纪要 AI 解析</button><button type="button" id="td-cancel" hidden>取消读取</button><input id="td-file" type="file" accept=".pdf,.docx,.pptx,.txt,.md" multiple hidden></div><p class="td-hint">可拖入 PDF、DOCX、PPTX、TXT 或 MD，单个文件最多 15 MB。</p><ul class="td-files" id="td-files" aria-label="任务附件"></ul><section id="td-panel" hidden><label for="td-origin">正文来源</label><select id="td-origin"></select><textarea id="td-source" aria-label="会议纪要正文" placeholder="粘贴会议纪要，或在上方选择附件正文。" maxlength="400000"></textarea><div class="td-toolbar"><button type="button" id="td-append-text">追加正文到任务描述</button><button type="button" id="td-analyze">解析会议纪要</button></div><p class="td-hint">使用浏览器本地规则提取原文要点和字段，大模型服务待接入。</p><div id="td-result" hidden></div></section><p id="td-status" role="status" aria-live="polite"></p>';
+        slot.innerHTML = '<div class="td-toolbar"><button type="button" id="td-upload">上传附件</button><button type="button" id="td-cancel" hidden>取消读取</button><input id="td-file" type="file" accept=".pdf,.docx,.pptx,.txt,.md" multiple hidden></div><p class="td-hint" id="td-file-hint">可拖入会议纪要  PDF、DOCX、PPTX、TXT 或 MD，单个文件最多 15 MB。</p><ul class="td-files" id="td-files" aria-label="任务附件"></ul><section id="td-panel" hidden><label for="td-origin">正文来源</label><select id="td-origin"></select><textarea id="td-source" aria-label="会议纪要正文" placeholder="粘贴会议纪要，或在上方选择附件正文。" maxlength="400000"></textarea><div class="td-toolbar"><button type="button" id="td-append-text">追加正文到任务描述</button><button type="button" id="td-analyze">解析会议纪要</button></div><p class="td-hint">使用浏览器本地规则提取原文要点和字段，大模型服务待接入。</p><div id="td-result" hidden></div></section><p id="td-status" role="status" aria-live="polite"></p>';
         const get = id => slot.querySelector('#td-'+id);
         const state = {
             field, form: field.closest('#modalContent,form') || field.parentElement,
             files: new Map(), removed:new Set(), selected:'', draft:'', analysis:null, loading:false,
             previewSerial:0, batchSerial:0, status:get('status'), select:get('origin'), result:get('result'),
-            list:get('files'), panel:get('panel'), append:get('append-text'), analyze:get('analyze'), toggle:get('minutes'),
+            list:get('files'), panel:get('panel'), append:get('append-text'), analyze:get('analyze'),
             upload:get('upload'), fileInput:get('file'), cancel:get('cancel'), source:get('source')
         };
         forms.set(field,state);
         state.upload.onclick = () => state.fileInput.click();
         state.fileInput.onchange = () => { const files = Array.from(state.fileInput.files); state.fileInput.value=''; addFiles(state,files); };
-        state.toggle.onclick = () => { togglePanel(state,state.panel.hidden); if(!state.panel.hidden && !state.selected)state.source.focus(); };
+        field.querySelector('#newTaskDesc').addEventListener('paste', event => {
+            const text = event.clipboardData?.getData('text/plain');
+            if (!text?.trim()) return;
+            state.draft = text.slice(0,state.source.maxLength);
+            selectSource(state,'');
+        });
         state.select.onchange = () => selectSource(state,state.select.value);
         state.source.oninput = () => {
             if (!state.selected) state.draft = state.source.value;

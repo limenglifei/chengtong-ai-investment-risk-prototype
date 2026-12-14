@@ -30,7 +30,7 @@
     line-height: 1.4;
     font-weight: 650;
 }
-.mev-count, .mev-stamp small, .mev-brief {
+.mev-count, .mev-brief {
     color: var(--mev-muted);
     font-size: .75rem;
     line-height: 1.5;

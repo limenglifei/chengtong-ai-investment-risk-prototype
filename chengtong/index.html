@@ -4,13 +4,14 @@
     <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
-    <link rel="stylesheet" href="./interface.css?v=20261214-monitor-layout">
+    <link rel="stylesheet" href="./interface.css?v=20261214-source-chat">
     <link rel="stylesheet" href="./reader-settings.css">
-    <link rel="stylesheet" href="./monitoring.css?v=20261214-layout">
-    <link rel="stylesheet" href="./monitoring-events.css?v=20261214-layout">
-    <link rel="stylesheet" href="./task-description.css?v=20261214-1">
-    <link rel="stylesheet" href="./research-analysis.css?v=20261214-flat">
-    <link rel="stylesheet" href="./data-governance.css?v=20261214-1">
+    <link rel="stylesheet" href="./research-chat.css?v=20261214-source-chat">
+    <link rel="stylesheet" href="./monitoring.css?v=20261214-exit-price">
+    <link rel="stylesheet" href="./monitoring-events.css?v=20261214-dates">
+    <link rel="stylesheet" href="./task-description.css?v=20261214-minute-hint">
+    <link rel="stylesheet" href="./research-analysis.css?v=20261214-source-chat">
+    <link rel="stylesheet" href="./data-governance.css?v=20261214-compliance-qa">
     <style>
         * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
         .sidebar-item { transition: all 0.2s ease; }
@@ -178,7 +179,7 @@
                         <p class="text-sm text-secondary-500 mt-1">制度逻辑自证、条款互斥排查、智能检索问答</p>
                     </div>
                     <button onclick="showModal(&#39;complianceActions&#39;)" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition">
-                        <i class="fas fa-tasks mr-2"></i>合规操作
+                        <i class="fas fa-tasks mr-2"></i>合规稽查
                     </button>
                 </div>
 
@@ -310,29 +311,20 @@
                     <div class="bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 flex flex-col" style="height: 600px;">
                         <div class="px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
                             <h3 class="font-semibold dark:text-white">合规智能问答</h3>
-                            <p class="text-xs text-secondary-500 mt-1">基于RAG技术，答案可溯源至原文条款</p>
-                        </div>
-                        <div id="complianceChat" class="flex-1 overflow-y-auto p-4 space-y-4">
-                            <div class="flex gap-3">
-                                <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-full flex items-center justify-center flex-shrink-0">
-                                    <i class="fas fa-robot text-white text-xs"></i>
-                                </div>
-                                <div class="bg-secondary-50 dark:bg-secondary-700/50 rounded-lg p-3 max-w-[85%]">
-                                    <p class="text-sm dark:text-secondary-200">您好！我是合规智能助手。您可以询问关于公司内部制度、监管法规、合规流程等问题。</p>
-                                </div>
+                            <p class="text-xs text-secondary-500 mt-1">按所选制度知识库答复，可查看适用范围和条款出处。</p>
+                            <div class="dg-library-row">
+                                <label for="complianceLibrary">制度知识库</label>
+                                <select id="complianceLibrary"><option value="all">全部制度</option></select>
                             </div>
                         </div>
-                        <div class="p-4 border-t border-secondary-100 dark:border-secondary-700">
+                        <div id="complianceChat" class="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-label="合规问答记录" aria-live="polite"></div>
+                        <form id="complianceQuestionForm" class="p-4 border-t border-secondary-100 dark:border-secondary-700">
                             <div class="flex gap-2">
-                                <input type="text" id="complianceQuestion" placeholder="输入合规问题..." class="flex-1 px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"/>
-                                <button onclick="askCompliance()" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition"><i class="fas fa-paper-plane"></i></button>
+                                <input type="text" id="complianceQuestion" aria-label="合规问题" placeholder="输入合规问题…" class="min-w-0 flex-1 px-4 py-2.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"/>
+                                <button type="submit" aria-label="发送合规问题" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
                             </div>
-                            <div class="flex gap-2 mt-2">
-                                <button onclick="setQuickQuestion(&#39;关联交易认定标准是什么？&#39;)" class="px-2 py-1 text-xs bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 rounded hover:bg-secondary-200">关联交易认定</button>
-                                <button onclick="setQuickQuestion(&#39;投资集中度限制是多少？&#39;)" class="px-2 py-1 text-xs bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 rounded hover:bg-secondary-200">投资集中度</button>
-                                <button onclick="setQuickQuestion(&#39;投后管理报告要求？&#39;)" class="px-2 py-1 text-xs bg-secondary-100 dark:bg-secondary-700 text-secondary-600 dark:text-secondary-300 rounded hover:bg-secondary-200">投后报告</button>
-                            </div>
-                        </div>
+                            <div id="complianceQuickQuestions" class="flex flex-wrap gap-2 mt-2" role="group" aria-label="常见问题"></div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -366,7 +358,6 @@
 
                 <section id="monitorEventsCard" aria-labelledby="mev-heading" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700 mb-6">
                     <div id="monitorEvents"></div>
-                    <div id="monitorGlobalSignals"></div>
                 </section>
 
                 <div class="monitor-analysis-grid">
@@ -387,7 +378,6 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div id="monitorMarketSignals"></div>
                     </div>
                     <div class="monitor-side-stack">
                         <div id="monitorMacroCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
@@ -397,6 +387,19 @@
                         <div id="monitorFundingCard" class="bg-white dark:bg-secondary-800 rounded-xl p-5 border border-secondary-100 dark:border-secondary-700">
                             <h3 class="font-semibold mb-4 dark:text-white">资金汇率监测</h3>
                             <div id="monitorLiquiditySignals"></div>
+                            <section id="monitorFxConverter" aria-labelledby="fxHeading">
+                                <h4 id="fxHeading">汇率换算</h4>
+                                <div class="fx-pair">
+                                    <label>从<select id="fxFrom"></select></label>
+                                    <button type="button" id="fxSwap" title="交换币种，保留输入金额" aria-label="交换币种"><i class="fas fa-right-left" aria-hidden="true"></i></button>
+                                    <label>换成<select id="fxTo"></select></label>
+                                </div>
+                                <label class="fx-amount">金额<input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal"></label>
+                                <div class="fx-answer"><output id="fxResult" for="fxAmount fxFrom fxTo fxCustomRate" aria-live="polite"></output><p id="fxFormula"></p><small id="fxRateNote"></small></div>
+                                <details class="fx-custom"><summary>自填汇率</summary>
+                                    <label><span id="fxCustomLabel">换算汇率</span><input id="fxCustomRate" type="number" min="0" step="any" inputmode="decimal"></label>
+                                </details>
+                            </section>
                         </div>
                     </div>
                 </div>
@@ -429,7 +432,6 @@
                             </div>
                         </div>
                     </div>
-                    <div id="monitorForecastSignals"></div>
                 </div>
             </div>
             <!-- ==================== RESEARCH PAGE ==================== -->
@@ -447,11 +449,15 @@
                 </nav>
                 <section id="research-writing" aria-label="AI 写作">
                 <div class="research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6">
-                    <div class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
-                        <h3 class="research-workbench-title font-semibold dark:text-white">AI报告写作工作台</h3>
-                        <p class="research-workbench-description text-xs text-secondary-500 mt-1">支持场景写作与智能写作两种模式</p>
+                    <div class="research-workbench-head writing-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700">
+                        <div>
+                            <h3 class="research-workbench-title font-semibold dark:text-white">AI报告写作工作台</h3>
+                            <p class="research-workbench-description text-xs text-secondary-500 mt-1">支持场景写作与智能写作两种模式</p>
+                        </div>
+                        <button id="researchKnowledgeToggle" type="button" aria-controls="researchKnowledgeChat" aria-expanded="false">知识库问答</button>
                     </div>
-                    <div class="p-5">
+                    <div class="writing-layout">
+                    <div id="researchWritingMain" class="p-5">
                         <div class="flex gap-1 mb-6 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit">
                             <button onclick="switchWriteMode(&#39;template&#39;)" id="btn-template" class="px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">
                                 <i class="fas fa-file-alt mr-2"></i>场景写作
@@ -463,6 +469,7 @@
                         </div>
 
                         <div id="panel-template" class="write-panel">
+                            <div id="scenarioSourceOptions"></div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div onclick="selectTemplate(&#39;industry-weekly&#39;)" class="template-card p-4 border border-secondary-200 dark:border-secondary-600 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition group">
                                     <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center mb-3 group-hover:bg-primary-200"><i class="fas fa-chart-bar text-primary-600"></i></div>
@@ -591,8 +598,8 @@
                                         <button onclick="exportReport(&#39;pdf&#39;)" class="px-3 py-1.5 bg-danger-50 text-danger-600 rounded-lg text-xs font-medium hover:bg-danger-100"><i class="fas fa-file-pdf mr-1"></i>导出PDF</button>
                                     </div>
                                 </div>
-                                <!-- 编辑器 + 右侧知识库 -->
-                                <div class="flex gap-4" style="height: 520px;">
+                                <!-- 报告编辑器 -->
+                                <div class="writing-editor-layout">
                                     <div class="flex-1 border border-secondary-200 dark:border-secondary-600 rounded-xl overflow-hidden flex flex-col">
                                         <div class="bg-secondary-50 dark:bg-secondary-700/50 px-4 py-2 border-b border-secondary-200 dark:border-secondary-600 flex gap-2">
                                             <button onclick="editorFormat(&#39;bold&#39;)" class="p-1.5 hover:bg-white dark:hover:bg-secondary-600 rounded text-secondary-600 dark:text-secondary-300" title="加粗"><i class="fas fa-bold"></i></button>
@@ -606,53 +613,13 @@
                                         </div>
                                         <div id="reportEditor" class="report-editor p-6 bg-white dark:bg-secondary-800 dark:text-white flex-1 overflow-y-auto" contenteditable="true"></div>
                                     </div>
-                                    <!-- 右侧知识库检索 -->
-                                    <div class="w-72 bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-600 rounded-xl flex flex-col overflow-hidden">
-                                        <div class="px-4 py-3 border-b border-secondary-100 dark:border-secondary-700">
-                                            <h4 class="font-medium text-sm dark:text-white"><i class="fas fa-book mr-2 text-primary-500"></i>投研知识库</h4>
-                                        </div>
-                                        <div class="p-3 border-b border-secondary-100 dark:border-secondary-700">
-                                            <input type="text" id="kbSearchInput" placeholder="检索知识库..." class="w-full px-3 py-2 text-sm border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500" onkeypress="if(event.key===&#39;Enter&#39;)searchKB()"/>
-                                            <button onclick="searchKB()" class="mt-2 w-full py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100">检索</button>
-                                        </div>
-                                        <div id="kbResults" class="flex-1 overflow-y-auto p-3 space-y-2">
-                                            <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent(&#39;新能源汽车行业深度报告：智能化下半场&#39;)">
-                                                <p class="text-xs font-medium dark:text-white line-clamp-2">新能源汽车行业深度报告：智能化下半场</p>
-                                                <p class="text-xs text-secondary-400 mt-0.5">中信证券 · 45页</p>
-                                            </div>
-                                            <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent(&#39;宁德时代2026年中报点评&#39;)">
-                                                <p class="text-xs font-medium dark:text-white line-clamp-2">宁德时代2026年中报点评</p>
-                                                <p class="text-xs text-secondary-400 mt-0.5">内部研究部 · 12页</p>
-                                            </div>
-                                            <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent(&#39;比亚迪管理层调研纪要&#39;)">
-                                                <p class="text-xs font-medium dark:text-white line-clamp-2">比亚迪管理层调研纪要</p>
-                                                <p class="text-xs text-secondary-400 mt-0.5">内部研究部 · 录音+文字</p>
-                                            </div>
-                                            <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent(&#39;固态电池技术路线对比分析&#39;)">
-                                                <p class="text-xs font-medium dark:text-white line-clamp-2">固态电池技术路线对比分析</p>
-                                                <p class="text-xs text-secondary-400 mt-0.5">行业研报 · 28页</p>
-                                            </div>
-                                            <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent(&#39;锂电池产业链图谱2026&#39;)">
-                                                <p class="text-xs font-medium dark:text-white line-clamp-2">锂电池产业链图谱2026</p>
-                                                <p class="text-xs text-secondary-400 mt-0.5">产业研究 · 15页</p>
-                                            </div>
-                                        </div>
-                                        <div class="p-3 border-t border-secondary-100 dark:border-secondary-700">
-                                            <div id="kbChat" class="space-y-2 max-h-32 overflow-y-auto mb-2">
-                                                <div class="text-xs text-secondary-500">可在此提问快速获取知识库内容</div>
-                                            </div>
-                                            <div class="flex gap-1">
-                                                <input type="text" id="kbChatInput" placeholder="知识库问答..." class="flex-1 px-2 py-1.5 text-xs border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500" onkeypress="if(event.key===&#39;Enter&#39;)askKB()"/>
-                                                <button onclick="askKB()" class="px-2 py-1.5 bg-primary-600 text-white rounded-lg text-xs"><i class="fas fa-paper-plane"></i></button>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <aside id="researchKnowledgeChat" aria-label="投研知识库问答"></aside>
+                    </div>
                 </div>
-
                 </section>
                 <section id="page-reader" aria-label="AI 伴读" hidden></section>
                 <section id="page-readerResult" aria-label="伴读结果" hidden></section>
@@ -1043,12 +1010,6 @@ let isDark = false;
 let currentWriteMode = 'template';
 let selectedTemplate = null;
 
-const complianceQA = {
-    '关联交易认定标准是什么？': '根据《关联交易管理制度》第3条规定，关联交易的认定标准包括：\n1. 直接或间接持有公司5%以上股份的自然人、法人或其他组织；\n2. 公司的董事、监事、高级管理人员及其关系密切的家庭成员；\n3. 受同一实际控制人控制的企业；\n4. 其他可能导致利益转移的关联关系。\n\n【来源：《关联交易管理制度》第3条】',
-    '投资集中度限制是多少？': '根据《投资管理办法》第12条规定：\n1. 投资于单一标的的金额不得超过基金资产净值的20%；\n2. 投资于单一行业标的的金额不得超过基金资产净值的30%；\n3. 投资于关联方的金额不得超过基金资产净值的10%。\n\n【来源：《投资管理办法》第12条】',
-    '投后管理报告要求？': '根据《投后管理制度》第8条规定：\n1. 季度报告：每季度结束后15个工作日内提交；\n2. 年度报告：每年度结束后30个工作日内提交；\n3. 重大事项报告：发生重大事项后3个工作日内提交；\n4. 报告内容应包括：项目进展、财务数据、风险分析、下一步计划等。\n\n【来源：《投后管理制度》第8条】'
-};
-
 // 上传文件校验 → 批注报告数据（按文件维度组织）
 const fileReports = [
     {
@@ -1113,7 +1074,7 @@ function showModal(type) {
     const modals = {
         complianceActions: `
             <div class="p-6">
-                <h3 class="text-lg font-semibold mb-4 dark:text-white">合规操作</h3>
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">合规稽查</h3>
                 <div class="space-y-5">
                     <!-- 字段一：上传文件 -->
                     <div>
@@ -1302,21 +1263,36 @@ function showModal(type) {
             <div class="p-6">
                 <h3 class="text-lg font-semibold mb-4 dark:text-white">新建退出提醒任务</h3>
                 <div class="space-y-4">
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">项目名称</label><input type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：XX科技"></div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">提醒类型</label>
-                        <select class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white">
-                            <option>对赌业绩到期</option><option>上市解禁期</option><option>估值达标</option><option>持有期届满</option><option>投资协议退出条款触发</option><option>自定义</option>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white" for="exitProjectName">项目名称</label><input id="exitProjectName" type="text" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：XX科技"></div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white" for="exitReminderType">提醒类型</label>
+                        <select id="exitReminderType" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white">
+                            <option>对赌业绩到期</option><option>上市解禁期</option><option>估值达标</option><option>持有期届满</option><option>投资协议退出条款触发</option><option value="股价涨跌阈值">股价涨跌阈值</option><option>自定义</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提醒日期</label><input type="date" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
-                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提前提醒（天）</label><input type="number" value="30" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
+                    <div id="exitPriceControls" hidden>
+                        <div class="exit-price-grid">
+                            <label>监测股票<select id="exitStock"></select></label>
+                            <label id="exitSymbolCustom" hidden>自定义标的代码<input id="exitCustomCode" maxlength="32" placeholder="如 600000.SH"></label>
+                            <label>基准价（元/股）<input id="exitPriceBase" type="number" min="0.01" step="0.01" placeholder="持仓成本或参考价"></label>
+                            <label id="exitInitialQuoteField" hidden>当前观察价（元/股）<input id="exitInitialQuote" type="number" min="0.01" step="0.01"></label>
+                        </div>
+                        <label class="exit-price-unit">阈值口径<select id="exitPriceUnit"><option value="percent">较基准价涨跌幅（%）</option><option value="price">目标股价（元/股）</option></select></label>
+                        <div class="exit-price-grid">
+                            <label><span id="exitUpLabel">上涨幅度（%）</span><input id="exitUpValue" type="number" min="0.01" step="0.01" placeholder="选填"></label>
+                            <label><span id="exitDownLabel">下跌幅度（%）</span><input id="exitDownValue" type="number" min="0.01" step="0.01" placeholder="选填"></label>
+                        </div>
+                        <p class="exit-price-hint">至少填写一个方向。观察价达到或越过阈值时，在本页显示提醒。</p>
+                        <p id="exitRulePreview" class="exit-price-preview" role="status"></p>
                     </div>
-                    <div><label class="block text-sm font-medium mb-1 dark:text-white">备注</label><textarea class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="补充说明..."></textarea></div>
+                    <div id="exitDateControls" class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提醒日期</label><input id="exitReminderDate" type="date" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
+                        <div><label class="block text-sm font-medium mb-1 dark:text-white">提前提醒（天）</label><input id="exitReminderDays" type="number" value="30" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white"></div>
+                    </div>
+                    <div><label class="block text-sm font-medium mb-1 dark:text-white">备注</label><textarea id="exitReminderNote" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white h-20 resize-none" placeholder="补充说明..."></textarea></div>
                 </div>
                 <div class="flex justify-end gap-2 mt-6">
                     <button onclick="closeModal()" class="px-4 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg text-sm dark:text-white hover:bg-secondary-50">取消</button>
-                    <button onclick="closeModal()" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">保存任务</button>
+                    <button id="saveExitReminder" type="button" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700">保存任务</button>
                 </div>
             </div>
         `,
@@ -1548,29 +1524,6 @@ function confirmIngest() {
     setTimeout(() => alert(`数据接入任务已创建！\n\n接入方式：${names[selectedIngest]}\n状态：待处理\n系统将在后台自动完成数据解析与入库。`), 300);
 }
 
-// Compliance Chat
-function setQuickQuestion(q) { document.getElementById('complianceQuestion').value = q; }
-function askCompliance() {
-    const input = document.getElementById('complianceQuestion');
-    const question = input.value.trim();
-    if (!question) return;
-    const chat = document.getElementById('complianceChat');
-    chat.innerHTML += `<div class="flex gap-3 justify-end chat-message"><div class="bg-primary-600 text-white rounded-lg p-3 max-w-[85%]"><p class="text-sm">${question}</p></div><div class="w-8 h-8 bg-secondary-300 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user text-white text-xs"></i></div></div>`;
-    input.value = '';
-    chat.scrollTop = chat.scrollHeight;
-    setTimeout(() => {
-        const typingId = 'typing-' + Date.now();
-        chat.innerHTML += `<div class="flex gap-3 chat-message" id="${typingId}"><div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-robot text-white text-xs"></i></div><div class="bg-secondary-50 dark:bg-secondary-700/50 rounded-lg p-3"><p class="text-sm dark:text-secondary-200 typing-cursor">正在检索相关制度条款</p></div></div>`;
-        chat.scrollTop = chat.scrollHeight;
-        setTimeout(() => {
-            document.getElementById(typingId).remove();
-            const answer = complianceQA[question] || `根据检索结果，关于"${question}"的相关规定如下：\n\n1. 建议您查阅《投资管理办法》相关章节；\n2. 如涉及具体操作，请联系合规部门确认；\n3. 最新监管动态已同步至知识库。\n\n【AI生成内容，仅供参考，请以正式制度文本为准】`;
-            chat.innerHTML += `<div class="flex gap-3 chat-message"><div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-robot text-white text-xs"></i></div><div class="bg-secondary-50 dark:bg-secondary-700/50 rounded-lg p-3 max-w-[85%]"><p class="text-sm dark:text-secondary-200 whitespace-pre-line">${answer}</p></div></div>`;
-            chat.scrollTop = chat.scrollHeight;
-        }, 1500);
-    }, 500);
-}
-
 // Rule Management
 function toggleRule(checkbox) { checkbox.closest('tr').style.opacity = checkbox.checked ? '1' : '0.6'; }
 function editRule(index) { alert('编辑规则功能：打开规则编辑器，可修改阈值、校验对象、风险等级等配置。'); }
@@ -1787,42 +1740,6 @@ function exportReport(format) {
     const title = document.querySelector('#reportEditor h1')?.textContent || '研究报告';
     alert(`正在导出「${title}」为 ${format.toUpperCase()} 格式...\n\n导出完成后将自动下载到本地。`);
 }
-function searchKB() {
-    const query = document.getElementById('kbSearchInput').value.trim();
-    if (!query) return;
-    const results = document.getElementById('kbResults');
-    results.innerHTML = `<div class="p-2 text-xs text-secondary-500">搜索 "${query}" 的结果：</div>
-        <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent('${query}相关研报')">
-            <p class="text-xs font-medium dark:text-white">${query} - 行业深度分析</p>
-            <p class="text-xs text-secondary-400 mt-0.5">中信证券 · 2026-08</p>
-        </div>
-        <div class="p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg cursor-pointer" onclick="insertKBContent('${query}财务数据')">
-            <p class="text-xs font-medium dark:text-white">${query} - 财务数据汇总</p>
-            <p class="text-xs text-secondary-400 mt-0.5">内部数据库 · 实时</p>
-        </div>`;
-}
-function askKB() {
-    const input = document.getElementById('kbChatInput');
-    const q = input.value.trim();
-    if (!q) return;
-    const chat = document.getElementById('kbChat');
-    chat.innerHTML += `<div class="text-xs text-primary-600 text-right mb-1">${q}</div>`;
-    chat.innerHTML += `<div class="text-xs text-secondary-500 bg-secondary-50 dark:bg-secondary-700/30 p-2 rounded-lg">根据知识库检索，${q}的相关信息已找到3条记录，您可以点击左侧列表查看详情。</div>`;
-    input.value = '';
-    chat.scrollTop = chat.scrollHeight;
-}
-function insertKBContent(title) {
-    const editor = document.getElementById('reportEditor');
-    editor.focus();
-    const selection = window.getSelection();
-    const range = selection.getRangeAt(0);
-    const node = document.createElement('span');
-    node.className = 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 px-1 rounded';
-    node.textContent = `[引用：${title}]`;
-    range.insertNode(node);
-    range.collapse(false);
-}
-
 // Asset Tab Switch
 function switchAssetTab(btn, type) {
     document.querySelectorAll('.tab-btn').forEach(b => {
@@ -2112,11 +2029,6 @@ function backToDueDiligence() {
     document.getElementById('pageTitle').textContent = '企业尽调';
 }
 
-// Enter key for compliance chat
- document.getElementById('complianceQuestion').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') askCompliance();
-});
-
 // Initialize
  document.addEventListener('DOMContentLoaded', function() {
     renderUserTable();
@@ -2126,13 +2038,16 @@ function backToDueDiligence() {
 </script>
 
 <script src="./assets/fflate.js"></script>
-<script src="./research.js"></script>
-<script src="./task-description.js?v=20261214-1"></script>
-<script src="./workflows.js?v=20261214-task-description"></script>
-<script src="./reader.js?v=20261214-rd-report"></script>
-<script src="./app.js?v=20261214-r2"></script>
-<script src="./monitoring.js?v=20261214-layout"></script>
-<script src="./monitoring-events.js?v=20261214-layout"></script>
-<script src="./research-analysis.js?v=20261214-flat-writing"></script>
-<script src="./data-governance.js?v=20261214-1"></script>
+<script src="./research-knowledge.js?v=20261214-source-chat"></script>
+<script src="./research.js?v=20261214-source-chat"></script>
+<script src="./task-description.js?v=20261214-minute-hint"></script>
+<script src="./workflows.js?v=20261214-exit-price"></script>
+<script src="./reader.js?v=20261214-industry-report"></script>
+<script src="./app.js?v=20261214-source-chat"></script>
+<script src="./monitoring.js?v=20261214-exit-price"></script>
+<script src="./monitoring-fx.js?v=20261214-convert"></script>
+<script src="./monitoring-events.js?v=20261214-dates"></script>
+<script src="./research-analysis.js?v=20261214-source-chat"></script>
+<script src="./research-chat.js?v=20261214-source-chat"></script>
+<script src="./data-governance.js?v=20261214-compliance-qa"></script>
 </body></html>

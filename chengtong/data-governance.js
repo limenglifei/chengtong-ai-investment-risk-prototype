@@ -226,212 +226,123 @@
     document.addEventListener('visibilitychange',()=>{if (!document.hidden) due();});
   }
 
-  const clauses = [
-    {id:'internal',type:'内部制度', title:'项目投资实施细则', ref:'第五条', demo:true, terms:['集中度','暴露','上限','净资产','单一项目','限额','内部制度'],scope:'演示组合 A，投资成本 / 上期末基金净资产',limit:25,
-      text:'同一项目累计投资成本占上期末基金净资产的比例上限为 25%。'},
-    {id:'group',type:'集团制度',title:'集团投资风险管理指引', ref:'第八条', demo:true,terms:['集中度','暴露','上限','净资产','单一项目','限额','集团制度'], scope:'演示组合 A，投资成本 / 上期末基金净资产',limit:20,
-      text:'同一项目累计投资成本占上期末基金净资产的比例上限为 20%。'},
-    {id:'recusal',type:'国家法规',title:'中华人民共和国公司法',ref:'第一百八十五条',terms:['公司法','董事会','关联董事','回避','表决','关联交易'],scope:'董事会就公司法第一百八十二至一百八十四条所涉事项作出决议',
-      text:'关联董事应回避表决。无关联关系的出席董事少于三人时，须交股东会审议。',url:'https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html'},
-    {id:'fund',type:'行业政策',title:'私募投资基金募集行为管理办法',ref:'第二十四条第三项',terms:['保本','保底','最低收益','私募','募集','推介','保收益'],scope:'募集机构及从业人员向投资者推介私募基金',
-      text:'在私募基金推介环节，募集方不得承诺本金安全或最低回报。',url:'https://www.amac.org.cn/fwdt/wyb/jgdjhcpbeian/zcglcpba/xgzc/201912/t20191222_19878.html'}
+  const companyLaw = 'https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html';
+  const fundRules = 'https://www.amac.org.cn/fwdt/wyb/jgdjhcpbeian/zcglcpba/xgzc/201912/t20191222_19878.html';
+  const concentration = /集中度|投资限额|(?:单一|同一)(?:项目|标的).*(?:上限|限额|比例|占比)|(?:投资成本|净资产).*(?:上限|比例)|风险暴露上限/;
+  const collections = [
+    {
+      id: 'law', name: '国家法律法规', mentions: /国家法律|国家法规|公司法/,
+      topics: [
+        { label: '关联董事表决', question: '关联董事能参与董事会表决吗？',
+          matches: /董事.*(?:回避|表决)|(?:回避|参与)表决|无关联关系.*董事|第一百八十五条/,
+          text: '董事会审议相关事项时，关联董事应回避表决，其表决权也不计入总数。出席会议的无关联董事少于三人时，应提交股东会审议。',
+          scope: '董事会审议公司法第一百八十二至一百八十四条所涉事项。',
+          title: '中华人民共和国公司法', ref: '第一百八十五条', publisher: '国家市场监督管理总局', url: companyLaw },
+        { label: '关联交易报告', question: '董事与本公司订立合同应向谁报告？',
+          matches: /(?:关联交易|董事.*(?:交易|订立合同)|与本公司.*合同).*(?:报告|审批|决议)|第一百八十二条/,
+          text: '董事、监事或高级管理人员直接或间接与本公司订立合同、进行交易时，应向董事会或股东会报告相关事项，并按公司章程取得相应决议。',
+          scope: '也适用于该条第二款所列近亲属、受控制企业及其他关联人的相关交易。',
+          title: '中华人民共和国公司法', ref: '第一百八十二条', publisher: '国家市场监督管理总局', url: companyLaw }
+      ]
+    },
+    {
+      id: 'industry', name: '行业规范', mentions: /行业规范|协会规则|基金业协会/,
+      topics: [
+        { label: '募集收益承诺', question: '私募基金推介可以承诺保本或最低收益吗？',
+          matches: /保本|保底|最低(?:收益|回报)|承诺.{0,6}收益|本金.{0,5}(?:安全|损失)|第二十四条/,
+          text: '募集机构及其从业人员推介私募基金时，不得向投资者保证本金安全或最低收益。用预期收益、预计收益等表述作出这类承诺也在禁止范围内。',
+          scope: '募集机构及其从业人员向投资者推介私募基金。',
+          title: '私募投资基金募集行为管理办法', ref: '第二十四条第三项', publisher: '中国证券投资基金业协会', url: fundRules },
+        { label: '公开渠道推介', question: '能在未设置特定对象确定程序的朋友圈推介私募基金吗？',
+          matches: /朋友圈|公开(?:宣传|推介)|公开渠道|第二十五条/,
+          text: '募集机构不得通过未设置特定对象确定程序的官方网站或微信朋友圈等互联网媒介推介私募基金。面向公众散发传单或通过电视、广播推介也属于禁止情形。',
+          scope: '募集机构选择私募基金的推介渠道。',
+          title: '私募投资基金募集行为管理办法', ref: '第二十五条', publisher: '中国证券投资基金业协会', url: fundRules }
+      ]
+    },
+    {
+      id: 'parent', name: '母公司内部制度', mentions: /母公司|集团制度|集团投资/,
+      topics: [
+        { label: '母公司集中度', question: '母公司示例制度中的单一项目投资集中度上限是多少？',
+          matches: concentration, text: '母公司演示制度的上限是 20%。计算时，将同一项目的累计投资成本除以上期末基金净资产。',
+          scope: '演示组合 A 的母公司层面投资管理，尚未提供企业正式制度。',
+          title: '集团投资风险管理指引', ref: '第八条', demo: true }
+      ]
+    },
+    {
+      id: 'subsidiary', name: '子公司制度', mentions: /子公司|项目投资实施细则/,
+      topics: [
+        { label: '子公司集中度', question: '子公司示例制度中的单一项目投资集中度上限是多少？',
+          matches: concentration, text: '子公司演示制度的上限是 25%。计算时，将同一项目的累计投资成本除以上期末基金净资产。',
+          scope: '演示组合 A 的子公司项目执行，尚未提供企业正式制度。',
+          title: '项目投资实施细则', ref: '第五条', demo: true }
+      ]
+    }
   ];
-  const citation = c => '《'+c.title+'》'+c.ref+(c.demo?'（演示制度）':'');
-  function citeNode(c) {
-    const link = node(c.url?'a':'span',citation(c),'dg-cite');
-    if(c.url) {link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';}
-    return link;
-  }
-  function clauseMatches(q,category='全部') {
-    const query=q.trim().replace(/\s/g,'').toLowerCase();
-    return clauses.filter(c=>category==='全部'||c.type===category).map(c=>{
-      const combined=[c.title,c.type,c.ref,c.scope,c.text,...c.terms].join(' ').replace(/\s/g,'').toLowerCase();
-      const exact=query && combined.includes(query)?10:0;
-      return {c,score:exact+c.terms.filter(t=>query.includes(t)).length};
-    }).filter(item=>!query || item.score>0).sort((a,b)=>b.score-a.score).map(item=>item.c);
-  }
-  function clauseCard(c) {
-    const entry=node('article',undefined,'dg-card');
-    entry.append(node('small',c.type+(c.demo?' · 演示制度':' · 公开条款摘要'),'dg-tag'),node('p',c.text),node('p','适用范围　'+c.scope,'dg-note'),citeNode(c));
-    return entry;
-  }
-  const examples={
-    '议案':'演示组合 A 项目投资议案\n本次议案由董事会审议与关联方的交易，关联董事参与表决。\n经测算，同一项目累计投资成本占上期末基金净资产的比例为 23%。',
-    '合同':'私募基金募集推介材料所附合同样例\n募集机构在向投资者推介本基金时，承诺最低收益为 6%。',
-    '新制度':'演示组合 A 投资管理办法（草案）\n同一项目累计投资成本占上期末基金净资产的比例上限为 28%。\n董事会审议关联交易时，关联董事应当回避表决。'
-  };
-  const negative=/(?:不得|不予|不作出|不作|不应|不再|不参与|不会|不能|禁止|严禁|杜绝|未作|绝不|不承诺|不保证|无需)/;
-  function evidenceRow(c, status, reason, evidence) {
-    const entry=node('article',undefined,'dg-card');
-    const heading=node('div',undefined,'dg-results-head');
-    heading.append(node('strong',c.type+'核对'),node('span',status,'dg-tag '+(status==='需优先复核'?'dg-alert':'')));
-    entry.append(heading,node('p',reason),citeNode(c));
-    if(evidence) entry.append(node('blockquote',evidence.loc+'　'+evidence.text));
-    return entry;
-  }
-  function verdict(c, segments, allText) {
-    const pick=(pattern)=>segments.find(s=>pattern.test(s.text));
-    const flag=(reason,seg)=>evidenceRow(c,'需优先复核',reason,seg);
-    const match=(reason,seg)=>evidenceRow(c,'已定位表述',reason,seg);
-    const defer=(reason,seg)=>evidenceRow(c,'待人工确认',reason,seg);
-    if(c.limit) {
-      const metric=/同一项目累计投资成本.{0,12}上期末基金净资产.{0,18}?(\d+(?:\.\d+)?)\s*[%％]/;
-      const seg=pick(metric) || pick(/集中度|单一项目|同一项目|净资产/);
-      if(!seg) return defer('未定位相同口径的单一项目比例，请确认材料是否需要披露该指标。');
-      const exact=seg.text.match(metric);
-      if(!exact || !/演示组合\s*A/i.test(allText)) return defer('需核对组合、分母和统计口径后再比较阈值。',seg);
-      const candidates=segments.filter(item=>metric.test(item.text));
-      const over=candidates.find(item=>Number(item.text.match(metric)[1])>c.limit);
-      if(over) return flag('材料比例 '+over.text.match(metric)[1]+'%，高于示例条款 '+c.limit+'% 的上限。请复核测算底稿。',over);
-      return match('在同口径材料中定位到 '+exact[1]+'%，本示例制度的上限为 '+c.limit+'%。',seg);
-    }
-    if(c.id==='recusal') {
-      const seg=pick(/关联董事|利害关系董事/) || pick(/关联交易|关联方/);
-      if(!seg) return defer('未定位关联事项及关联董事表决记录，请核对本条适用性。');
-      if(!/董事会/.test(allText)) return defer('定位到关联事项，需核对董事会是否审议以及关联董事身份。',seg);
-      const relevant=segments.filter(s=>/关联董事|利害关系董事/.test(s.text));
-      const adverse=relevant.find(s=>/(关联董事|利害关系董事).{0,8}(参与|参加|无需回避|不回避|投赞成票)/.test(s.text) && !/(不参与|未参与|不参加|未参加|不得参与|不得参加|不应参与|应回避|不得不回避)/.test(s.text));
-      if(adverse) return flag('发现关联董事参与表决或豁免回避的表述，请结合议题和表决记录复核。',adverse);
-      const recorded=relevant.find(s=>/(回避|不参与|未参与|不参加|未参加)/.test(s.text));
-      if(recorded) return match('已定位关联董事回避表述，仍需核实实际表决票数和会议记录。',recorded);
-      return defer('未定位关联董事是否回避，以及无关联董事出席人数。',seg);
-    }
-    const marketing=/私募|基金募集/.test(allText) && /推介|募集/.test(allText);
-    const promise=/(?:承诺|保证|保障|兜底).{0,10}(?:最低收益|最低回报|本金不受损失|本金安全|保本|固定收益)|(?:保本保收益|保本承诺|保底收益)/;
-    const hits=segments.filter(s=>promise.test(s.text));
-    if(!marketing) return defer('请确认材料是否用于私募基金募集推介，避免扩大规则适用范围。',hits[0]);
-    const positive=hits.find(s=>{
-      const part=s.text.split(/[，,；;。]/).find(t=>promise.test(t) && !negative.test(t));
-      return Boolean(part);
-    });
-    if(positive) return flag('定位到本金或收益承诺措辞，请核实募集推介场景、承诺主体及上下文。',positive);
-    if(hits.length) return match('定位到含限制或否定措辞的段落，请复核完整推介文案。',hits[0]);
-    return defer('已识别募集推介场景，当前规则未定位本金或最低回报承诺，需核对完整材料。');
-  }
-  const documentFields={
-    '议案':[['审议事项',/提请|拟审议|议题|投资方案|本次议案/],['决策机构',/董事会|股东会|投资决策委员会|投委会/],['表决及授权',/表决|授权|回避/]],
-    '合同':[['签约主体',/甲方|乙方|合同主体|签约方|缔约方/],['给付与履行',/支付|交付|履行|到期日|生效条件/],['违约与争议处理',/违约责任|争议解决|仲裁|管辖/]],
-    '新制度':[['适用范围',/适用于|适用范围|适用对象/],['上位依据',/上位制度|制定依据|依据.{1,18}规定|根据《/],['有效期与衔接',/施行|生效|废止|过渡期/]]
-  };
-  function fieldChecklist(type,segments) {
-    const panel=node('details',undefined,'dg-inner dg-checklist');panel.open=true;
-    panel.append(node('summary',type+'材料要素定位'));
-    const group=node('div',undefined,'dg-checks');
-    for(const [name,pattern] of documentFields[type]) {
-      const segment=segments.find(item=>pattern.test(item.text));
-      const row=node('div');
-      row.append(node('strong',name),node('p',segment ? segment.loc+'　'+segment.text : '正文未定位，请补充材料或人工核实。','dg-note'));
-      group.append(row);
-    }
-    panel.append(group);return panel;
-  }
-  function buildCompliance() {
-    const section=addSection('page-compliance','dg-compliance','条款检索与正文审查','按制度层级检索，逐条核对材料原文');
-    if(!section) return;
-    const content=node('div',undefined,'dg-body'), library=node('div'), review=node('div');
-    section.append(content);
-    const bar=node('div',undefined,'dg-actions');
-    function tab(which) {
-      library.hidden=which!=='library'; review.hidden=which!=='review';
-      libBtn.setAttribute('aria-pressed',String(!library.hidden));revBtn.setAttribute('aria-pressed',String(!review.hidden));
-    }
-    const libBtn=button('合规知识库',()=>tab('library')),revBtn=button('材料正文审查',()=>tab('review'));
-    libBtn.id='dg-lib-tab';revBtn.id='dg-review-tab';bar.append(libBtn,revBtn);content.append(bar,library,review);tab('library');
-    const filter=select(['全部','内部制度','集团制度','国家法规','行业政策'].map(s=>[s,s]));
-    const query=node('input');query.type='search';query.placeholder='如 关联董事如何表决';query.id='dg-clause-query';
-    const searchBar=node('div',undefined,'dg-fields'), list=node('div',undefined,'dg-list'), trace=node('div',undefined,'dg-issues');
-    function search() {
-      trace.replaceChildren();list.replaceChildren();
-      const hits=clauseMatches(query.value,filter.value);
-      if(!hits.length) list.append(node('p','没有定位到匹配条款。可调整关键词或制度层级。','dg-note'));
-      hits.forEach(c=>list.append(clauseCard(c)));
-    }
-    function conflict() {
-      trace.replaceChildren();
-      const rules=clauses.filter(c=>c.limit!==undefined),pairs=[];
-      for(let i=0;i<rules.length;i++) for(let j=i+1;j<rules.length;j++) {
-        const a=rules[i],b=rules[j];
-        if(a.scope===b.scope && a.limit!==b.limit) pairs.push([a,b]);
-      }
-      trace.append(node('strong','已排查 '+rules.length+' 条可比数值规则，发现 '+pairs.length+' 组口径差异'));
-      for(const [a,b] of pairs) {
-        trace.append(node('p',a.scope+'。内部上限 '+a.limit+'%，集团上限 '+b.limit+'%。材料可能满足内部口径但超出集团限额，请确认适用版本、优先层级及例外授权。'));
-        const refs=node('p');refs.append(citeNode(a),document.createTextNode('　'),citeNode(b));trace.append(refs);
-      }
-    }
-    searchBar.append(label('制度层级',filter),label('检索关键词或问题',query),button('检索条款',search),button('排查库内口径冲突',conflict));
-    query.oninput=search;filter.onchange=search;library.append(searchBar,trace,list);search();
-    const oldAsk=window.askCompliance;
-    if(typeof oldAsk==='function') window.askCompliance=function() {
-      const input=byId('complianceQuestion'), chat=byId('complianceChat'), q=input?.value.trim() || '';
-      const hits=q?clauseMatches(q):[];
-      if(!chat || !hits.length || (typeof complianceQA!=='undefined' && Object.hasOwn(complianceQA,q))) return oldAsk.apply(this,arguments);
-      const asked=node('p',q,'dg-chat-q'), answer=node('article',undefined,'dg-chat-a');
-      answer.append(node('strong','检索到 '+hits.length+' 条相关依据'));
-      hits.slice(0,3).forEach(c=>{answer.append(node('p',c.text),citeNode(c),node('small','适用范围　'+c.scope,'dg-note'));});
-      chat.append(asked,answer);input.value='';chat.scrollTop=chat.scrollHeight;
-    };
-    const type=select(Object.keys(examples).map(s=>[s,s]));type.id='dg-document-type';
-    const file=node('input');file.type='file';file.accept='.txt,.md,.pdf,.docx,.pptx';file.id='dg-doc-file';
-    const area=node('textarea');area.rows=6;area.id='dg-doc-text';area.placeholder='粘贴议案、合同或新制度正文，也可上传文件保留页码或段落定位。';
-    const progress=node('p',undefined,'dg-note');progress.setAttribute('role','status');
-    const results=node('div',undefined,'dg-list');results.id='dg-review-results';
-    let blocks=null,version=0,busy=false,fileName='';
-    type.onchange=()=>{results.replaceChildren();progress.textContent='已切换材料类型。';};
-    area.oninput=()=>{version++;busy=false;blocks=null;file.value='';fileName='';results.replaceChildren();progress.textContent='将按当前正文的段落位置核对。';};
-    file.onchange=async()=>{
-      const f=file.files?.[0];if(!f) return;
-      const task=++version;busy=true;blocks=null;fileName='';area.value='';results.replaceChildren();progress.textContent='正在读取 '+f.name+'…';
-      try {
-        let parsed;
-        if(typeof window.readInvestmentDocument==='function') parsed=await window.readInvestmentDocument(f);
-        else if(/\.(txt|md)$/i.test(f.name)) parsed=(await f.text()).split(/\r?\n/).map((text,i)=>({text,loc:'第 '+(i+1)+' 行'}));
-        else throw Error('文档解析器尚未加载，可粘贴正文继续。');
-        if(task!==version) return;
-        if(!Array.isArray(parsed)) throw Error('文档解析器未返回正文段落。');
-        const clean=parsed.filter(v=>typeof v?.text==='string' && v.text.trim());
-        if(!clean.length) throw Error('未提取到可读正文，可粘贴文字或提供有文本层的文件。');
-        blocks=clean;fileName=f.name;area.value=clean.map(v=>v.text).join('\n');
-        progress.textContent='已读取 '+f.name+'，共 '+clean.length+' 个文本区段。';
-      } catch(e) { if(task===version) progress.textContent=e.message || '读取失败，可粘贴正文继续。'; }
-      finally { if(task===version) busy=false; }
-    };
-    const sample=button('载入材料样例',()=>{
-      version++;busy=false;blocks=null;file.value='';fileName='';area.value=examples[type.value];results.replaceChildren();progress.textContent='已载入'+type.value+'样例，可编辑后核对。';
-    });
-    const run=button('按条款审查',()=>{
-      if(busy) {progress.textContent='正在读取文件，请稍候。';return;}
-      results.replaceChildren();
-      if(!area.value.trim()) {progress.textContent='请先粘贴正文、上传文件或载入样例。';return;}
-      const source=blocks || area.value.split(/\r?\n/).map((text,i)=>({text,loc:'第 '+(i+1)+' 行'}));
-      const segments=[];
-      source.forEach((b,i)=>String(b.text).split(/[。\n；;]+/).forEach(part=>{if(part.trim()) segments.push({text:part.trim(),loc:String(b.loc || '第 '+(i+1)+' 段')});}));
-      if(!segments.length) {progress.textContent='未定位到可核对的文字。';return;}
-      const all=segments.map(s=>s.text).join('\n');
-      results.append(fieldChecklist(type.value,segments));
-      for(const c of clauses) results.append(verdict(c,segments,all));
-      progress.textContent=(fileName || '当前正文')+' · '+type.value+' · 已核对 '+clauses.length+' 条规则。依据与原文如下。';
-    });run.id='dg-run-review';
-    const line=node('div',undefined,'dg-fields');line.append(label('材料类型',type),label('上传正文文件',file),sample);
-    const modal=byId('modalContent');
-    if(modal) new MutationObserver(()=>{
-      const submit=modal.querySelector('button[onclick="runComplianceCheck()"]');
-      if(!submit || byId('dg-review-shortcut')) return;
-      submit.textContent='登记并校验格式';
-      const openReview=button('进入正文审查',()=>{
-        const selected=byId('workflowComplianceFile')?.files?.[0];
-        if(typeof window.closeModal==='function') window.closeModal();
-        section.open=true;tab('review');section.scrollIntoView({block:'start'});type.focus();
-        if(selected){
-          if(/\.(?:txt|md|pdf|docx|pptx)$/i.test(selected.name)){
-            const transfer=new DataTransfer();transfer.items.add(selected);file.files=transfer.files;file.onchange();
-          }else progress.textContent='所选文件当前仅支持格式登记。请粘贴正文，或选用可解析的文档。';
+
+  function buildComplianceChat() {
+    const library = byId('complianceLibrary');
+    const chat = byId('complianceChat');
+    const input = byId('complianceQuestion');
+    const shortcuts = byId('complianceQuickQuestions');
+    const form = byId('complianceQuestionForm');
+    if (!library || !chat || !input || !shortcuts || !form) return;
+    const sessions = new Map();
+    let activeLibrary;
+    for (const collection of collections) library.add(new Option(collection.name, collection.id));
+    function switchLibrary() {
+      if (activeLibrary) sessions.set(activeLibrary, { messages: [...chat.children], draft: input.value });
+      activeLibrary = library.value;
+      const selected = collections.filter(c => activeLibrary === 'all' || c.id === activeLibrary);
+      const previous = sessions.get(activeLibrary);
+      const scope = library.selectedOptions[0].text;
+      const hint = activeLibrary === 'all'
+        ? '可以询问关联董事表决、私募基金推介或内部投资集中度。'
+        : '可以直接输入问题，或使用下方与本库相关的提问。';
+      chat.replaceChildren(...(previous?.messages || [node('p', '已选择' + scope + '。' + hint, 'dg-chat-intro')]));
+      input.value = previous?.draft || '';
+      shortcuts.replaceChildren();
+      for (const c of selected) {
+        for (const topic of activeLibrary === 'all' ? c.topics.slice(0, 1) : c.topics) {
+          const shortcut = button(topic.label, () => { input.value = topic.question; input.focus(); });
+          shortcut.title = topic.question;
+          shortcuts.append(shortcut);
         }
-      });
-      openReview.id='dg-review-shortcut';submit.before(openReview);
-    }).observe(modal,{childList:true});
-    review.append(node('p','对照示例制度和公开条款识别风险线索。请结合完整材料、现行制度版本及适用范围人工复核。','dg-note'),line,label('材料正文',area),run,progress,results);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+      const scope = library.selectedOptions[0].text;
+      const reply = node('div', undefined, 'dg-chat-a');
+      const namedLibraries = collections.filter(c => c.mentions.test(question));
+      const eligible = collections.filter(c => (activeLibrary === 'all' || activeLibrary === c.id) &&
+        (!namedLibraries.length || namedLibraries.includes(c)));
+      for (const collection of eligible) {
+        for (const topic of collection.topics.filter(item => item.matches.test(question))) {
+          const passage = node('div', undefined, 'dg-chat-passage');
+          passage.append(node('strong', collection.name + (topic.demo ? ' · 演示制度' : '')), node('p', topic.text),
+            node('p', '适用范围：' + topic.scope, 'dg-chat-scope'));
+          const citation = node(topic.url ? 'a' : 'span', '《' + topic.title + '》' + topic.ref + (topic.url ? ' · ' + topic.publisher : '（演示制度）'), 'dg-cite');
+          if (topic.url) { citation.href = topic.url; citation.target = '_blank'; citation.rel = 'noopener noreferrer'; }
+          passage.append(citation);
+          reply.append(passage);
+        }
+      }
+      if (!reply.childElementCount) reply.append(node('p', '在「' + scope + '」中未找到能回答该问题的条款依据。可以切换制度知识库，或参照下方问题调整提问。'));
+      chat.append(node('p', question, 'dg-chat-q'), reply);
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+      input.focus();
+    });
+    library.addEventListener('change', switchLibrary);
+    switchLibrary();
   }
-  function start() {buildData();buildCompliance();}
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);else start();
+
+  function start() { buildData(); buildComplianceChat(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

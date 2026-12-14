@@ -1,0 +1,97 @@
+#researchKnowledgeChat {
+    --rc-ink:#1c2b44;
+    --rc-secondary:#536680;
+    --rc-stroke:#dce3ef;
+    --rc-surface:#fff;
+    --rc-soft:#f4f7fb;
+    --rc-tint:#eef3ff;
+    --rc-blue:#345fe3;
+    --rc-bright:#365ff0;
+    color:var(--rc-ink);
+    background:var(--rc-surface);
+    min-width:0;
+}
+.rc-panel {
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    min-width:0;
+    height:clamp(440px,66vh,720px);
+    overflow:hidden;
+    box-sizing:border-box;
+}
+.dark #researchKnowledgeChat {
+    --rc-ink:#ecf0fa; --rc-secondary:#adbbcd; --rc-stroke:#3c4c64;
+    --rc-surface:#1e293b; --rc-soft:#253348; --rc-tint:#293b60;
+    --rc-blue:#9ab9ff; --rc-bright:#496ce7;
+}
+#researchKnowledgeChat [hidden] {display:none!important}
+#researchKnowledgeChat :is(button,select,textarea,summary,a):focus-visible {
+    outline:2px solid var(--rc-blue);outline-offset:2px;
+}
+.rc-header {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rc-stroke);padding:13px 16px}
+.rc-header h3 {font-size:15px;font-weight:650;line-height:1.5}
+.rc-header-icon {color:var(--rc-blue);font-size:14px}
+.rc-stage {
+    flex:1 1 0;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:var(--rc-stroke) transparent;
+}
+.rc-empty {height:100%;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
+.rc-empty p {font-size:14px;color:var(--rc-secondary);line-height:1.6}
+.rc-illustration {position:relative;width:99px;height:91px;flex:none}
+.rc-paper {position:absolute;left:16px;top:25px;width:58px;height:38px;border-radius:4px;background:linear-gradient(140deg,#e5ebfa,#f6f8fd);transform:skewX(-12deg)}
+.rc-envelope {position:absolute;left:24px;top:56px;width:66px;height:27px;transform:skewX(16deg);border-radius:4px 4px 7px 7px;background:linear-gradient(180deg,#93abff 0%,#c4d2ff 55%,#f6f8ff 100%)}
+.rc-envelope::after {content:"";position:absolute;left:24px;top:4px;width:14px;height:10px;border-right:3px solid #fff;border-bottom:3px solid #fff;border-radius:2px;transform:rotate(45deg) skew(-8deg,-8deg)}
+.rc-bubble {position:absolute;left:42px;top:13px;width:47px;height:30px;background:var(--rc-surface);border:2.5px solid #536080;border-radius:7px}
+.rc-bubble::after {content:"";position:absolute;bottom:-6px;left:11px;width:11px;height:9px;border:solid #536080;border-width:0 0 2.5px 2.5px;background:var(--rc-surface);transform:skewY(-34deg);border-radius:0 0 0 3px}
+.rc-bubble i {position:absolute;left:7px;top:10px;width:12px;height:2px;background:#536080;border-radius:3px}
+.dark .rc-paper {background:linear-gradient(145deg,#3c506f,#293851)}
+.dark .rc-envelope {background:linear-gradient(180deg,#799aff,#455c92 65%,#2c3a55)}
+.dark .rc-bubble,.dark .rc-bubble::after {border-color:#b3c4e6}
+.dark .rc-bubble i {background:#b3c4e6}
+.rc-log {display:flex;flex-direction:column;gap:16px;padding:14px 13px 8px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.rc-turn {display:flex;flex-direction:column;gap:9px;min-width:0}
+.rc-user {max-width:94%;margin:0;align-self:flex-end;border-radius:12px 12px 3px 12px;padding:8px 11px;background:var(--rc-tint);color:var(--rc-ink);white-space:pre-wrap}
+.rc-answer {min-width:0;padding:1px 2px 6px;white-space:normal}
+.rc-answer p {margin:0 0 6px}
+.rc-answer .rc-note,.rc-source-meta {color:var(--rc-secondary);font-size:12px}
+.rc-cite {font-size:.83em;margin-left:3px;color:var(--rc-blue);font-weight:600;white-space:nowrap;vertical-align:baseline}
+.rc-references {margin:8px 0 2px;border-left:2px solid var(--rc-stroke);padding-left:8px}
+.rc-source {font-size:12px;line-height:1.55;color:var(--rc-secondary)}
+.rc-source summary {cursor:pointer;padding:3px 0}
+.rc-source-body {background:var(--rc-soft);border-radius:6px;padding:8px;margin:3px 0 6px;color:var(--rc-ink)}
+.rc-source-body p {margin:4px 0}
+.rc-source-body a,.rc-insert {color:var(--rc-blue);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.rc-insert {margin-top:4px}.rc-insert:disabled {color:var(--rc-secondary);text-decoration:none}
+.rc-composer {flex:none;display:flex;flex-direction:column;gap:7px;padding:11px 10px 10px;background:var(--rc-surface);border-top:1px solid var(--rc-stroke)}
+.rc-library {align-self:flex-start;position:relative;max-width:100%}
+.rc-library select {
+    border:1px solid var(--rc-stroke);background:var(--rc-surface);color:var(--rc-ink);
+    font-size:12px;line-height:1.4;appearance:none;border-radius:7px;padding:5px 25px 5px 27px;
+    cursor:pointer;max-width:100%;text-overflow:ellipsis;
+}
+.rc-library i {position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--rc-secondary);font-size:11px}
+.rc-library i:first-child {left:9px}.rc-library i:last-child {right:8px;font-size:9px}
+.rc-input-box {border:1px solid var(--rc-stroke);background:var(--rc-surface);border-radius:12px;padding:8px 9px}
+.rc-input-box:focus-within {border-color:var(--rc-blue);box-shadow:0 0 0 1px var(--rc-tint)}
+.rc-input-box textarea {display:block;width:100%;min-height:42px;resize:vertical;border:0;color:var(--rc-ink);background:transparent;font:inherit;font-size:13px;line-height:1.45}
+#researchKnowledgeChat .rc-input-box textarea:focus-visible {outline:0}
+.rc-input-box textarea::placeholder {color:var(--rc-secondary)}
+.rc-input-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.rc-web {display:inline-flex;align-items:center;gap:5px;color:var(--rc-secondary);font-size:12px;padding:4px 5px;border-radius:6px;line-height:1.4}
+.rc-web:hover {background:var(--rc-soft)}
+.rc-web[aria-checked=true] {color:var(--rc-blue);background:var(--rc-tint)}
+.rc-switch {width:21px;height:13px;border-radius:12px;background:#8491a6;position:relative;display:inline-block}
+.rc-switch::after {content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;background:#fff;border-radius:50%}
+.rc-web[aria-checked=true] .rc-switch {background:var(--rc-bright)}
+.rc-web[aria-checked=true] .rc-switch::after {left:10px}
+.rc-send {border-radius:9px;background:var(--rc-bright);color:white;width:37px;height:30px;font-size:13px;display:grid;place-items:center}
+.rc-send:hover:not(:disabled) {filter:brightness(.92)}
+.rc-send:disabled {opacity:.58;cursor:default}
+@media(max-width:700px) {
+    .rc-panel {height:clamp(390px,67vh,640px);height:clamp(390px,67dvh,640px)}
+    .rc-composer {padding:10px}.rc-send {width:42px;height:36px}
+    .rc-library select,.rc-web {min-height:34px}.rc-header {padding:12px 14px}
+    .rc-input-box textarea {font-size:16px;min-height:47px}
+}
+

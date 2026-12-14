@@ -17,15 +17,10 @@
 .dg-inner summary{cursor:pointer}
 .dg-inner .dg-label{margin-top:9px}
 .dg-button{background:var(--dg-soft);border:1px solid var(--dg-edge);color:var(--dg-accent);font-weight:550;border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer;line-height:1.5}
-.dg-button:hover,.dg-button[aria-pressed=true],#dg-run-review{border-color:var(--dg-accent);color:var(--dg-surface);background:var(--dg-accent)}
+.dg-button:hover,.dg-button[aria-pressed=true]{border-color:var(--dg-accent);color:var(--dg-surface);background:var(--dg-accent)}
 .dg-section :focus-visible{outline:2px solid var(--dg-accent);outline-offset:2px}
-.dg-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:9px;margin:10px 0 0}
-.dg-card{display:grid;align-content:start;gap:5px;border:1px solid var(--dg-edge);border-radius:9px;padding:11px 13px;line-height:1.65;background:var(--dg-surface);overflow-wrap:anywhere}
-.dg-tag{width:fit-content;color:var(--dg-accent);font-size:12px}
 .dg-cite{font-size:12px;font-weight:550;color:var(--dg-accent,#216395)}
 a.dg-cite{text-decoration:underline;text-underline-offset:2px}
-.dg-results-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.dg-card blockquote{padding:6px 9px;background:var(--dg-soft);border-left:2px solid var(--dg-edge);color:var(--dg-note);font-size:13px;max-height:10rem;overflow:auto;white-space:pre-wrap}
 .dg-alert,.dg-issues:not(:empty){color:#925023}
 .dg-issues:not(:empty){margin:8px 0;border:1px solid #e6c59a;background:#fffaf1;border-radius:7px;padding:8px 11px;line-height:1.65}
 .dark .dg-alert,.dark .dg-issues:not(:empty){color:#f6c794}
@@ -35,13 +30,22 @@ a.dg-cite{text-decoration:underline;text-underline-offset:2px}
 .dg-scroll :is(td,th){padding:8px;border-bottom:1px solid var(--dg-edge);white-space:nowrap}
 .dg-scroll th{background:var(--dg-soft);position:sticky;top:0}
 .dg-scroll .dg-note{padding:8px}
-#dg-review-tab[aria-pressed=false],#dg-lib-tab[aria-pressed=false]{background:transparent}
-#dg-run-review{margin-top:8px}
-.dg-chat-q{margin-left:auto;width:fit-content;padding:8px 12px;border-radius:12px;background:#e8f2fa;color:#1d4d70}
-.dg-chat-a{border-radius:10px;background:#f5f8fa;color:#24394c;padding:12px;font-size:13px}
-.dg-chat-a small{display:block;margin:3px 0 9px}
-.dark .dg-chat-a,.dark .dg-chat-q{background:#33445a;color:#e0edf7}
-@media(max-width:600px){.dg-section>summary,.dg-body{padding:12px}.dg-section>summary span{order:2;flex-basis:100%}.dg-fields>.dg-label{flex:1 1 130px}.dg-list{grid-template-columns:1fr}}
+@media(max-width:600px){.dg-section>summary,.dg-body{padding:12px}.dg-section>summary span{order:2;flex-basis:100%}.dg-fields>.dg-label{flex:1 1 130px}}
 .dg-scroll .dg-excerpt{white-space:pre-wrap;min-width:160px;max-width:400px;padding:5px 0}.dg-scroll summary{cursor:pointer;color:var(--dg-accent)}
 
 .dg-checklist{grid-column:1/-1}.dg-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px;padding-top:8px}.dg-checks strong{font-size:13px}.dg-checks p{max-height:6rem;overflow:auto;overflow-wrap:anywhere}
+.dg-library-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dg-library-row label{font-size:13px;font-weight:600;color:#455b70}
+#complianceLibrary{max-width:100%;border:1px solid #ccd7e1;border-radius:7px;padding:6px 28px 6px 10px;color:#253e54;background:#fff;font-size:13px}
+#complianceChat{min-height:0;overflow-wrap:anywhere;overscroll-behavior:contain}
+.dg-chat-intro,.dg-chat-a{background:#f3f7fa;color:#263c50;padding:12px;border-radius:10px;font-size:14px;line-height:1.65}
+.dg-chat-q{width:fit-content;max-width:92%;margin-left:auto;padding:8px 12px;border-radius:10px;background:#e2eff9;color:#18466b;font-size:14px}
+.dg-chat-passage{display:grid;gap:5px}
+.dg-chat-passage+.dg-chat-passage{border-top:1px solid #cbd5df;margin-top:10px;padding-top:10px}
+.dg-chat-passage strong,.dg-chat-scope{font-size:12px;color:#546a7d}
+#complianceQuickQuestions .dg-button{color:#345675;font-size:12px;font-weight:500;background:#f1f5f9;border:1px solid #dce4ed;padding:4px 8px}
+#complianceQuickQuestions .dg-button:hover{background:#e2edf8}
+.dark .dg-library-row label,.dark .dg-chat-scope,.dark .dg-chat-passage strong{color:#b5c6d8}
+.dark #complianceLibrary,.dark .dg-chat-intro,.dark .dg-chat-a,.dark #complianceQuickQuestions .dg-button{background:#2b3a50;border-color:#495a70;color:#e0eaf5}
+.dark .dg-chat-q,.dark #complianceQuickQuestions .dg-button:hover{background:#294868;color:#e0efff}
+.dark #complianceChat .dg-cite{color:#9ad2ff}

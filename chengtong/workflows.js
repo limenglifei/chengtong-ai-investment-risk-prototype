@@ -323,7 +323,177 @@
         asClickable(card, () => details(name + ' · 退出提醒', [['提醒条件', condition], ['当前状态', card.querySelector('span').textContent]], '内置项目示例'));
     }
     const exitTemplate = exitGrid.firstElementChild.cloneNode(true);
+    const holdings = Array.from(stockTable.tBodies[0].rows, row => {
+        const [name, symbol] = all('p', row.cells[0]).map(el => el.textContent.trim());
+        return {name, symbol, cents: Math.round(Number(row.cells[1].textContent.replaceAll(',', '')) * 100)};
+    });
+    const priceCardUpdates = new Map();
+    const quoteKey = symbol => storagePrefix + 'exit-quote:' + symbol;
+    const money = cents => (cents / 100).toFixed(2);
+    function asCents(input) {
+        const raw = input.value.trim();
+        if (!raw || !/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+        const cents = Math.round(Number(raw) * 100);
+        return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
+    }
+    function observation(rule) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(quoteKey(rule.symbol)));
+            if (saved && Number.isSafeInteger(saved.cents) && saved.cents > 0)
+                return {cents:saved.cents, source:'手动更新 · ' + new Date(saved.time).toLocaleString('zh-CN')};
+        } catch {}
+        const holding = holdings.find(item => item.symbol === rule.symbol);
+        return holding ? {cents:holding.cents,source:'内置持仓行情快照（示例）'} :
+            {cents:rule.initialCents,source:'创建任务时填写的观察价'};
+    }
+    function triggerAt(rule, direction) {
+        const threshold = direction === 'up' ? rule.up : rule.down;
+        if (threshold == null || rule.unit === 'price') return threshold;
+        const units = direction === 'up' ? 10000 + threshold : 10000 - threshold;
+        const target = rule.base * units / 10000;
+        return direction === 'up' ? Math.ceil(target) : Math.floor(target);
+    }
+    function ruleConditions(rule) {
+        return ['up','down'].filter(dir => (dir === 'up' ? rule.up : rule.down) != null).map(dir => {
+            const upper = dir === 'up';
+            const label = upper ? '上涨' : '下跌';
+            const threshold = upper ? rule.up : rule.down;
+            return label + (rule.unit === 'percent' ? ' ' + money(threshold) + '%' : '') +
+                '（观察价' + (upper?' ≥ ':' ≤ ') + money(triggerAt(rule,dir)) + ' 元）';
+        });
+    }
+    function priceState(rule, cents) {
+        const up = triggerAt(rule,'up'), down = triggerAt(rule,'down');
+        if (up != null && cents >= up) return ['up','已触发上涨提醒'];
+        if (down != null && cents <= down) return ['down','已触发下跌提醒'];
+        return ['watch','监测中'];
+    }
+    function readPriceRule(reportError) {
+        const stock = id('exitStock'), custom = stock.value === 'custom';
+        const code = custom ? id('exitCustomCode') : stock;
+        const symbol = code.value.trim().toUpperCase();
+        const holding = holdings.find(item => item.symbol === symbol);
+        const base = asCents(id('exitPriceBase'));
+        const upBox = id('exitUpValue'), downBox = id('exitDownValue');
+        const up = asCents(upBox), down = asCents(downBox);
+        const unit = id('exitPriceUnit').value;
+        const reject = (field, message) => {
+            if (reportError) {
+                field.focus();field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
+            }
+            return null;
+        };
+        if (!symbol || (custom && !/^[A-Z0-9][A-Z0-9.-]{0,31}$/.test(symbol)))
+            return reject(code,'请选择持仓，或填写有效的证券代码。');
+        if (!base) return reject(id('exitPriceBase'),'基准价须大于 0，最多保留两位小数。');
+        const initialCents = holding ? holding.cents : asCents(id('exitInitialQuote'));
+        if (!initialCents) return reject(id('exitInitialQuote'),'请填写大于 0 的当前观察价。');
+        if ((!up && upBox.value) || upBox.validity.badInput) return reject(upBox,'上涨阈值须大于 0，最多保留两位小数。');
+        if ((!down && downBox.value) || downBox.validity.badInput) return reject(downBox,'下跌阈值须大于 0，最多保留两位小数。');
+        if (!up && !down) return reject(upBox,'请至少填写上涨或下跌其中一个阈值。');
+        if (unit === 'percent' && down !== null && down >= 10000) return reject(downBox,'下跌幅度须小于 100%。');
+        if (unit === 'price' && up !== null && up <= base) return reject(upBox,'上涨目标价须高于基准价。');
+        if (unit === 'price' && down !== null && down >= base) return reject(downBox,'下跌目标价须低于基准价。');
+        if (unit === 'percent' && !Number.isSafeInteger(base * (10000 + (up || 0))))
+            return reject(id('exitPriceBase'),'价格或阈值超出可计算范围。');
+        const rule = {symbol,base,unit,up,down,initialCents};
+        if (down !== null && triggerAt(rule,'down') < 1) return reject(downBox,'下跌触发价须至少为 0.01 元。');
+        return rule;
+    }
+    function mountExitForm() {
+        const type = id('exitReminderType');
+        if (!type || type.dataset.ready) return;
+        type.dataset.ready = 'true';
+        const stock = id('exitStock'), unit = id('exitPriceUnit'), priceBox = id('exitPriceControls');
+        stock.add(new Option('请选择持仓股票',''));
+        holdings.forEach(item => stock.add(new Option(item.name+' · '+item.symbol,item.symbol)));
+        stock.add(new Option('自定义股票','custom'));
+        const drafts = {};
+        let previousUnit = unit.value;
+        function update() {
+            const price = type.value === '股价涨跌阈值';
+            priceBox.hidden = !price;
+            id('exitDateControls').hidden = price;
+            id('exitProjectName').placeholder = price ? '可选，默认使用股票名称或代码' : '如：XX科技';
+            if (!price) return;
+            const custom = stock.value === 'custom';
+            id('exitSymbolCustom').hidden = id('exitInitialQuoteField').hidden = !custom;
+            id('exitUpLabel').textContent = unit.value === 'percent' ? '上涨幅度（%）' : '上涨目标价（元/股）';
+            id('exitDownLabel').textContent = unit.value === 'percent' ? '下跌幅度（%）' : '下跌目标价（元/股）';
+            const rule = readPriceRule(false);
+            id('exitRulePreview').textContent = rule ? ruleConditions(rule).join(' 或 ') : '';
+        }
+        type.onchange = update;
+        stock.onchange = () => {
+            const holding = holdings.find(item => item.symbol===stock.value);
+            id('exitPriceBase').value = holding ? money(observation(holding).cents) : '';
+            update();
+        };
+        unit.onchange = () => {
+            drafts[previousUnit] = [id('exitUpValue').value,id('exitDownValue').value];
+            [id('exitUpValue').value,id('exitDownValue').value] = drafts[unit.value] || ['',''];
+            previousUnit = unit.value;
+            update();
+        };
+        priceBox.addEventListener('input',update);
+        id('saveExitReminder').onclick = saveExit;
+        update();
+    }
+    function refreshPriceCards(symbol) {
+        for (const update of priceCardUpdates.get(symbol) || []) update();
+    }
+    window.addEventListener('storage',event => {
+        if (!event.key) {for(const symbol of priceCardUpdates.keys()) refreshPriceCards(symbol);}
+        else if (event.key.startsWith(quoteKey(''))) refreshPriceCards(event.key.slice(quoteKey('').length));
+    });
+    function showPriceExit(item) {
+        const rule = item.priceRule, latest = observation(rule), state = priceState(rule,latest.cents);
+        const change = (latest.cents / rule.base - 1) * 100;
+        details(item.name + ' · 股价退出提醒', [
+            ['监测股票',rule.symbol],['提醒条件',ruleConditions(rule).join(' 或 ')],['基准价',money(rule.base)+' 元/股'],
+            ['当前观察价',money(latest.cents)+' 元/股（较基准 '+(change>0?'+':'')+change.toFixed(2)+'%）'],
+            ['价格来源',latest.source],['当前状态',state[1]],['备注',item.note]
+        ],'根据持仓快照或手动更新的观察价判断，当前浏览器保存提醒。');
+        const panel = modal.firstElementChild, form = node('form',null,'exit-price-observation');
+        const label = node('label','新的观察价（元/股）');
+        const input = node('input');
+        input.id='exitObservationPrice'; input.type='number';input.min='0.01';input.step='0.01';input.required=true;
+        input.value=money(latest.cents);
+        label.htmlFor=input.id;
+        const submit = node('button','更新观察价'); submit.type='submit';submit.id='updateExitObservation';
+        form.append(label,input,submit);
+        form.onsubmit = event => {
+            event.preventDefault();
+            const cents = asCents(input);
+            if (!cents) {input.setCustomValidity('请填写正数，最多两位小数。');input.reportValidity();input.setCustomValidity('');return;}
+            try {localStorage.setItem(quoteKey(rule.symbol),JSON.stringify({cents,time:new Date().toISOString()}));}
+            catch {alert('观察价未保存，请检查浏览器存储。');return;}
+            refreshPriceCards(rule.symbol);
+            showPriceExit(item);
+        };
+        panel.insertBefore(form,panel.lastElementChild);
+    }
+    function appendPriceExit(item) {
+        const rule = item.priceRule, card = node('button',null,'exit-price-card');
+        card.type='button';
+        const body=node('span'), title=item.name === rule.symbol ? rule.symbol : item.name+' · '+rule.symbol;
+        const name=node('strong',title), condition=node('span',ruleConditions(rule).join(' 或 '));
+        const badge=node('span',null,'exit-price-status'), detail=node('small');
+        body.append(name,condition,detail);
+        card.append(body,badge);
+        function update() {
+            const latest=observation(rule), [state,label]=priceState(rule,latest.cents);
+            card.dataset.exitState=state;
+            badge.textContent=label;
+            detail.textContent='观察价 '+money(latest.cents)+' 元/股 · '+latest.source;
+        }
+        const entries=priceCardUpdates.get(rule.symbol)||[];
+        entries.push(update);priceCardUpdates.set(rule.symbol,entries);
+        card.onclick=()=>showPriceExit(item);
+        update();exitGrid.prepend(card);
+    }
     function appendExit(item) {
+        if (item.priceRule) { appendPriceExit(item); return; }
         const card = exitTemplate.cloneNode(true);
         const [name, type] = all('p', card);
         name.textContent = item.name;
@@ -336,13 +506,24 @@
     }
     exits.forEach(appendExit);
     function saveExit() {
-        const name = modal.querySelector('input[type=text]'), date = modal.querySelector('input[type=date]'), days = modal.querySelector('input[type=number]');
-        days.min = '0';
-        days.step = '1';
-        for (const field of [name, date, days]) if (!must(field, '请填写有效的' + field.parentElement.querySelector('label').textContent)) return;
-        const item = {name: name.value.trim(), type: modal.querySelector('select').value, date: date.value, days: days.value, note: modal.querySelector('textarea').value.trim()};
-        exits.push(item);
-        save('exits', exits);
+        const name=id('exitProjectName'), type=id('exitReminderType').value, note=id('exitReminderNote').value.trim();
+        let item;
+        if (type === '股价涨跌阈值') {
+            const rule=readPriceRule(true);
+            if (!rule) return;
+            const symbolName=holdings.find(holding=>holding.symbol===rule.symbol)?.name || rule.symbol;
+            item={name:name.value.trim()||symbolName,type,note,priceRule:rule};
+        } else {
+            const date=id('exitReminderDate'), days=id('exitReminderDays');
+            days.min='0';days.step='1';
+            for(const field of [name,date,days]) {
+                if (!must(field,'请填写有效的'+field.parentElement.querySelector('label').textContent)) return;
+            }
+            item={name:name.value.trim(),type,date:date.value,days:days.value,note};
+        }
+        const next=[...load('exits',exits),item];
+        if (!save('exits',next)) return;
+        exits.splice(0,exits.length,...next);
         appendExit(item);
         closeModal();
     }
@@ -560,27 +741,11 @@
         updateFileCount();
         closeModal();
     };
-    window.askCompliance = function () {
-        const input = id('complianceQuestion'), query = input.value.trim();
-        if (!query) return;
-        const chat = id('complianceChat');
-        const question = node('div', query, 'ml-auto px-4 py-2 bg-primary-600 text-white rounded-lg text-sm');
-        const response = node('div', null, 'p-3 bg-secondary-50 dark:bg-secondary-700 rounded-lg text-sm dark:text-white');
-        const answer = Object.hasOwn(complianceQA, query) ? complianceQA[query] : '';
-        response.textContent = answer ? '示例制度答复\n' + answer : '在内置制度问答中未找到匹配条款。可选择下方常见问题，或查看已上传制度的批注报告。';
-        response.style.whiteSpace = 'pre-line';
-        chat.append(question, response);
-        input.value = '';
-        chat.scrollTop = chat.scrollHeight;
-    };
     const fixModal = () => {
         if (id('complianceFormatHint') && !id('workflowComplianceFile')) wireComplianceUpload();
         const descriptionField = id('taskDescriptionField');
         if (descriptionField) window.taskDescriptionTools.mount(descriptionField);
-        if (modal.querySelector('h3')?.textContent === '新建退出提醒任务') {
-            const submit = all('button', modal).find(el => el.textContent.trim() === '保存任务');
-            if (submit) submit.onclick = saveExit;
-        }
+        if (id('exitReminderType')) mountExitForm();
     };
     new MutationObserver(fixModal).observe(modal, {childList:true});
     fixModal();

@@ -38,7 +38,7 @@
     #page-knowledgeBase .tab-btn[aria-pressed=true] {border-bottom:2px solid currentColor;color:#2563eb}
     .work-asset[role=button]:focus-visible,.template-card[role=button]:focus-visible {outline:2px solid #2563eb;outline-offset:3px}
     @media(max-width:800px) {#smart-step4>div[style] {height:auto!important;display:block!important}
-    #reportEditor {min-height:18rem;max-height:65vh}#kbResults {max-height:12rem}
+    #reportEditor {min-height:18rem;max-height:65vh}
     #page-knowledgeBase input[placeholder="搜索资产..."] {min-width:0;width:7.5rem}
     #page-knowledgeBase .tab-btn {white-space:nowrap;padding:.25rem}}
     `;
@@ -71,8 +71,54 @@
         card.removeAttribute('onclick');
         makeClickable(card, () => window.selectTemplate(key));
     }
+    const panel = byId('panel-template');
+    const sourceOptions = byId('scenarioSourceOptions');
+    const library = node('select');
+    library.id = 'scenarioLibrary';
+    const online = node('input');
+    online.type = 'checkbox';
+    online.id = 'scenarioOnline';
+    online.setAttribute('role','switch');
+    const sourceStatus = node('span', '', 'rs-status');
+    sourceStatus.id = 'scenarioSourceStatus';
+    sourceStatus.setAttribute('role','status');
+    const libraryLabel = node('label','参考知识库');
+    libraryLabel.htmlFor = library.id;
+    const onlineLabel = node('label',undefined,'rs-online');
+    onlineLabel.htmlFor = online.id;
+    const indicator = node('span',undefined,'rs-track');
+    indicator.setAttribute('aria-hidden','true');
+    onlineLabel.append(online, indicator, node('span','联网参考'));
+    const datasets = window.investKnowledge.libraries();
+    for (const dataset of datasets) library.add(new Option(dataset.name,dataset.id));
+    const libraryField = node('div',undefined,'rs-library');
+    libraryField.append(libraryLabel,library);
+    sourceOptions.append(libraryField,onlineLabel,sourceStatus);
+    let generation = null;
+
+    function cancelGeneration() {
+        if (!generation) return;
+        generation.abort();
+        generation = null;
+        sourceStatus.textContent = '';
+        for (const btn of panel.querySelectorAll('[onclick*="generateTemplateReport"],[onclick*="generateBenchmarkReport"]')) btn.disabled = false;
+    }
+    library.addEventListener('change',() => {
+        document.dispatchEvent(new CustomEvent('research:library-change',{detail:{libraryId:library.value}}));
+    });
+    panel.addEventListener('input',cancelGeneration);
+    panel.addEventListener('change',cancelGeneration);
+    window.addEventListener('popstate',cancelGeneration);
+    window.addEventListener('hashchange',cancelGeneration);
+    // The app also uses pushState to navigate between its mounted pages.
+    const onVisibility = new MutationObserver(() => {
+        if (generation && !sourceOptions.getClientRects().length) cancelGeneration();
+    });
+    for (const id of ['research-writing','page-research']) onVisibility.observe(byId(id),{attributes:true,attributeFilter:['class','hidden']});
+
     window.selectTemplate = key => {
         if (!plans[key]) return;
+        cancelGeneration();
         templateType = key;
         for (const card of templates) {
             const active = card.dataset.template === key;
@@ -120,9 +166,11 @@
     };
     const originModeSwitch = window.switchWriteMode;
     window.switchWriteMode = mode => {
+        cancelGeneration();
         originModeSwitch(mode);
         if (mode === 'smart' && stage.parentNode !== byId('panel-smart')) {
             smartStep(1);
+            sourceOptions.hidden = false;
             templates[0].parentElement.classList.remove('hidden');
             if (templateType) window.selectTemplate(templateType);
         }
@@ -131,6 +179,7 @@
         if (editorSource === 'template') {
             smartStep(1);
             originModeSwitch('template');
+            sourceOptions.hidden = false;
             templates[0].parentElement.classList.remove('hidden');
             window.selectTemplate(templateType);
         } else {
@@ -139,24 +188,79 @@
     }
     const actions = stage.querySelector('button').parentElement;
     actions.prepend(labelButton('返回写作',closeReport));
-    function showReport(title, meta, sections, notes, peers) {
+    function safeURL(raw) {
+        try {
+            const url = new URL(raw);
+            return ['http:','https:'].includes(url.protocol) ? url.href : '';
+        } catch { return ''; }
+    }
+    function sourceEntry(source) {
+        const row = node('li');
+        const url = safeURL(source.url);
+        if (url) {
+            const link = node('a',source.title || url);
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            row.append(link);
+        } else row.append(node('strong',source.title));
+        const detail = [...new Set([source.libraryName,source.source].filter(text => text && text !== source.title))].join(' · ');
+        if (detail) row.append(document.createTextNode('　'+detail));
+        return row;
+    }
+    function evidenceSections(headings, sources) {
+        const groups = headings.map(()=>[]);
+        const other = [];
+        for (const [index,source] of sources.entries()) {
+            const text = source.title+' '+source.excerpt;
+            let best = -1, score = 0;
+            headings.forEach(([title],i) => {
+                // Use heading terms to place the citation only where its context fits.
+                const terms = title.split(/[与和、及]/).flatMap(term => Array.from({length:Math.max(0,term.length-1)},(_,j) => term.slice(j,j+2)));
+                const hits = terms.filter(term => text.includes(term)).length;
+                if (hits > score) { score = hits; best = i; }
+            });
+            (best >= 0 ? groups[best] : other).push(node('p','〔'+(index+1)+'〕'+source.excerpt));
+        }
+        return {groups,other};
+    }
+    function showReport(title, meta, sections, notes, peers, references) {
         if (editorSource === 'smart') smartStep(4);
         else {
-            byId('panel-template').append(stage);
+            sourceOptions.hidden = true;
+            panel.append(stage);
             templates[0].parentElement.classList.add('hidden');
             ['template-form','benchmark-form'].forEach(id => byId(id).classList.add('hidden'));
             stage.classList.remove('hidden');
         }
         editor.replaceChildren(node('h1',title),node('p',meta));
         if (notes) editor.append(node('h2','研究要点'),node('p',notes));
+        const sources = references?.sources || [];
+        const excerpts = evidenceSections(sections,sources);
         sections.forEach(([heading, text], i) => {
-            editor.append(node('h2',(i+1)+'. '+heading),node('p',text));
-            if (peers && i===1) editor.append(createTable([['对标企业','比较维度','数据及来源'],...peers.map(peer => [peer,notes,'待补充'])]));
+            editor.append(node('h2',(i+1)+'. '+heading),node('p',text),...excerpts.groups[i]);
+            if (peers && i===1) {
+                const table = createTable([['对标企业','比较维度','数据及来源'],...peers.map(peer => [peer,notes,'待补充'])]);
+                table.dataset.peerComparison = '';
+                editor.append(table);
+            }
         });
-        editor.append(node('p','本地生成的研究草稿，数值及结论需补充来源并经核验。'));
+        if (excerpts.other.length) editor.append(node('h2','参考资料摘录'),...excerpts.other);
+        if (references) {
+            const section = node('section',undefined,'rs-citations');
+            section.append(node('h2','资料来源'),node('p','参考知识库：'+references.libraryName));
+            if (sources.length) {
+                const list = node('ol');
+                list.append(...sources.map(sourceEntry));
+                section.append(list);
+            }
+            for (const text of references.messages) section.append(node('p',text));
+            editor.append(section);
+        }
+        editor.append(node('p',sources.length ? '本地生成的研究草稿，引用资料及结论请对照原文核验。' : '本地生成的研究草稿，数值及结论需补充来源并经核验。'));
         stage.scrollIntoView({block:'start'});
     }
-    function generateTemplate(benchmark) {
+    async function generateTemplate(benchmark) {
         const key = benchmark ? 'peer-benchmark' : templateType;
         if (!plans[key]) return;
         const titleId = benchmark ? 'benchTitle' : 'templateTitle';
@@ -167,8 +271,35 @@
         if (!title) { alert('请填写报告标题'); byId(titleId).focus(); return; }
         if (benchmark && (!subject || !peers.length || !points)) { alert('请填写标的公司、选择对标公司并说明比较维度'); return; }
         const name = templates.find(card=>card.dataset.template===key).querySelector('h4').textContent;
+        cancelGeneration();
+        const libraryName = library.selectedOptions[0].textContent;
+        const query = [subject,title,points,name,...(peers || [])].filter(Boolean).join(' ');
+        const sources = [...window.investKnowledge.local(query,{libraryId:library.value,limit:4})];
+        const messages = [];
+        if (!sources.length) messages.push('所选知识库中未找到与本稿相关的资料。');
+        if (online.checked) {
+            const request = new AbortController();
+            generation = request;
+            const startRoute = location.hash;
+            const submit = byId(benchmark ? 'benchmark-form' : 'template-form').querySelector('[onclick*="generate"]');
+            submit.disabled = true;
+            sourceStatus.textContent = '正在查找公开资料…';
+            try {
+                const publicTopic = [subject,title,name].filter(Boolean).join(' ');
+                const web = await window.investKnowledge.online(publicTopic,{signal:request.signal,limit:3});
+                if (generation !== request || startRoute !== location.hash || !sourceOptions.getClientRects().length) return false;
+                if (web.status === 'ok') sources.push(...web.sources);
+                else messages.push(web.message || '未取得相关公开资料。');
+            } catch {
+                if (generation !== request || startRoute !== location.hash || !sourceOptions.getClientRects().length) return false;
+                messages.push('联网资料暂时不可用，本次采用已取得的本地资料。');
+            } finally {
+                if (generation === request) cancelGeneration();
+            }
+        }
         editorSource = 'template';
-        showReport(title,name+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),plans[key].map((heading,i)=>[heading,guidance[key][i]]),points,peers);
+        showReport(title,name+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),plans[key].map((heading,i)=>[heading,guidance[key][i]]),points,peers,{libraryName,sources,messages});
+        return true;
     }
     window.generateTemplateReport = () => generateTemplate(false);
     window.generateBenchmarkReport = () => generateTemplate(true);
@@ -235,15 +366,39 @@
         counts.forEach((count,i)=>figure.append(node('p',(i ? '数据源 ' : '文档 ' )+'▇'.repeat(Math.min(30,count))+' '+count+' 项')));
         insertNode(figure);
     };
-    window.insertKBContent = title => insertNode(node('span','〔引用：'+title+'〕','text-primary-600'));
+    window.canInsertKnowledgeAnswer = () => Boolean(editor.querySelector('h1'))
+        && !stage.classList.contains('hidden') && !stage.closest('.write-panel').classList.contains('hidden')
+        && !byId('research-writing').hidden && !byId('page-research').classList.contains('hidden');
+    window.insertKnowledgeAnswer = (text, sources = []) => {
+        if (!text?.trim() || !window.canInsertKnowledgeAnswer()) return false;
+        const excerpt = node('section',undefined,'rs-quoted-answer');
+        for (const paragraph of text.trim().split(/\n+/)) excerpt.append(node('p',paragraph));
+        if (sources.length) {
+            const list = node('ol');
+            list.append(...sources.map(sourceEntry));
+            excerpt.append(node('strong','问答来源'),list);
+        }
+        let anchor = selectionRange?.endContainer;
+        if (anchor && anchor !== editor && editor.contains(anchor)) {
+            while (anchor.parentNode !== editor) anchor = anchor.parentNode;
+            anchor.after(excerpt);
+        } else editor.append(excerpt);
+        selectionRange = document.createRange();
+        selectionRange.setStartAfter(excerpt);
+        selectionRange.collapse(true);
+        return true;
+    };
     function exportContent() {
         const clean = document.createElement('article');
-        const tags = new Set('H1 H2 H3 P DIV B STRONG EM I UL OL LI SPAN TABLE TBODY THEAD TR TH TD FIGURE FIGCAPTION BR'.split(' '));
+        const tags = new Set('H1 H2 H3 P SECTION DIV B STRONG EM I UL OL LI SPAN TABLE TBODY THEAD TR TH TD FIGURE FIGCAPTION BR A'.split(' '));
         function copy(input, parent) {
             if (input.nodeType===Node.TEXT_NODE) { parent.append(document.createTextNode(input.data)); return; }
             if (input.nodeType!==Node.ELEMENT_NODE) return;
             const target = tags.has(input.tagName) ? node(input.tagName.toLowerCase()) : null;
-            if (target) parent.append(target);
+            if (target) {
+                if (input.tagName === 'A' && safeURL(input.getAttribute('href'))) target.href = safeURL(input.getAttribute('href'));
+                parent.append(target);
+            }
             for (const child of input.childNodes) copy(child,target||parent);
         }
         for (const child of editor.childNodes) copy(child,clean);
@@ -420,39 +575,5 @@
         if (typeof window.navigateApp==='function') window.navigateApp('knowledgeBase/'+item.id);
         else window.openAssetDetail(item.id);
     };
-    const kbResults=byId('kbResults');
-    const defaultRefs = [...kbResults.children].map(card=>({title:card.children[0].textContent.trim(),detail:card.children[1].textContent.trim()}));
-    function referenceMatches(query) {
-        const refs=[...defaultRefs,...[...assets.values()].map(asset=>({title:asset.title,detail:asset.fields.slice(0,2).map(pair=>pair[1]).join(' · ')}))];
-        return refs.filter(ref=>(ref.title+' '+ref.detail).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-    }
-    function renderReferences(refs) {
-        kbResults.replaceChildren();
-        if (!refs.length) kbResults.append(node('p','未找到相关资料','text-xs text-secondary-500 p-2'));
-        for (const ref of refs) {
-            const card=node('button',undefined,'w-full text-left p-2 hover:bg-secondary-50 dark:hover:bg-secondary-700/50 rounded-lg');
-            card.type='button';
-            card.append(node('p',ref.title,'text-xs font-medium dark:text-white'),node('p',ref.detail,'text-xs text-secondary-400'));
-            card.addEventListener('click',()=>window.insertKBContent(ref.title));
-            kbResults.append(card);
-        }
-    }
-    window.searchKB = () => {
-        const q=value('kbSearchInput');
-        renderReferences(q ? referenceMatches(q) : defaultRefs);
-    };
-    window.askKB = () => {
-        const q=value('kbChatInput');
-        if (!q) return;
-        const refs=referenceMatches(q);
-        const chat=byId('kbChat');
-        const response=refs.length ? '找到 '+refs.length+' 项相关资产。点击资料标题可将引用插入当前报告。' : '现有资料没有匹配到该问题，请尝试企业名、行业名或文档关键词。';
-        chat.append(node('p',q,'text-xs text-primary-600 text-right mb-1'),node('p',response,'text-xs text-secondary-500 p-2'));
-        byId('kbChatInput').value='';
-        byId('kbSearchInput').value=q;
-        renderReferences(refs);
-        chat.scrollTop=chat.scrollHeight;
-    };
-    renderReferences(defaultRefs);
 })();
 

@@ -35,6 +35,14 @@ function escapeMarkup(value) {
     function parent(next) {
         if (history.state?.from === next) history.back(); else go(next,true);
     }
+    const knowledgeToggle = id('researchKnowledgeToggle');
+    const writingWorkspace = id('research-writing');
+    knowledgeToggle.addEventListener('click', () => {
+        const open = writingWorkspace.classList.toggle('writing-chat-open');
+        knowledgeToggle.textContent = open ? '返回写作' : '知识库问答';
+        knowledgeToggle.setAttribute('aria-expanded', String(open));
+        if (open) id('researchKnowledgeChat').querySelector('textarea')?.focus({preventScroll:true});
+    });
     const writingTab = document.querySelector('[data-research-view="writing"]');
     const readerTab = document.querySelector('[data-research-view="reader"]');
     function showResearch(detail, subpage) {
