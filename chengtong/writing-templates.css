@@ -8,12 +8,20 @@
 .dark .wt-segment { border-color:#334155; }
 .wt-segment textarea { resize:vertical; }
 .wt-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
-.wt-picker { display:grid; gap:4px; min-width:0; }
-.wt-picker>label { font-weight:550; }
-.wt-picker-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
-.wt-picker-row select { width:100%; text-overflow:ellipsis; }
-.wt-picker-row :is(select,button) { min-height:34px; padding:5px 8px; font-size:13px; }
-.wt-picker-row button { white-space:nowrap; }
+.wt-picker { display:grid; gap:6px; min-width:0; }
+.wt-picker-field { display:grid; gap:4px; min-width:0; }
+.wt-picker-field label { font-weight:550; }
+.wt-picker-field select { width:100%; text-overflow:ellipsis; }
+.wt-picker :is(select,button) { min-height:34px; padding:5px 8px; font-size:13px; }
+.wt-picker > button { justify-self:start; white-space:nowrap; }
+@container writing-form (min-width:461px) {
+    #writingTemplatePicker { grid-column:1; grid-row:1 / span 2; grid-template-rows:subgrid; }
+    #scenarioSourceOptions > .rs-library, #scenarioSourceOptions > .rs-online { grid-row:1; }
+}
+@container writing-form (min-width:626px) {
+    .scenario-actions > #scenarioSourceOptions { grid-column:1; grid-row:1 / span 2; grid-template-rows:subgrid; }
+    .scenario-actions > button { grid-column:2; grid-row:1; }
+}
 .wt-picker-notes { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-top:6px; }
 .wt-picker-notes .wt-link { font-size:.75rem; padding:0; }
 .wt-picker-notes [role=status] { flex-basis:100%; overflow-wrap:anywhere; }

@@ -153,9 +153,6 @@
                     <i class="fas fa-bell text-secondary-600 dark:text-secondary-300"></i>
                     <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger-500 rounded-full"></span>
                 </button>
-                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-success-50 dark:bg-success-900/30 text-success-700 dark:text-success-400 rounded-full text-xs font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-success-500"></span>演示环境
-                </div>
             </div>
         </header>
 
@@ -1192,18 +1189,22 @@ function showModal(type) {
                 <header class="sub-header"><div><h3 id="subTaskTitle">新建订阅</h3><p>同一维度内任一值命中即可，已设置的不同条件需同时满足。</p></div><button class="sub-close" type="button" aria-label="关闭" onclick="closeModal()">×</button></header>
                 <div class="sub-body">
                     <label class="sub-field" for="newTaskName"><span>订阅名称 <span class="sub-required">必填</span></span><input type="text" id="newTaskName" required placeholder="如合肥先进制造动态"></label>
-                    <fieldset id="taskDescriptionField"><legend>任务描述</legend><label for="newTaskDesc" class="sr-only">任务描述</label>
-                        <textarea id="newTaskDesc" rows="2" placeholder="填写关注事项，或从会议纪要附件中追加内容。"></textarea><div id="taskDescriptionTools"></div>
-                    </fieldset>
-                    <label class="sub-field" for="newTaskFreq"><span>推送频率</span><select id="newTaskFreq"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select></label>
-                    <label class="sub-field" for="newTaskDateRange"><span>发布日期范围 <span class="sub-required">必填</span></span><select id="newTaskDateRange" required><option value="">请选择发布日期范围</option><option value="all">不限日期</option><option value="today">当天</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="quarter">近 90 天</option><option value="custom">自定义日期范围</option></select></label>
+                    <div id="taskDescriptionField"><label class="sub-field" for="newTaskDesc"><span>任务描述</span>
+                        <textarea id="newTaskDesc" rows="2" placeholder="填写关注事项，或从会议纪要附件中追加内容。"></textarea></label><div id="taskDescriptionTools"></div>
+                    </div>
+                    <div class="sub-grid sub-schedule">
+                        <label class="sub-field" for="newTaskFreq"><span>推送频率</span><select id="newTaskFreq"><option value="">默认（实时）</option><option>实时</option><option>每小时</option><option>每日</option><option>每周</option></select></label>
+                        <label class="sub-field" for="newTaskDateRange"><span>发布日期范围 <span class="sub-required">必填</span></span><select id="newTaskDateRange" required><option value="">请选择范围</option><option value="all">不限日期</option><option value="today">当天</option><option value="week">近 7 天</option><option value="month">近 30 天</option><option value="quarter">近 90 天</option><option value="custom">自定义日期范围</option></select></label>
+                    </div>
                     <div id="taskCustomDates" class="sub-grid" hidden><label class="sub-field" for="newTaskDateFrom"><span>开始日期</span><input type="date" id="newTaskDateFrom" placeholder=""></label><label class="sub-field" for="newTaskDateTo"><span>结束日期</span><input type="date" id="newTaskDateTo" placeholder=""></label></div>
-                    <fieldset><legend>信源站点 <span class="sub-required">必填</span></legend><p class="sub-help" id="subSourceHint">至少选择一个站点，也可添加自定义站点。</p>
+                    <fieldset aria-describedby="subSourceHint"><legend>信源站点 <span class="sub-required">必填</span></legend>
                         <div class="sub-chips" id="taskSourceGroup"><label><input type="checkbox" value="中国政府网"><span>中国政府网</span></label><label><input type="checkbox" value="商务部"><span>商务部</span></label><label><input type="checkbox" value="证监会官网"><span>证监会官网</span></label><label><input type="checkbox" value="新华社"><span>新华社</span></label><label><input type="checkbox" value="证券时报"><span>证券时报</span></label><label><input type="checkbox" value="36氪"><span>36氪</span></label><label><input type="checkbox" value="财新网"><span>财新网</span></label><label><input type="checkbox" value="TechCrunch"><span>TechCrunch</span></label><label><input type="checkbox" value="彭博社"><span>彭博社</span></label><label><input type="checkbox" value="Reuters"><span>Reuters</span></label><label><input type="checkbox" value="华尔街见闻"><span>华尔街见闻</span></label> </div>
+                        <p class="sub-help" id="subSourceHint">至少选择一个站点，也可添加自定义站点。</p>
                         <details class="sub-custom-source" id="subCustomSource"><summary>自定义信源站点</summary><label class="sub-field" for="newTaskCustomSource"><span>自定义站点</span><input type="text" id="newTaskCustomSource" placeholder="输入站点名称或网址，多个用逗号分隔"></label></details>
                     </fieldset>
                     <fieldset><legend>监控对象</legend><p class="sub-help">填写一个或多个维度，多个关键词用逗号或顿号分隔。</p><div class="sub-grid"><label class="sub-field" for="taskObjectCity"><span>城市</span><input type="text" id="taskObjectCity" placeholder="如合肥市、芜湖市"></label>
                         <label class="sub-field" for="taskObjectCompany"><span>企业</span><input type="text" id="taskObjectCompany" placeholder="如合芯微电子"></label>
+                        <label class="sub-field" for="taskObjectIndustry"><span>行业</span><input type="text" id="taskObjectIndustry" placeholder="如半导体、新能源汽车"></label>
                         <label class="sub-field" for="taskObjectProduct"><span>产品</span><input type="text" id="taskObjectProduct" placeholder="如车规功率模块"></label>
                         <label class="sub-field" for="taskObjectTechnology"><span>技术</span><input type="text" id="taskObjectTechnology" placeholder="如碳化硅、先进封装"></label>
                         <label class="sub-field" for="taskObjectPerson"><span>人物</span><input type="text" id="taskObjectPerson" placeholder="如林明远"></label></div></fieldset>

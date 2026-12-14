@@ -111,11 +111,13 @@
     display:grid; align-content:start; gap:12px;
     padding:14px 20px 18px;
 }
-.sub-body fieldset { min-width:0; border:1px solid var(--sub-line); border-radius:6px; padding:7px 11px 10px; }
-.sub-body legend { padding:0 4px; font-weight:650; }
+.sub-body fieldset { min-width:0; margin:0; border:0; padding:0; }
+.sub-body legend { width:100%; margin:0 0 5px; padding:0; }
 .sub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
-.sub-field { display:grid; align-content:start; min-width:0; gap:3px; }
-.sub-field label,.sub-field > span:first-child { font-weight:600; }
+.sub-field { display:grid; align-content:start; min-width:0; gap:5px; }
+.sub-body legend, .sub-field > span:first-child {
+    display:block; color:var(--sub-text); font-size:.875rem; font-weight:600; line-height:1.25rem; text-align:start;
+}
 .sub-required { color:#b42332; font-size:.75rem; font-weight:550; }
 .dark .sub-required { color:#ffb7bf; }
 .sub-body :where(input[type=text], input[type=date], input[type=number], select, textarea) {
@@ -129,6 +131,7 @@
 }
 .sub-body textarea { resize:vertical; }
 .sub-body :is(.sub-hint,fieldset > p) { margin-bottom:6px; font-size:.77rem; color:var(--sub-muted); }
+.sub-body #subSourceHint { margin:5px 0 0; }
 .sub-custom-source { margin-top:7px; }
 .sub-form summary { cursor:pointer; }
 .sub-custom-source > summary { width:fit-content; font-size:.79rem; color:var(--sub-accent); }
@@ -184,7 +187,6 @@
     .sub-event-family-button, .sub-event-option { min-height:37px; }
     .sub-event-panel { padding:3px; }
 }
-.sub-form #taskDescriptionField > label { color:var(--sub-text); font-weight:600; }
 .sub-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .sub-chips label { position:relative; cursor:pointer; }
 .sub-chips label > input { position:absolute; width:1px; height:1px; opacity:0; }
@@ -210,6 +212,7 @@
 @media (max-width:520px) {
     #modalContent:has(> .sub-form) { max-height:94dvh; }
     .sub-grid { grid-template-columns:minmax(0,1fr); }
+    .sub-schedule { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .sub-body,.sub-header,.sub-footer { padding-inline:12px; }
 }
 

@@ -134,7 +134,7 @@
         feed.append(section);
         return {id, section, bar, rows};
     });
-    const rowLimit = 3;
+    const rowLimit = 5;
     let visibleRows = [];
 
     function fitFeed() {

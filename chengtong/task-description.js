@@ -2,10 +2,10 @@
     'use strict';
     const forms = new WeakMap();
     const formats = /\.(pdf|docx|pptx|txt|md)$/i;
-    const objectLabels = {city:'城市',company:'企业',product:'产品',technology:'技术',person:'人物'};
+    const objectLabels = {city:'城市',company:'企业',industry:'行业',product:'产品',technology:'技术',person:'人物'};
     const names = {...objectLabels,freq:'推送频率'};
     const fields = {
-        city:'#taskObjectCity', company:'#taskObjectCompany', product:'#taskObjectProduct',
+        city:'#taskObjectCity', company:'#taskObjectCompany', industry:'#taskObjectIndustry', product:'#taskObjectProduct',
         technology:'#taskObjectTechnology', person:'#taskObjectPerson', freq:'#newTaskFreq'
     };
 
@@ -39,10 +39,11 @@
         points.sort((a,b) => sentences.indexOf(a)-sentences.indexOf(b));
         const suggestions = {};
         for (const [key,label] of Object.entries(objectLabels)) {
-            const pattern = new RegExp('(?:^|[。！？；;，,\\n\\r]|监控|监测|关注|目标)\\s*'+label+'\\s*[：:为]\\s*([^。！？；;\\r\\n]+)');
+            const sourceLabel = key==='industry' ? '(?:所属)?行业' : label;
+            const pattern = new RegExp('(?:^|[。！？；;，,、\\n\\r]|监控|监测|关注|目标)\\s*'+sourceLabel+'\\s*[：:为]\\s*([^。！？；;\\r\\n]+)');
             const match = text.match(pattern);
             if (match) {
-                const content = match[1].split(/[，,、]\s*(?:城市|企业|产品|技术|人物|预警阈值|阈值|推送频率|频率)\s*[：:为]/)[0];
+                const content = match[1].split(/[，,、]\s*(?:城市|企业|(?:所属)?行业|产品|技术|人物|预警阈值|阈值|推送频率|频率)\s*[：:为]/)[0];
                 suggestions[key] = content.trim();
             }
         }

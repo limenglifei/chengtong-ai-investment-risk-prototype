@@ -240,6 +240,7 @@
 
     const objectFields = [
         ['city','城市','taskObjectCity'], ['company','企业','taskObjectCompany'],
+        ['industry','行业','taskObjectIndustry'],
         ['product','产品','taskObjectProduct'], ['technology','技术','taskObjectTechnology'],
         ['person','人物','taskObjectPerson']
     ];

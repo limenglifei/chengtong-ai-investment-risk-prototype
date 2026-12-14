@@ -115,7 +115,7 @@
         }
         const picker = el('div','wt-picker');
         picker.id = 'writingTemplatePicker';
-        const row = el('div','wt-picker-row'), label = el('label','','报告模板');
+        const field = el('div','wt-picker-field'), label = el('label','','报告模板');
         const select = el('select'); select.id = 'wtTemplateSelect'; label.htmlFor = select.id;
         const file = el('input'); file.type = 'file'; file.hidden = true; file.accept = '.txt,.md,.docx'; file.id = 'wtUploadFile';
         const upload = action('上传自定义模板','wt-secondary',()=>file.click());
@@ -123,8 +123,8 @@
         const hint = el('p','wt-hint', helpText); hint.id = 'wtUploadHint'; upload.setAttribute('aria-describedby',hint.id);
         const configure = el('a','wt-link','配置内置模板'); configure.href = '#/settings/writing-templates';
         const message = el('p','wt-hint'); message.setAttribute('role','status'); message.id = 'wtUploadStatus';
-        row.append(select, upload, file);
-        picker.append(label, row);
+        field.append(label, select);
+        picker.append(field, upload, file);
         notes.append(hint, configure, message);
         let scene = null, reading = 0;
         function refreshPicker() {
