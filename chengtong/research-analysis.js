@@ -77,8 +77,6 @@
     (benchmarkButton.closest('.scenario-actions') || benchmarkButton).before(financePanel);
     const financeInputs = el('div', null, 'ra-company-list');
     const financeResult = el('div', null, 'ra-results');
-    const financeStatus = note('');
-    financeStatus.setAttribute('role', 'status');
     const accounts = new Map();
     const columns = [
         ['revenue', '营业收入'], ['profit', '净利润'], ['openAssets', '期初总资产'], ['closeAssets', '期末总资产'],
@@ -192,40 +190,7 @@
         }
         refreshNumbers();
     }
-    function sampleFinance() {
-        let samplePeer = id('ra-sample-peer');
-        if (!samplePeer) {
-            samplePeer = input('样例乙公司', 'checkbox');
-            samplePeer.id = 'ra-sample-peer';
-            const label = el('label', null, 'ra-sample-peer');
-            label.append(samplePeer, document.createTextNode(' 样例乙公司（模拟同行）'));
-            samplePeer.addEventListener('change', () => window.updateBenchPeerTags());
-            id('benchPeerDropdown').append(label);
-        }
-        // Preserve previously keyed or pasted data, including in sample companies.
-        if (!id('benchTarget').value.trim()) id('benchTarget').value = '样例甲公司';
-        if (!document.querySelector('#benchPeerDropdown input:checked')) samplePeer.checked = true;
-        if (!id('benchTitle').value.trim()) id('benchTitle').value = '财务表现与同行对标';
-        if (!id('benchPoints').value.trim()) id('benchPoints').value = '比较同期间净利率、资产周转率、权益乘数及杜邦 ROE。';
-        const financeSamples = new Map([
-            ['样例甲公司',[12000,900,14000,16000,6800,8200]],
-            ['样例乙公司',[8000,480,9000,11000,4500,5500]]
-        ]);
-        let filled = 0;
-        for (const name of uniqueCompanies()) {
-            const sample = financeSamples.get(name);
-            if (!sample) continue;
-            const row = account(name);
-            if (row.period || row.source || row.currency !== '人民币' || columns.some(([key]) => number(row[key]) !== null)) continue;
-            Object.assign(row, {period:'2025 年度', currency:'人民币', source:'演示数字，非公司实际财报'});
-            columns.forEach(([key], j) => { row[key] = String(sample[j]); });
-            filled++;
-        }
-        window.updateBenchPeerTags();
-        financeStatus.textContent = filled ? '已为 '+filled+' 家样例公司填入演示数据。' : '示例财报仅填入样例甲、乙公司的空白财报，手工录入的数据已保留。';
-    }
-    window.addEventListener('research:fill-finance', sampleFinance);
-    financeBody.append(group(action('填入示例财报', sampleFinance)), financeStatus, financeInputs, financeResult);
+    financeBody.append(financeInputs, financeResult);
     id('benchTarget').addEventListener('input', renderCompanies);
     const updatePeerTags = window.updateBenchPeerTags;
     window.updateBenchPeerTags = (...args) => { updatePeerTags(...args); renderCompanies(); };

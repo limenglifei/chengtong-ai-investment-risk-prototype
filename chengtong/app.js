@@ -54,6 +54,7 @@ function escapeMarkup(value) {
         id('research-writing').hidden = reading;
         id('page-reader').hidden = !reading || showingResult;
         id('page-readerResult').hidden = !showingResult;
+        if (!reading) window.switchWriteMode(detail === 'free' ? 'smart' : 'template');
         const activeTab = reading ? readerTab : writingTab;
         for (const tab of [writingTab, readerTab]) {
             if (tab === activeTab) tab.setAttribute('aria-current', 'page');
@@ -94,7 +95,7 @@ function escapeMarkup(value) {
         id('pageTitle').textContent=menuTitle[page];
         id('contentArea').scrollTop=0;
         if(page==='research') {
-            if(detail!==undefined && detail!=='reader') return go('research',true);
+            if(detail!==undefined && !['reader','free'].includes(detail)) return go('research',true);
             const title = showResearch(detail,extra);
             if(!title) return;
             document.title=title+' · 投研赋能 · 诚通深改投研风控平台';

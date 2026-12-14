@@ -148,6 +148,18 @@
 #researchKnowledgeToggle:focus-visible {outline:2px solid #3a70c6;outline-offset:2px}
 .writing-editor-layout {min-width:0;display:flex;height:clamp(390px,58vh,610px)}
 .writing-editor-layout>div {min-width:0}
+.free-report {overflow-wrap:anywhere}
+.free-report .free-report-meta,.free-report .free-section-sources {font-size:.82rem;color:#52647a}
+.dark .free-report .free-report-meta,.dark .free-report .free-section-sources {color:#abbcd0}
+.free-report .free-report-section {padding:.5rem 0}
+.free-report .free-report-section h2 {line-height:1.5}
+.free-report .free-report-section p {margin:.8rem 0;line-height:1.95}
+.free-report .free-section-sources a,.free-report-references a {color:#275f9f;text-decoration:underline;text-underline-offset:.15em}
+.dark .free-report .free-section-sources a,.dark .free-report-references a {color:#92c5ff}
+.free-report .free-report-references ol {list-style:decimal;padding-left:1.5rem}
+.free-report .free-report-references li {margin:.4rem 0}
+#smart-step4>div:first-child {flex-wrap:wrap;gap:.5rem}
+#smart-step4>div:first-child>div {flex-wrap:wrap}
 #panel-template>.grid {grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
 @container writebench (max-width: 835px) {
     .writing-layout {display:block}

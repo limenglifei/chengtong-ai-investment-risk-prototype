@@ -60,66 +60,11 @@
         'post-investment': ['回顾上一期计划，按企业披露和项目访谈核对里程碑。','结合预算与实际结果解释指标变动，注明期间和审计口径。','记录风险负责人、应对措施和下次检查日期。'],
         'ipo-analysis': ['整理发行主体、拟上市市场及披露进度，记录已取得文件。','核对报告期利润、现金流与同行业样本的估值口径。','以公开问询与公司披露为依据，逐项记录尚待确认的问题。']
     };
-    const financialSample = {title:'同行对标 · 2025 年示例财报',
-        excerpt:'示例公司使用人民币万元口径，以当期净利润和期初、期末资产及权益计算杜邦指标。'};
-    const visionSample = {title:'AI 伴读 · 工业机器视觉行业研报样例',
-        excerpt:'行业研报的模拟测算设定 2025 年市场规模为 100 亿元、2026 年预计为 112 亿元，对应增长 12%。'};
-    const materials = {
-        'peer-benchmark': {title:'样例甲公司与样例乙公司财务对标',subject:'样例甲公司',peers:['样例乙公司'],
-            points:'比较两家样例公司的净利率、资产周转率、权益乘数和杜邦 ROE，注明单位和会计期间。',sources:[financialSample]},
-        'industry-weekly': {title:'工业机器视觉行业周报（样例）',subject:'工业机器视觉',points:'对照行业研报样例，梳理市场规模、订单和产能利用率，列出本周需要跟踪的指标。',sources:[visionSample]},
-        'company-deep': {title:'华翔精密制造经营与风险分析（样例）',subject:'华翔精密制造股份有限公司',points:'结合尽调样例分析汽车零部件业务、股权结构，以及股权出质对企业融资的影响。',
-            sources:[{title:'华翔精密制造 · 企业尽调样例',route:'dueDiligence/0',excerpt:'样例档案列示营业收入 3.2 亿元、净利润 2,860 万元，另有两条股权出质记录。'}]},
-        'financial-review': {title:'明晟新能源财务表现点评（样例）',subject:'明晟新能源科技有限公司',points:'从尽调样例提取收入、现金流和资产负债率，核对增长与资金回笼。',
-            sources:[{title:'明晟新能源 · 企业尽调样例',route:'dueDiligence/1',excerpt:'样例档案列示营业收入 8.6 亿元、经营现金流 1.5 亿元和资产负债率 38.6%。'}]},
-        'post-investment': {title:'恒通物流投后风险跟踪（样例）',subject:'恒通物流集团有限公司',points:'根据尽调样例跟踪负债水平、经营现金流和司法风险，整理后续材料核对事项。',
-            sources:[{title:'恒通物流 · 企业尽调样例',route:'dueDiligence/2',excerpt:'样例档案列示资产负债率 81.5%、经营现金流 −890 万元。'}]},
-        'ipo-analysis': {title:'明晟新能源上市准备事项（样例）',subject:'明晟新能源科技有限公司',points:'以尽调样例梳理股权结构、财务表现和上市前待核事项。发行市场、申报进度及估值待补充。',
-            sources:[{title:'明晟新能源 · 企业尽调样例',route:'dueDiligence/1',excerpt:'样例档案列示净利润 1.1 亿元，并列有控股股东及管理层持股平台。'}]}
-    };
     const scenarioTemplates = window.createWritingTemplates(plans,guidance);
     const writingDrafts = new Map();
-    const materialUsed = new Set();
     function fieldsFor(key) {
         return key==='peer-benchmark' ? ['benchTitle','benchTarget','benchPoints'] : ['templateTitle','templateSubject','templatePoints'];
     }
-    function currentMaterials(key) {
-        const material=materials[key];
-        return materialUsed.has(key) && value(fieldsFor(key)[1])===material.subject ? material.sources : [];
-    }
-    const fillBar=node('div',undefined,'flex flex-wrap items-center gap-3 mb-4');
-    const fillButton=labelButton('一键填入',() => {
-        const key=templateType, material=materials[key], fields=fieldsFor(key);
-        const existing=fields.map(value), filled=[material.title,material.subject,material.points];
-        const selectedPeers = material.peers ? all('#benchPeerDropdown input:checked').map(cb=>cb.value) : [];
-        const otherPeers = selectedPeers.some(name=>!material.peers.includes(name));
-        if((otherPeers || existing.some((text,i)=>text && text!==filled[i])) && !confirm('用场景样例替换当前标题、标的和要点'+(material.peers ? '及同行选择' : '')+'？')) return;
-        cancelGeneration();
-        fields.forEach((id,i)=>{byId(id).value=filled[i];});
-        if(material.peers) {
-            all('#benchPeerDropdown input').forEach(input=>{input.checked=material.peers.includes(input.value);});
-            window.updateBenchPeerTags();
-            byId('benchTarget').dispatchEvent(new Event('input',{bubbles:true}));
-            window.dispatchEvent(new Event('research:fill-finance'));
-        }
-        materialUsed.add(key);
-        drawSources(key);
-    });
-    fillButton.id='fillScenario';
-    const sourceLinks=node('span',undefined,'flex flex-wrap items-center gap-2 text-xs text-primary-600 dark:text-primary-400');
-    sourceLinks.setAttribute('aria-live','polite');
-    fillBar.append(fillButton,sourceLinks);
-    function drawSources(key) {
-        sourceLinks.replaceChildren();
-        for(const source of currentMaterials(key)){
-            if (source.route) {
-                const link=node('a',source.title,'hover:underline');
-                link.href='#/'+source.route;
-                sourceLinks.append(link);
-            } else sourceLinks.append(node('span',source.title));
-        }
-    }
-    for(const id of ['benchTarget','templateSubject']) byId(id).addEventListener('input',()=>drawSources(templateType));
     let templateType;
     let editorSource = 'smart';
     const editor = byId('reportEditor');
@@ -199,9 +144,7 @@
         byId('template-form').classList.toggle('hidden', key === 'peer-benchmark');
         byId('benchmark-form').classList.toggle('hidden', key !== 'peer-benchmark');
         const activeForm = byId(key === 'peer-benchmark' ? 'benchmark-form' : 'template-form');
-        activeForm.prepend(fillBar);
         scenarioTemplates.mount(key,activeForm);
-        drawSources(key);
         const actionRow = activeForm.querySelector('.scenario-actions');
         actionRow.prepend(sourceOptions);
         actionRow.after(sourceStatus);
@@ -223,9 +166,107 @@
         }
         byId('step-label').textContent = ['输入主题','反向确认','确认大纲','编辑报告'][step-1];
     }
+    const topicButtons = all('[data-free-topic]');
+    const customLengths = Array.from(byId('confirmWords').options);
+    let customLength = byId('confirmWords').value;
+    byId('confirmWords').addEventListener('change', event => {
+        if (event.target.value !== 'full') customLength = event.target.value;
+    });
+    for (const button of topicButtons) {
+        button.addEventListener('click', () => {
+            byId('smartTopic').value = button.dataset.prompt;
+            byId('smartTopic').focus();
+        });
+    }
+    function chosenReport() {
+        const topic = value('smartTopic');
+        const button = topicButtons.find(item => {
+            const prompt = item.dataset.prompt;
+            return topic === item.textContent.trim() || topic === prompt ||
+                (topic.startsWith(prompt) && /^[\s，。；：、,;:]/.test(topic.slice(prompt.length)));
+        });
+        return button && window.freeWritingReports?.[button.dataset.freeTopic];
+    }
+    const countHan = text => (text.match(/\p{Script=Han}/gu) || []).length;
+    function countReport(report) {
+        return report.sections.reduce((sum, section) => sum + countHan(section.paragraphs.join('')), 0);
+    }
+    // Preserve the analyst's introduction and closing decision. A changed brief can
+    // lead with a different analytical chapter without detaching its evidence.
+    function orderedSections(report) {
+        const sections = [...report.sections];
+        const [method,audience,style] = ['confirmMethod','confirmAudience','confirmStyle'].map(value);
+        const priorities = {
+            financial:/现金|回款|定价|毛利|利润|财务|估值|价格/, chain:/产能|供应|组件|产品|渠道|制造|装机|供应链/,
+            porter:/竞争|渠道|份额|客户|准入|采购|议价/, swot:/风险|机会|优势|反证|情景/,
+            lp:/现金|资本|收益|估值|回报/, industry:/产品|产业|技术|产能|渠道/, internal:/核验|跟踪|指标|验证|口径/,
+            academic:/数据|口径|证据|样本/, story:/工厂|客户|医院|项目|建设|市场/, concise:/条件|结论|关键|判断|决策/
+        };
+        const score = section => [method,audience,style].reduce((n,key,index) =>
+            n + (priorities[key]?.test(section.title) ? 3-index : 0), 0);
+        const middle = sections.slice(1,-1);
+        const lead = middle.reduce((best,section) => score(section) > score(best) ? section : best, middle[0]);
+        if (lead && score(lead)) return [sections[0],lead,...middle.filter(section => section !== lead),sections.at(-1)];
+        return sections;
+    }
+    function updateReportCount() {
+        if (!editor.classList.contains('free-report')) return;
+        const body = all('.free-report-section',editor).map(section =>
+            Array.from(section.childNodes).filter(child => !child.matches?.('h2,.free-section-sources')).map(child => child.textContent).join('')).join('');
+        byId('reportStatus').textContent = '正文 '+countHan(body).toLocaleString('zh-CN')+' 字';
+    }
+    editor.addEventListener('input',updateReportCount);
+    function renderFreeReport(report, inputs) {
+        setEditorActions();
+        smartStep(4);
+        editor.classList.add('free-report');
+        editor.replaceChildren(node('h1',report.title));
+        const metadata = node('p','资料核对至 '+report.asOf+' · '+option('confirmAudience')+' · '+option('confirmStyle')+' · '+option('confirmMethod'),'free-report-meta');
+        editor.append(metadata);
+        const selected = topicButtons.find(button => window.freeWritingReports[button.dataset.freeTopic] === report);
+        const notes = value('smartTopic').slice(selected.dataset.prompt.length).replace(/^[\s，。；：、,;:]+/,'');
+        if (notes) editor.append(node('p','追加的写作要求：'+notes,'free-report-meta'));
+        for (const [i,input] of inputs.entries()) {
+            const content = report.sections[Number(input.dataset.section)];
+            const section = node('section',undefined,'free-report-section');
+            section.append(node('h2',(i+1)+'. '+input.value.trim()),...content.paragraphs.map(text => node('p',text)));
+            if (content.sources.length) {
+                const citations = node('p','本节资料','free-section-sources');
+                for (const number of content.sources) {
+                    const source = report.sources[number-1];
+                    const link = node('a','['+number+']');
+                    link.href = source.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.title = source.title;
+                    link.setAttribute('aria-label','资料 '+number+' '+source.title);
+                    citations.append(document.createTextNode(' '),link);
+                }
+                section.append(citations);
+            }
+            editor.append(section);
+        }
+        const references = node('section',undefined,'rs-citations free-report-references');
+        const list = node('ol');
+        list.append(...report.sources.map(sourceEntry));
+        references.append(node('h2','资料来源'),list);
+        editor.append(references);
+        editor.scrollTop = 0;
+        updateReportCount();
+        stage.scrollIntoView({block:'start'});
+    }
+
     window.aiAnalyzeIntent = () => {
         if (!value('smartTopic')) { byId('smartTopic').focus(); return; }
         smartStep(2);
+        const report = chosenReport();
+        const words = byId('confirmWords');
+        words.replaceChildren(...(report ? [new Option('专题全文 · 正文 '+countReport(report).toLocaleString('zh-CN')+' 字','full')] : customLengths.map(item => item.cloneNode(true))));
+        if (!report) words.value = customLength;
+        if (report) {
+            byId('aiIntentSummary').textContent = report.title+'。共 '+report.sections.length+' 节，含 '+report.sources.length+' 项公开资料。可调整阅读顺序并编辑章节标题。';
+            return;
+        }
         byId('aiIntentSummary').textContent = '本次研究主题为「'+value('smartTopic')+'」。请确认目标读者、分析方法与目标篇幅后生成可编辑大纲。';
     };
     window.backToStep1 = () => smartStep(1);
@@ -234,11 +275,15 @@
         smartStep(3);
         const outline = byId('outlineContainer');
         outline.replaceChildren();
-        const sections = ['研究范围与核心问题', value('smartTopic')+'的事实与证据', option('confirmMethod')+'与情景假设','风险因素与后续跟踪'];
+        const report = chosenReport();
+        const sections = report
+            ? orderedSections(report).map(section => section.title)
+            : ['研究范围与核心问题', value('smartTopic')+'的事实与证据', option('confirmMethod')+'与情景假设','风险因素与后续跟踪'];
         sections.forEach((title, index) => {
             const label = node('label','第 '+(index+1)+' 节','block text-xs text-secondary-500');
             const input = node('input',undefined,'work-outline');
             input.value = title;
+            if (report) input.dataset.section = report.sections.findIndex(section => section.title === title);
             label.append(input);
             outline.append(label);
         });
@@ -247,6 +292,8 @@
     window.switchWriteMode = mode => {
         cancelGeneration();
         originModeSwitch(mode);
+        byId('btn-smart').setAttribute('aria-pressed', String(mode === 'smart'));
+        byId('btn-template').setAttribute('aria-pressed', String(mode === 'template'));
         if (mode === 'smart' && stage.parentNode !== byId('panel-smart')) {
             smartStep(1);
             sourceOptions.hidden = false;
@@ -266,7 +313,13 @@
         }
     }
     const actions = stage.querySelector('button').parentElement;
-    actions.prepend(labelButton('返回写作',closeReport));
+    const backToOutline = labelButton('返回写作',closeReport);
+    const changeTopic = labelButton('更换选题',() => { smartStep(1); byId('smartTopic').focus(); });
+    actions.prepend(changeTopic,backToOutline);
+    function setEditorActions() {
+        changeTopic.hidden = editorSource !== 'smart';
+        backToOutline.textContent = editorSource === 'smart' ? '返回大纲' : '返回写作';
+    }
     function safeURL(raw) {
         try {
             const url = new URL(raw);
@@ -304,6 +357,7 @@
         return {groups,other};
     }
     function showReport(title, meta, sections, notes, peers, references) {
+        setEditorActions();
         if (editorSource === 'smart') smartStep(4);
         else {
             sourceOptions.hidden = true;
@@ -312,6 +366,8 @@
             ['template-form','benchmark-form'].forEach(id => byId(id).classList.add('hidden'));
             stage.classList.remove('hidden');
         }
+        editor.classList.remove('free-report');
+        byId('reportStatus').textContent = '报告已生成，请编辑完善后导出';
         editor.replaceChildren(node('h1',title),node('p',meta));
         if (notes) editor.append(node('h2','研究要点'),node('p',notes));
         const sources = references?.sources || [];
@@ -353,9 +409,7 @@
         cancelGeneration();
         const libraryName = library.selectedOptions[0].textContent;
         const query = [subject,title,points,name,...(peers || [])].filter(Boolean).join(' ');
-        const supplied=currentMaterials(key);
-        const local=window.investKnowledge.local(query,{libraryId:library.value,limit:4});
-        const sources=[...supplied,...local];
+        const sources = [...window.investKnowledge.local(query,{libraryId:library.value,limit:4})];
         const messages = [];
         if (!sources.length) messages.push('所选知识库中未找到与本稿相关的资料。');
         if (online.checked) {
@@ -379,13 +433,28 @@
             }
         }
         editorSource = 'template';
-        showReport(title,name+(supplied.length ? ' · 样例数据' : '')+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),scenarioTemplates.getSections(key),points,peers,{libraryName,sources,messages});
+        showReport(title,name+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),scenarioTemplates.getSections(key),points,peers,{libraryName,sources,messages});
         return true;
     }
     window.generateTemplateReport = () => generateTemplate(false);
     window.generateBenchmarkReport = () => generateTemplate(true);
     window.generateSmartReport = () => {
-        const headings = all('#outlineContainer input').map(input=>input.value.trim()).filter(Boolean);
+        const inputs = all('#outlineContainer input');
+        const report = chosenReport();
+        if (report) {
+            const emptyTitle = inputs.find(input => !input.value.trim());
+            if (emptyTitle) {
+                emptyTitle.focus();
+                emptyTitle.setCustomValidity('请填写章节标题');
+                emptyTitle.reportValidity();
+                emptyTitle.addEventListener('input', () => emptyTitle.setCustomValidity(''), {once:true});
+                return;
+            }
+            editorSource = 'smart';
+            renderFreeReport(report, inputs);
+            return;
+        }
+        const headings = inputs.map(input => input.value.trim()).filter(Boolean);
         if (!headings.length) { alert('请至少保留一个章节标题'); return; }
         const paragraphs = ['界定研究对象、比较基准及时间范围，列出需要回答的关键问题。','从披露文件、会议纪要和知识库中选取证据，区分已知事实与待核验信息。','按所选方法列出分析假设、敏感变量及替代解释。','将关键风险与跟踪指标对应，明确补充材料和下次复核事项。'];
         editorSource = 'smart';

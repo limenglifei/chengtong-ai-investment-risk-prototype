@@ -449,11 +449,11 @@
                     <div class="writing-layout">
                     <div id="researchWritingMain" class="p-5">
                         <div class="flex gap-1 mb-6 bg-secondary-100 dark:bg-secondary-700/50 p-1 rounded-lg w-fit">
-                            <button onclick="switchWriteMode(&#39;template&#39;)" id="btn-template" class="px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">
+                            <button onclick="navigateApp(&#39;research&#39;)" id="btn-template" class="px-4 py-2 rounded-md text-sm font-medium transition bg-white dark:bg-secondary-600 shadow-sm text-primary-600 dark:text-primary-400">
                                 <i class="fas fa-file-alt mr-2"></i>场景写作
                             </button>
-                            <button onclick="switchWriteMode(&#39;smart&#39;)" id="btn-smart" class="px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">
-                                <i class="fas fa-magic mr-2"></i>智能写作
+                            <button onclick="navigateApp(&#39;research/free&#39;)" id="btn-smart" class="px-4 py-2 rounded-md text-sm font-medium transition text-secondary-600 dark:text-secondary-300 hover:text-primary-600">
+                                <i class="fas fa-magic mr-2"></i>自由写作
                             </button>
 
                         </div>
@@ -543,13 +543,13 @@
                             </div>
 
                             <div id="smart-step1" class="smart-step">
-                                <label class="block text-sm font-medium mb-2 dark:text-white">研究主题与写作要求</label>
+                                <label for="smartTopic" class="block text-sm font-medium mb-2 dark:text-white">研究主题与写作要求</label>
                                 <textarea id="smartTopic" class="w-full px-4 py-3 border border-secondary-200 dark:border-secondary-600 rounded-xl dark:bg-secondary-700 dark:text-white h-24 resize-none text-base" placeholder="例如：分析宁德时代在固态电池领域的竞争优势及未来三年的投资价值..."></textarea>
-                                <div class="flex gap-2 mt-3">
+                                <div class="flex flex-wrap items-center gap-2 mt-3">
                                     <span class="text-xs text-secondary-400">选题：</span>
-                                    <button onclick="setSmartTopic(&#39;分析比亚迪在东南亚市场的扩张策略与投资机会&#39;)" class="text-xs text-primary-600 hover:underline">比亚迪东南亚扩张</button>
-                                    <button onclick="setSmartTopic(&#39;光伏行业2026年下半年景气度研判与龙头选股逻辑&#39;)" class="text-xs text-primary-600 hover:underline">光伏行业研判</button>
-                                    <button onclick="setSmartTopic(&#39;迈瑞医疗出海业务的成长空间与风险分析&#39;)" class="text-xs text-primary-600 hover:underline">迈瑞医疗出海</button>
+                                    <button type="button" data-free-topic="byd" data-prompt="分析比亚迪在东南亚市场的扩张策略与投资机会" class="text-xs text-primary-600 hover:underline">比亚迪东南亚扩张</button>
+                                    <button type="button" data-free-topic="solar" data-prompt="光伏行业2026年下半年景气度研判与龙头选股逻辑" class="text-xs text-primary-600 hover:underline">光伏行业研判</button>
+                                    <button type="button" data-free-topic="mindray" data-prompt="迈瑞医疗出海业务的成长空间与风险分析" class="text-xs text-primary-600 hover:underline">迈瑞医疗出海</button>
                                 </div>
                                 <button onclick="aiAnalyzeIntent()" class="mt-4 px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium"><i class="fas fa-list-check mr-2" aria-hidden="true"></i>分析写作要求</button>
                             </div>
@@ -558,10 +558,10 @@
                                 <div class="bg-secondary-50 dark:bg-secondary-700/30 rounded-xl p-5 mb-4">
                                     <p class="text-sm text-secondary-600 dark:text-secondary-300 mb-3">确认报告篇幅、目标读者和分析方法。</p>
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">报告字数</label><select id="confirmWords" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="2000">约 2,000 字（简版）</option><option value="5000" selected="">约 5,000 字（标准版）</option><option value="10000">约 10,000 字（深度版）</option><option value="20000">约 20,000 字（完整版）</option></select></div>
-                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">写作风格</label><select id="confirmStyle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="academic">学术严谨型</option><option value="practical" selected="">投资实务型</option><option value="concise">简明扼要型</option><option value="story">叙事逻辑型</option></select></div>
-                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">面向人群</label><select id="confirmAudience" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="committee">内部投委会</option><option value="lp">外部LP/投资人</option><option value="industry">行业交流</option><option value="internal">内部研究团队</option></select></div>
-                                        <div><label class="block text-xs font-medium text-secondary-500 mb-1">核心分析方法论</label><select id="confirmMethod" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="swot">SWOT分析</option><option value="porter">波特五力模型</option><option value="financial">财务模型驱动</option><option value="chain">产业链分析</option><option value="mixed" selected="">混合方法论</option></select></div>
+                                        <div><label for="confirmWords" class="block text-xs font-medium text-secondary-500 mb-1">报告字数</label><select id="confirmWords" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="2000">约 2,000 字（简版）</option><option value="5000" selected="">约 5,000 字（标准版）</option><option value="10000">约 10,000 字（深度版）</option><option value="20000">约 20,000 字（完整版）</option></select></div>
+                                        <div><label for="confirmStyle" class="block text-xs font-medium text-secondary-500 mb-1">写作风格</label><select id="confirmStyle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="academic">学术严谨型</option><option value="practical" selected="">投资实务型</option><option value="concise">简明扼要型</option><option value="story">叙事逻辑型</option></select></div>
+                                        <div><label for="confirmAudience" class="block text-xs font-medium text-secondary-500 mb-1">面向人群</label><select id="confirmAudience" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="committee">内部投委会</option><option value="lp">外部LP/投资人</option><option value="industry">行业交流</option><option value="internal">内部研究团队</option></select></div>
+                                        <div><label for="confirmMethod" class="block text-xs font-medium text-secondary-500 mb-1">核心分析方法论</label><select id="confirmMethod" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white text-sm"><option value="swot">SWOT分析</option><option value="porter">波特五力模型</option><option value="financial">财务模型驱动</option><option value="chain">产业链分析</option><option value="mixed" selected="">混合方法论</option></select></div>
                                     </div>
                                     <div class="mt-4 p-3 bg-white dark:bg-secondary-800 rounded-lg border border-secondary-200 dark:border-secondary-600"><p class="text-xs text-secondary-500 mb-1">写作要求摘要</p><p class="text-sm dark:text-white" id="aiIntentSummary">正在分析...</p></div>
                                 </div>
@@ -582,7 +582,7 @@
 
                             <div id="smart-step4" class="smart-step hidden">
                                 <div class="flex justify-between items-center mb-3">
-                                    <p class="text-sm text-secondary-600 dark:text-secondary-300"><i class="fas fa-edit text-primary-500 mr-2"></i>报告已生成，请编辑完善后导出</p>
+                                    <p class="text-sm text-secondary-600 dark:text-secondary-300"><i class="fas fa-edit text-primary-500 mr-2"></i><span id="reportStatus">报告已生成，请编辑完善后导出</span></p>
                                     <div class="flex gap-2">
                                         <button onclick="exportReport(&#39;word&#39;)" class="px-3 py-1.5 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium hover:bg-primary-100"><i class="fas fa-file-word mr-1"></i>导出Word</button>
                                         <button onclick="exportReport(&#39;pdf&#39;)" class="px-3 py-1.5 bg-danger-50 text-danger-600 rounded-lg text-xs font-medium hover:bg-danger-100"><i class="fas fa-file-pdf mr-1"></i>导出PDF</button>
@@ -1634,8 +1634,6 @@ function generateBenchmarkReport() {
     alert(`正在生成同行对标分析报告...\n\n报告标题：${title}\n标的公司：${target}\n对标公司：${peers.join('、')}\n对标维度：${points.slice(0, 50)}${points.length > 50 ? '...' : ''}\n\n本次比较采用所选公司、对标维度及已录入的财务数据。`);
 }
 
-// Smart Writing
-function setSmartTopic(text) { document.getElementById('smartTopic').value = text; }
 // Editor & KB
 function editorFormat(cmd) { document.execCommand(cmd, false, null); document.getElementById('reportEditor').focus(); }
 function insertChart() { alert('插入图表功能：可从数据底座中选择已有图表嵌入报告。'); }
@@ -1949,6 +1947,9 @@ if (document.readyState === 'loading') {
 <script src="./assets/fflate.js"></script>
 <script src="./research-knowledge.js?v=20261214-source-chat"></script>
 <script src="./writing-templates.js"></script>
+<script src="./writing-byd.js"></script>
+<script src="./writing-solar.js"></script>
+<script src="./writing-mindray.js"></script>
 <script src="./research.js?v=20261214-source-chat"></script>
 <script src="./task-description.js?v=20261214-minute-hint"></script>
 <script src="./workflows.js?v=20261214-event-stock"></script>
