@@ -53,30 +53,125 @@
         </form><p class="ct-auth-note"><span>演示账号</span>invest_manager / password</p></section></main></div>
 <noscript>请启用 JavaScript 以打开投研工作台。</noscript>
 <script>
+// Cache the published application bundle separately from user and report data.
+(function () {
+    'use strict';
+
+    const base = new URL('./', location.href);
+    const runtime = new URL('platform-runtime.js', base);
+    const cacheName = 'chengtong-platform-runtime-v1:' + base.pathname;
+    const mirrorPath = /^\/gh\/limenglifei\/chengtong-ai-investment-risk-prototype@[0-9a-f]{40}\/chengtong\/platform-runtime\.js$/;
+
+    function eligible(version, sri) {
+        const local = base.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+        return (base.protocol === 'https:' || local) && window.isSecureContext &&
+            !!window.caches && !!window.crypto?.subtle &&
+            /^[0-9a-f]{16}$/.test(version) && /^sha384-[A-Za-z0-9+/]{64}$/.test(sri);
+    }
+
+    function keyFor(version, sri) {
+        const key = new URL(runtime);
+        key.searchParams.set('v', version);
+        key.searchParams.set('integrity', sri);
+        return key.href;
+    }
+
+    function allowedSource(url, version) {
+        if (url.username || url.password || url.hash) return false;
+        if (url.origin === base.origin && url.pathname === runtime.pathname) {
+            return url.search === '?v=' + version;
+        }
+        return ['https://cdn.jsdelivr.net', 'https://gcore.jsdelivr.net'].includes(url.origin) &&
+            mirrorPath.test(url.pathname) && !url.search;
+    }
+
+    async function verifiedBytes(response, sri) {
+        if (!response || response.status !== 200) return null;
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-384', bytes));
+        return 'sha384-' + btoa(String.fromCharCode(...digest)) === sri ? bytes : null;
+    }
+
+    async function restore(version, sri) {
+        try {
+            if (window.__ctPlatformReady) return true;
+            if (window.__ctPlatformMounted || !eligible(version, sri)) return false;
+            const cache = await caches.open(cacheName);
+            const key = keyFor(version, sri);
+            const stored = await cache.match(key);
+            if (!stored) return false;
+            const bytes = await verifiedBytes(stored, sri);
+            if (!bytes) {
+                await cache.delete(key);
+                return false;
+            }
+            // Other tabs or the parallel network loaders may have won during the digest.
+            if (!window.__ctPlatformMounted && !window.__ctPlatformReady) {
+                const script = document.createElement('script');
+                // A native inline classic script preserves the document base for relative imports.
+                script.textContent = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+                document.head.appendChild(script);
+                script.remove();
+            }
+            return !!window.__ctPlatformReady;
+        } catch {
+            return false;
+        }
+    }
+
+    async function remember(version, sri, successfulURL) {
+        try {
+            if (!window.__ctPlatformReady || !eligible(version, sri)) return;
+            const url = new URL(successfulURL, base);
+            if (!allowedSource(url, version)) return;
+            const cache = await caches.open(cacheName);
+            const key = keyFor(version, sri);
+            if (await verifiedBytes(await cache.match(key), sri)) return;
+
+            const response = await fetch(url.href, {
+                credentials: 'omit', mode: 'cors', redirect: 'error', referrerPolicy: 'no-referrer',
+                cache: 'force-cache', integrity: sri
+            });
+            const bytes = await verifiedBytes(response, sri);
+            if (!bytes) return;
+            await cache.put(key, new Response(bytes, {headers: {'Content-Type': 'application/javascript; charset=utf-8'}}));
+
+            // Keep the current and previous versions available for overlapping deployments.
+            const keys = await cache.keys();
+            const previous = keys.filter(request => request.url !== key);
+            await Promise.all(previous.slice(0, -1).map(request => cache.delete(request)));
+        } catch {
+            // CacheStorage and quota restrictions leave the normal network loader in charge.
+        }
+    }
+
+    window.ctRuntimeCache = Object.freeze({restore, remember});
+}());
 (function () {
     'use strict';
     const button = document.getElementById('loginSubmit');
     const caption = document.getElementById('loginCaption');
     const form = document.getElementById('loginForm');
-    const source = './platform-runtime.js?v=13332ebe1cae6e83';
+    const version = '13332ebe1cae6e83';
+    const integrity = 'sha384-zUaM0UG78U3juuUbhOoZdICDKuGHAq9lCjMwZw1HQxYn/+/wMsKlTFnLQrb32ZCo';
     const revision = '1e553bf0aecfa83ca8a2883c62b9ea9689e8a70d';
-    const useMirror = location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision);
-    const mirror = 'https://cdn.jsdelivr.net/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
-    let pending = 0, mirrorStarted = false, timer, slowTimer, retryTimer, failed = false;
-
+    const sources = ['./platform-runtime.js?v=' + version];
+    if (location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision)) {
+        const path = '/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
+        sources.push('https://cdn.jsdelivr.net' + path, 'https://gcore.jsdelivr.net' + path);
+    }
+    const timers = [];
+    let next = 0, pending = 0, failed = false, remembered = false;
+    function clearTimers() { timers.forEach(clearTimeout); }
     function ready() {
         failed = false;
-        clearTimeout(timer);
-        clearTimeout(slowTimer);
-        clearTimeout(retryTimer);
+        clearTimers();
         form.removeEventListener('submit', retry, true);
     }
     function unavailable() {
         if (window.__ctPlatformReady || failed) return;
         failed = true;
-        clearTimeout(timer);
-        clearTimeout(slowTimer);
-        clearTimeout(retryTimer);
+        clearTimers();
         button.disabled = false;
         caption.textContent = '加载未完成，点击重试';
     }
@@ -86,37 +181,55 @@
         event.stopImmediatePropagation();
         location.reload();
     }
-    function start(url) {
-        pending++;
+    function requestNext() {
+        if (window.__ctPlatformReady || next === sources.length) return;
+        const url = sources[next++];
         const tag = document.createElement('script');
+        pending++;
         if (location.protocol !== 'file:') {
-            tag.integrity = 'sha384-zUaM0UG78U3juuUbhOoZdICDKuGHAq9lCjMwZw1HQxYn/+/wMsKlTFnLQrb32ZCo';
+            tag.integrity = integrity;
             tag.crossOrigin = 'anonymous';
         }
         tag.referrerPolicy = 'no-referrer';
-        tag.onload = tag.onerror = function () {
+        function tryAnother() {
+            if (next < sources.length) requestNext();
+            else if (!pending) unavailable();
+        }
+        tag.onload = function () {
             pending--;
-            if (window.__ctPlatformReady) return ready();
-            if (useMirror && !mirrorStarted) return startMirror();
-            if (!pending) unavailable();
+            if (!window.__ctPlatformReady) return tryAnother();
+            ready();
+            if (!remembered) {
+                remembered = true;
+                window.ctRuntimeCache.remember(version, integrity, tag.src).catch(() => {});
+            }
+        };
+        tag.onerror = function () {
+            pending--;
+            if (!window.__ctPlatformReady) tryAnother();
         };
         tag.src = url;
         document.head.appendChild(tag);
     }
-    function startMirror() {
-        if (mirrorStarted || !useMirror || window.__ctPlatformReady) return;
-        mirrorStarted = true;
-        start(mirror);
+    function startNetwork() {
+        if (next || window.__ctPlatformReady) return;
+        requestNext();
+        if (sources.length > 1) {
+            timers.push(setTimeout(() => { if (next === 1) requestNext(); }, 1200));
+            timers.push(setTimeout(() => { if (next < sources.length) requestNext(); }, 3800));
+        }
     }
     form.addEventListener('submit', retry, true);
     window.addEventListener('ct-platform-ready', ready, {once:true});
     window.addEventListener('ct-platform-error', unavailable, {once:true});
-    start(source);
-    if (useMirror) timer = setTimeout(startMirror, 1200);
-    slowTimer = setTimeout(function () {
+    timers.push(setTimeout(startNetwork, 80));
+    timers.push(setTimeout(() => {
         if (!failed && !window.__ctPlatformReady) caption.textContent = '正在连接工作台…';
-    }, 5000);
-    retryTimer = setTimeout(unavailable, 25000);
+    }, 5000));
+    timers.push(setTimeout(unavailable, 25000));
+    window.ctRuntimeCache.restore(version, integrity).then(found => {
+        if (!found) startNetwork();
+    }, startNetwork);
 }());
 </script>
 </body>

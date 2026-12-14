@@ -264,6 +264,7 @@ def main():
     runtime = runtime.replace("__PAYLOAD__", gzip_json(payload)).encode("utf-8")
     version = hashlib.sha256(runtime).hexdigest()[:16]
     variables = {
+        "CACHE_HELPER": (TOOLS / "runtime-cache.js").read_text(encoding="utf-8").strip(),
         "TITLE": html.escape(page.title),
         "LOGIN": page.fragment(*page.login),
         "LOGIN_CSS": (ROOT / "assets" / "login.css").read_text(encoding="utf-8").strip(),

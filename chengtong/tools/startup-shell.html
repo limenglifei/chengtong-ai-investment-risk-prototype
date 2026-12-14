@@ -11,30 +11,32 @@
 {{LOGIN}}
 <noscript>请启用 JavaScript 以打开投研工作台。</noscript>
 <script>
+{{CACHE_HELPER}}
 (function () {
     'use strict';
     const button = document.getElementById('loginSubmit');
     const caption = document.getElementById('loginCaption');
     const form = document.getElementById('loginForm');
-    const source = './platform-runtime.js?v={{VERSION}}';
+    const version = '{{VERSION}}';
+    const integrity = '{{SRI}}';
     const revision = '{{CDN_REF}}';
-    const useMirror = location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision);
-    const mirror = 'https://cdn.jsdelivr.net/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
-    let pending = 0, mirrorStarted = false, timer, slowTimer, retryTimer, failed = false;
-
+    const sources = ['./platform-runtime.js?v=' + version];
+    if (location.hostname === 'limenglifei.github.io' && /^[0-9a-f]{40}$/.test(revision)) {
+        const path = '/gh/limenglifei/chengtong-ai-investment-risk-prototype@' + revision + '/chengtong/platform-runtime.js';
+        sources.push('https://cdn.jsdelivr.net' + path, 'https://gcore.jsdelivr.net' + path);
+    }
+    const timers = [];
+    let next = 0, pending = 0, failed = false, remembered = false;
+    function clearTimers() { timers.forEach(clearTimeout); }
     function ready() {
         failed = false;
-        clearTimeout(timer);
-        clearTimeout(slowTimer);
-        clearTimeout(retryTimer);
+        clearTimers();
         form.removeEventListener('submit', retry, true);
     }
     function unavailable() {
         if (window.__ctPlatformReady || failed) return;
         failed = true;
-        clearTimeout(timer);
-        clearTimeout(slowTimer);
-        clearTimeout(retryTimer);
+        clearTimers();
         button.disabled = false;
         caption.textContent = '加载未完成，点击重试';
     }
@@ -44,37 +46,55 @@
         event.stopImmediatePropagation();
         location.reload();
     }
-    function start(url) {
-        pending++;
+    function requestNext() {
+        if (window.__ctPlatformReady || next === sources.length) return;
+        const url = sources[next++];
         const tag = document.createElement('script');
+        pending++;
         if (location.protocol !== 'file:') {
-            tag.integrity = '{{SRI}}';
+            tag.integrity = integrity;
             tag.crossOrigin = 'anonymous';
         }
         tag.referrerPolicy = 'no-referrer';
-        tag.onload = tag.onerror = function () {
+        function tryAnother() {
+            if (next < sources.length) requestNext();
+            else if (!pending) unavailable();
+        }
+        tag.onload = function () {
             pending--;
-            if (window.__ctPlatformReady) return ready();
-            if (useMirror && !mirrorStarted) return startMirror();
-            if (!pending) unavailable();
+            if (!window.__ctPlatformReady) return tryAnother();
+            ready();
+            if (!remembered) {
+                remembered = true;
+                window.ctRuntimeCache.remember(version, integrity, tag.src).catch(() => {});
+            }
+        };
+        tag.onerror = function () {
+            pending--;
+            if (!window.__ctPlatformReady) tryAnother();
         };
         tag.src = url;
         document.head.appendChild(tag);
     }
-    function startMirror() {
-        if (mirrorStarted || !useMirror || window.__ctPlatformReady) return;
-        mirrorStarted = true;
-        start(mirror);
+    function startNetwork() {
+        if (next || window.__ctPlatformReady) return;
+        requestNext();
+        if (sources.length > 1) {
+            timers.push(setTimeout(() => { if (next === 1) requestNext(); }, 1200));
+            timers.push(setTimeout(() => { if (next < sources.length) requestNext(); }, 3800));
+        }
     }
     form.addEventListener('submit', retry, true);
     window.addEventListener('ct-platform-ready', ready, {once:true});
     window.addEventListener('ct-platform-error', unavailable, {once:true});
-    start(source);
-    if (useMirror) timer = setTimeout(startMirror, 1200);
-    slowTimer = setTimeout(function () {
+    timers.push(setTimeout(startNetwork, 80));
+    timers.push(setTimeout(() => {
         if (!failed && !window.__ctPlatformReady) caption.textContent = '正在连接工作台…';
-    }, 5000);
-    retryTimer = setTimeout(unavailable, 25000);
+    }, 5000));
+    timers.push(setTimeout(unavailable, 25000));
+    window.ctRuntimeCache.restore(version, integrity).then(found => {
+        if (!found) startNetwork();
+    }, startNetwork);
 }());
 </script>
 </body>
