@@ -55,12 +55,19 @@ function escapeMarkup(value) {
     }
     function render() {
         const route = path();
+        if (route === 'office' || route.startsWith('office/')) return go('research', true);
         if (route === 'reader' || route === 'reader/result') return go('research/' + route, true);
         const [page,detail,extra] = route.split('/');
         const active = links.find(link=>link.dataset.page===page && link.style.display!=='none');
         if (!active || (extra!==undefined && route!=='research/reader/result')) {
             const first = links.find(link=>link.style.display!=='none');
-            if (!first) return;
+            if (!first) {
+                dismiss();
+                document.querySelectorAll('.page-content').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='noMenuAccess'));
+                id('pageTitle').textContent='菜单权限';
+                document.title='菜单权限 · 诚通深改投研风控平台';
+                return;
+            }
             go(!active?first.dataset.page:page,true); return;
         }
         closeDrawer();dismiss();
@@ -74,7 +81,6 @@ function escapeMarkup(value) {
         });
         const dimensionDialog = id('rdDimensionDialog');
         if (dimensionDialog?.open && route !== 'research/reader') dimensionDialog.close();
-        if (currentPage==='office' && page!=='office') window.OfficeWorkspace.leave();
         currentPage=page;
         document.querySelectorAll('.page-content').forEach(p=>p.classList.toggle('hidden',p.id!=='page-'+page));
         id('pageTitle').textContent=menuTitle[page];
@@ -85,8 +91,6 @@ function escapeMarkup(value) {
             if(!title) return;
             document.title=title+' · 投研赋能 · 诚通深改投研风控平台';
             return;
-        } else if(page==='office') {
-            if(!window.OfficeWorkspace.render(detail||'mail')) return go('office',true);
         } else if(page==='settings') {
             if(detail && !tabs.includes(detail)) return go(page,true);
             drawTab(detail||'general');
