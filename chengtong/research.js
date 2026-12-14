@@ -60,28 +60,22 @@
         'post-investment': ['回顾上一期计划，按企业披露和项目访谈核对里程碑。','结合预算与实际结果解释指标变动，注明期间和审计口径。','记录风险负责人、应对措施和下次检查日期。'],
         'ipo-analysis': ['整理发行主体、拟上市市场及披露进度，记录已取得文件。','核对报告期利润、现金流与同行业样本的估值口径。','以公开问询与公司披露为依据，逐项记录尚待确认的问题。']
     };
-    const tsmcReport = {
-        title:'台积公司 2024 年报', url:'https://investor.tsmc.com/static/annualReports/2024/chinese/index.html',
-        excerpt:'2024 年公司以 288 种制程为 522 个客户生产芯片，全年毛利率为 56.1%。'
-    };
-    const financialReports = [
-        ['宁德时代','https://static.cninfo.com.cn/finalpage/2026-03-10/1225002214.PDF'],
-        ['比亚迪','https://static.cninfo.com.cn/finalpage/2026-03-28/1225045351.PDF'],
-        ['亿纬锂能','https://disc.static.szse.cn/disc/disk03/finalpage/2026-03-28/5c838bd3-422f-423d-a98c-d47ba58a06bf.PDF']
-    ].map(([name,url])=>({title:name+' 2025 年年度报告',url,excerpt:'可查阅'+name+' 2025 年度合并财务报表及会计政策。'}));
+    const financialSample = {title:'同行对标 · 2025 年示例财报',
+        excerpt:'示例公司使用人民币万元口径，以当期净利润和期初、期末资产及权益计算杜邦指标。'};
+    const visionSample = {title:'AI 伴读 · 工业机器视觉行业研报样例',
+        excerpt:'行业研报的模拟测算设定 2025 年市场规模为 100 亿元、2026 年预计为 112 亿元，对应增长 12%。'};
     const materials = {
-        'peer-benchmark': {title:'宁德时代、比亚迪与亿纬锂能财务对标（2025 年度）',subject:'宁德时代',
-            peers:['比亚迪','亿纬锂能'],points:'按 2025 年合并年报比较营业收入、净利率、资产周转率和权益乘数，说明整车与电池业务结构对可比性的影响。',sources:financialReports},
-        'industry-weekly': {title:'电动乘用车行业周报：全球产销与市场份额',subject:'全球电动乘用车',
-            points:'以 IEA 披露的 2025 年销量和生产量作为年度基准，跟踪市场份额；本周新增数据需附统计期和出处。',
-            sources:[{title:'IEA《Global EV Outlook 2026》执行摘要',url:'https://www.iea.org/reports/global-ev-outlook-2026/executive-summary',excerpt:'2025 年全球电动乘用车销量超过 2,000 万辆，同比增长约 20%，占新车销量的四分之一。'}]},
-        'company-deep': {title:'台积公司经营模式与客户结构分析（2024 年度）',subject:'台积公司',points:'依据 2024 年报梳理晶圆制造业务、客户覆盖和制程技术，区分产品数量与客户数量。',sources:[tsmcReport]},
-        'financial-review': {title:'台积公司 2024 年度财务点评',subject:'台积公司',points:'核对 2024 年合并营收同比增幅和毛利率变化，区分新台币与美元口径。',sources:[{...tsmcReport,excerpt:'以新台币计，2024 年合并营收同比增长 33.9%，毛利率由上年的 54.4% 升至 56.1%。'}]},
-        'post-investment': {title:'台积公司亚利桑那晶圆厂建设进展跟踪',subject:'台积公司亚利桑那晶圆厂',
-            points:'将 2024 年 4 月的扩建计划与 2024 年报披露的进度对照。仅跟踪公开里程碑，投资方持仓和实际退出条件由台账提供。',
-            sources:[{title:'台积公司亚利桑那项目公告（2024-04-08）',url:'https://pr.tsmc.com/chinese/news/3122',excerpt:'当时公告中的三座晶圆厂合计计划投入超过 650 亿美元。'},{...tsmcReport,excerpt:'公司在 2024 年报披露，亚利桑那第一座晶圆厂在 2024 年第四季度开始生产 4 纳米制程芯片。'}]},
-        'ipo-analysis': {title:'宁德时代香港上市复盘（2025 年）',subject:'宁德时代 H 股',points:'按香港交易所披露核对证券代码、上市月份和 IPO 融资额，区分公司上市融资与同期其他发行人的融资。',
-            sources:[{title:'香港交易所上市安排',url:'https://www.hkex.com.hk/News/News-Release/2025/250516news?sc_lang=zh-cn',excerpt:'港交所于 2025 年 5 月 16 日公布宁德时代股票（3750）于 5 月 20 日挂牌的交易安排。'},{title:'香港交易所 2025 年中期业绩',url:'https://www.hkex.com.hk/-/media/HKEX-Market/News/News-Release/2025/250820news/250820news_e.pdf#page=12',excerpt:'港交所中期业绩披露宁德时代于 2025 年 5 月在港上市，IPO 融资 410 亿港元。'}]}
+        'peer-benchmark': {title:'样例甲公司与样例乙公司财务对标',subject:'样例甲公司',peers:['样例乙公司'],
+            points:'比较两家样例公司的净利率、资产周转率、权益乘数和杜邦 ROE，注明单位和会计期间。',sources:[financialSample]},
+        'industry-weekly': {title:'工业机器视觉行业周报（样例）',subject:'工业机器视觉',points:'对照行业研报样例，梳理市场规模、订单和产能利用率，列出本周需要跟踪的指标。',sources:[visionSample]},
+        'company-deep': {title:'华翔精密制造经营与风险分析（样例）',subject:'华翔精密制造股份有限公司',points:'结合尽调样例分析汽车零部件业务、股权结构，以及股权出质对企业融资的影响。',
+            sources:[{title:'华翔精密制造 · 企业尽调样例',route:'dueDiligence/0',excerpt:'样例档案列示营业收入 3.2 亿元、净利润 2,860 万元，另有两条股权出质记录。'}]},
+        'financial-review': {title:'明晟新能源财务表现点评（样例）',subject:'明晟新能源科技有限公司',points:'从尽调样例提取收入、现金流和资产负债率，核对增长与资金回笼。',
+            sources:[{title:'明晟新能源 · 企业尽调样例',route:'dueDiligence/1',excerpt:'样例档案列示营业收入 8.6 亿元、经营现金流 1.5 亿元和资产负债率 38.6%。'}]},
+        'post-investment': {title:'恒通物流投后风险跟踪（样例）',subject:'恒通物流集团有限公司',points:'根据尽调样例跟踪负债水平、经营现金流和司法风险，整理后续材料核对事项。',
+            sources:[{title:'恒通物流 · 企业尽调样例',route:'dueDiligence/2',excerpt:'样例档案列示资产负债率 81.5%、经营现金流 −890 万元。'}]},
+        'ipo-analysis': {title:'明晟新能源上市准备事项（样例）',subject:'明晟新能源科技有限公司',points:'以尽调样例梳理股权结构、财务表现和上市前待核事项。发行市场、申报进度及估值待补充。',
+            sources:[{title:'明晟新能源 · 企业尽调样例',route:'dueDiligence/1',excerpt:'样例档案列示净利润 1.1 亿元，并列有控股股东及管理层持股平台。'}]}
     };
     const scenarioTemplates = window.createWritingTemplates(plans,guidance);
     const writingDrafts = new Map();
@@ -97,7 +91,9 @@
     const fillButton=labelButton('一键填入',() => {
         const key=templateType, material=materials[key], fields=fieldsFor(key);
         const existing=fields.map(value), filled=[material.title,material.subject,material.points];
-        if(existing.some((text,i)=>text && text!==filled[i]) && !confirm('用公开资料覆盖当前场景的标题、标的和要点？')) return;
+        const selectedPeers = material.peers ? all('#benchPeerDropdown input:checked').map(cb=>cb.value) : [];
+        const otherPeers = selectedPeers.some(name=>!material.peers.includes(name));
+        if((otherPeers || existing.some((text,i)=>text && text!==filled[i])) && !confirm('用场景样例替换当前标题、标的和要点'+(material.peers ? '及同行选择' : '')+'？')) return;
         cancelGeneration();
         fields.forEach((id,i)=>{byId(id).value=filled[i];});
         if(material.peers) {
@@ -116,8 +112,11 @@
     function drawSources(key) {
         sourceLinks.replaceChildren();
         for(const source of currentMaterials(key)){
-            const link=node('a',source.title,'hover:underline');
-            link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';sourceLinks.append(link);
+            if (source.route) {
+                const link=node('a',source.title,'hover:underline');
+                link.href='#/'+source.route;
+                sourceLinks.append(link);
+            } else sourceLinks.append(node('span',source.title));
         }
     }
     for(const id of ['benchTarget','templateSubject']) byId(id).addEventListener('input',()=>drawSources(templateType));
@@ -276,7 +275,7 @@
     }
     function sourceEntry(source) {
         const row = node('li');
-        const url = safeURL(source.url);
+        const url = source.route ? new URL('#/'+source.route,location.href).href : safeURL(source.url);
         if (url) {
             const link = node('a',source.title || url);
             link.href = url;
@@ -356,7 +355,7 @@
         const query = [subject,title,points,name,...(peers || [])].filter(Boolean).join(' ');
         const supplied=currentMaterials(key);
         const local=window.investKnowledge.local(query,{libraryId:library.value,limit:4});
-        const sources=[...supplied,...local.filter(item=>!supplied.some(src=>item.url===src.url))];
+        const sources=[...supplied,...local];
         const messages = [];
         if (!sources.length) messages.push('所选知识库中未找到与本稿相关的资料。');
         if (online.checked) {
@@ -380,7 +379,7 @@
             }
         }
         editorSource = 'template';
-        showReport(title,name+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),scenarioTemplates.getSections(key),points,peers,{libraryName,sources,messages});
+        showReport(title,name+(supplied.length ? ' · 样例数据' : '')+' · '+(subject || title)+(peers ? ' · 同行企业 '+peers.join('、') : ''),scenarioTemplates.getSections(key),points,peers,{libraryName,sources,messages});
         return true;
     }
     window.generateTemplateReport = () => generateTemplate(false);
@@ -548,10 +547,14 @@
         });
     }
     for (const [i,card] of [...assetGrid.children].entries()) {
-        const title=card.querySelector('h4').textContent.trim();
-        const {category,publisher,date,sourceUrl}=card.dataset;
-        const metadata=[['资产类别',category || '公开文档'],['发布机构',publisher || ''],['日期',date || ''],['资料摘要',card.querySelector('p')?.textContent.trim() || '']];
-        registerAsset({id:'asset-'+(i+1),title,type:'doc',url:safeURL(sourceUrl),fields:metadata,card});
+        const title = card.querySelector('h4').textContent.trim();
+        const category = card.firstElementChild.querySelector('span').textContent.trim();
+        const type = category==='数据源' ? 'data' : 'doc';
+        const [a,b] = [...card.lastElementChild.children].map(el=>el.textContent.trim());
+        const metadata = type==='data'
+          ? [['资产类别',category],['数据范围',card.querySelector('p').textContent.trim()],['同步状态',a],['日均处理量',b]]
+          : [['资产类别',category],['分类标签',all('div.flex.flex-wrap span',card).map(el=>el.textContent.trim()).join('、')],['文件大小',a],['更新日期',b]];
+        registerAsset({id:'asset-'+(i+1),title,type,fields:metadata,card});
     }
     window.openAssetDetail = id => {
         const asset = assets.get(id);
@@ -564,11 +567,7 @@
         const details = node('dl',undefined,'work-details');
         for (const [label,content] of asset.fields) details.append(node('dt',label),node('dd',content));
         const back = labelButton('返回知识底座',()=>window.closeModal());
-        body.append(details);
-        if(asset.url) {
-            const link=node('a','查看原文','rd-link mr-4'); link.href=asset.url; link.target='_blank'; link.rel='noopener noreferrer'; body.append(link);
-        }
-        body.append(back);
+        body.append(details,back);
         byId('modalContent').replaceChildren(body);
         byId('modalOverlay').classList.remove('hidden');
         back.focus();
@@ -581,7 +580,7 @@
         if (Array.isArray(saved)) customAssets = saved.filter(item=>item && typeof item.id==='string' && /^local-[a-z0-9-]+$/.test(item.id) && ['doc','data'].includes(item.type) && typeof item.title==='string' && Array.isArray(item.fields) && item.fields.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string')));
     } catch {}
     function renderCustom(asset) {
-        const card = node('article',undefined,'bg-white dark:bg-secondary-800 rounded-xl border border-secondary-200 dark:border-secondary-700 p-4');
+        const card = assetGrid.firstElementChild.cloneNode(false);
         card.append(node('span',asset.type==='doc'?'文档':'数据源','text-xs text-primary-600'),node('h4',asset.title,'text-sm font-medium mt-2 mb-2 dark:text-white'),node('p',asset.fields[1][1],'text-xs text-secondary-500'));
         assetGrid.append(card);
         registerAsset({...asset,card});

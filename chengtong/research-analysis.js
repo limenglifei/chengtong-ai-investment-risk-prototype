@@ -65,12 +65,7 @@
         const body = out.createTBody();
         for (const row of rows) {
             const tr = body.insertRow();
-            for (const value of row) {
-                const cell = el('td');
-                if (value instanceof Node) cell.append(value);
-                else cell.textContent = value;
-                tr.append(cell);
-            }
+            for (const value of row) tr.append(el('td', value));
         }
         const wrap = el('div', null, 'ra-scroll');
         wrap.append(out);
@@ -130,7 +125,7 @@
             else if (r == null || targetRoe == null) comparison = '待补数据或分母无效';
             else if (name === targetName) comparison = '标的基准';
             else comparison = ((r - targetRoe) * 100).toFixed(2) + ' 个百分点';
-            return [name, row.period || '待填', row.currency, pct(m), times(t), times(e), pct(r), comparison, row.sourceUrl ? sourceLink(row.source, row.sourceUrl) : row.source || '待填'];
+            return [name, row.period || '待填', row.currency, pct(m), times(t), times(e), pct(r), comparison, row.source || '待填'];
         });
     }
     function financialTable() {
@@ -165,21 +160,11 @@
             const fields = el('div', null, 'ra-grid');
             function bind(key, title, ctrl) {
                 ctrl.dataset.field = key;
-                ctrl.addEventListener('input', () => {
-                    row[key] = ctrl.value;
-                    if (row.sourceUrl) {
-                        delete row.sourceUrl;
-                        if (key !== 'source') {
-                            row.source = '手工调整 · ' + row.source;
-                            fields.querySelector('[data-field="source"]').value = row.source;
-                        }
-                    }
-                    refreshNumbers();
-                });
+                ctrl.addEventListener('input', () => { row[key] = ctrl.value; refreshNumbers(); });
                 fields.append(field(title, ctrl));
             }
             const period = input(row.period);
-            period.placeholder = '请输入会计期间';
+            period.placeholder = '例如 2025 年度';
             bind('period', '会计期间', period);
             bind('currency', '币种', select(['人民币','美元','港元','欧元'], row.currency));
             const source = input(row.source);
@@ -193,16 +178,11 @@
             const paste = el('details', null, 'ra-extract');
             const extract = el('textarea');
             extract.rows = 3;
-            extract.placeholder = '请逐行粘贴营业收入、净利润等字段及金额';
+            extract.placeholder = '营业收入：12000\n净利润：900\n期初总资产：15000';
             const feedback = note('');
             feedback.setAttribute('role','status');
-            paste.append(el('summary','从财报摘录识别字段'), note('每行输入字段名和金额，以冒号分隔。金额单位为万元。'), field('财报摘录', extract), action('填入匹配字段', () => {
+            paste.append(el('summary','从财报摘录识别字段'), note('每行输入“字段名：金额”，如“营业收入：12000”。金额单位为万元。'), field('财报摘录', extract), action('填入匹配字段', () => {
                 const count = importExtracts(row, extract.value);
-                if (count && row.sourceUrl) {
-                    delete row.sourceUrl;
-                    row.source = '手工摘录 · ' + row.source;
-                    fields.querySelector('[data-field="source"]').value = row.source;
-                }
                 for (const [key] of columns) fields.querySelector('[data-field="' + key + '"]').value = row[key] ?? '';
                 feedback.textContent = count ? '已填入 ' + count + ' 个金额，请核对来源、期间与币种。' : '没有匹配到字段，请检查字段名和金额单位。';
                 refreshNumbers();
@@ -212,39 +192,40 @@
         }
         refreshNumbers();
     }
-    function sourceLink(label, url) {
-        const link = el('a', label, 'text-primary-600 hover:underline');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        return link;
-    }
-    function loadPublicFinancials() {
-        const target = id('benchTarget');
-        if (!target.value.trim()) target.value = ddReports[0].short;
-        if (!document.querySelector('#benchPeerDropdown input:checked')) {
-            const companion = ddReports.find(record => ![record.name,record.short].includes(target.value.trim()));
-            const toggle = [...document.querySelectorAll('#benchPeerDropdown input')].find(box => box.value === companion.short);
-            if (toggle) toggle.checked = true;
+    function sampleFinance() {
+        let samplePeer = id('ra-sample-peer');
+        if (!samplePeer) {
+            samplePeer = input('样例乙公司', 'checkbox');
+            samplePeer.id = 'ra-sample-peer';
+            const label = el('label', null, 'ra-sample-peer');
+            label.append(samplePeer, document.createTextNode(' 样例乙公司（模拟同行）'));
+            samplePeer.addEventListener('change', () => window.updateBenchPeerTags());
+            id('benchPeerDropdown').append(label);
         }
-        if (!id('benchTitle').value.trim()) id('benchTitle').value = '2025年度财务表现与同行对标';
-        if (!id('benchPoints').value.trim()) id('benchPoints').value = '比较净利率、资产周转率、权益乘数和杜邦 ROE。';
-        const filled = [], unavailable = [];
+        // Preserve previously keyed or pasted data, including in sample companies.
+        if (!id('benchTarget').value.trim()) id('benchTarget').value = '样例甲公司';
+        if (!document.querySelector('#benchPeerDropdown input:checked')) samplePeer.checked = true;
+        if (!id('benchTitle').value.trim()) id('benchTitle').value = '财务表现与同行对标';
+        if (!id('benchPoints').value.trim()) id('benchPoints').value = '比较同期间净利率、资产周转率、权益乘数及杜邦 ROE。';
+        const financeSamples = new Map([
+            ['样例甲公司',[12000,900,14000,16000,6800,8200]],
+            ['样例乙公司',[8000,480,9000,11000,4500,5500]]
+        ]);
+        let filled = 0;
         for (const name of uniqueCompanies()) {
-            const report = ddReports.find(item => [item.short,item.name,item.ticker,item.ticker.split('.')[0]].includes(name));
-            if (!report) { unavailable.push(name); continue; }
+            const sample = financeSamples.get(name);
+            if (!sample) continue;
             const row = account(name);
-            if (row.period || row.source || columns.some(([key]) => number(row[key]) !== null)) continue;
-            Object.assign(row, {period:'2025年度',currency:'人民币', source:report.short + '2025年年度报告，第' + report.pages.accounts + '页', sourceUrl:report.annualUrl + '#page=' + parseInt(report.pages.accounts)});
-            columns.forEach(([key], j) => { row[key] = String(report.accounts[j] / report.unitsPerWan); });
-            filled.push(name);
+            if (row.period || row.source || row.currency !== '人民币' || columns.some(([key]) => number(row[key]) !== null)) continue;
+            Object.assign(row, {period:'2025 年度', currency:'人民币', source:'演示数字，非公司实际财报'});
+            columns.forEach(([key], j) => { row[key] = String(sample[j]); });
+            filled++;
         }
         window.updateBenchPeerTags();
-        financeStatus.textContent = (filled.length ? '已载入' + filled.join('、') + '的合并财务报表。' : '已录入的数据予以保留。') +
-            (unavailable.length ? unavailable.join('、') + '尚无入库年报，请录入财务数字及来源。' : '');
+        financeStatus.textContent = filled ? '已为 '+filled+' 家样例公司填入演示数据。' : '示例财报仅填入样例甲、乙公司的空白财报，手工录入的数据已保留。';
     }
-    window.addEventListener('research:fill-finance', loadPublicFinancials);
-    financeBody.append(group(action('载入公开年报', loadPublicFinancials)), note('已收录宁德时代、比亚迪、亿纬锂能2025年合并报表。净利润和权益均含少数股东部分。'), financeStatus, financeInputs, financeResult);
+    window.addEventListener('research:fill-finance', sampleFinance);
+    financeBody.append(group(action('填入示例财报', sampleFinance)), financeStatus, financeInputs, financeResult);
     id('benchTarget').addEventListener('input', renderCompanies);
     const updatePeerTags = window.updateBenchPeerTags;
     window.updateBenchPeerTags = (...args) => { updatePeerTags(...args); renderCompanies(); };
@@ -268,43 +249,134 @@
         else editor.append(section);
     };
 
+    // Only the first level comes from the existing demo reports. Deeper demo records
+    // deliberately include undisclosed owners; their shares remain unresolved.
+    function traceOwnership(report) {
+        const marked = report.equity.find(([label]) => label.includes('（实控人）'));
+        const controller = marked ? marked[0].replace('（实控人）', '') : '';
+        const nodes = new Map();
+        const allOwners = report.equity.map(([name, share]) => ({
+            name: name.replace('（实控人）',''), share: parseFloat(share), individual: name.includes('（实控人）')
+        }));
+        nodes.set(report.name, allOwners);
+        const platform = allOwners.find(owner => /持股平台|管理层$/.test(owner.name));
+        if (platform && controller) {
+            nodes.set(platform.name, [{name:controller,share:30,individual:true},{name:'其他持有人（明细待补）',share:70,individual:false}]);
+        }
+        const paths = [];
+        function traverse(current, names, shares, fraction) {
+            for (const owner of nodes.get(current) || []) {
+                const nextNames = [...names, owner.name];
+                const nextShares = [...shares, owner.share];
+                const combined = fraction * owner.share / 100;
+                if (nodes.has(owner.name) && !names.includes(owner.name)) traverse(owner.name, nextNames, nextShares, combined);
+                else paths.push({names:nextNames, shares:nextShares, total:combined, individual:owner.individual});
+            }
+        }
+        traverse(report.name, [report.name], [], 100);
+        return {controller, paths};
+    }
+    function eventRegister(report, controller) {
+        const result = [];
+        for (const [kind, count, detail] of [...report.judicial, ...report.operation]) {
+            if (!parseFloat(count) || /均为原告/.test(detail)) continue;
+            const category = /司法|执行|开庭|限高|失信/.test(kind) ? '诉讼与执行' : /行政处罚/.test(kind) ? '行政处罚' : '经营风险';
+            result.push({
+                category, role:detail.includes('实控人') ? '实控人' : '企业主体',
+                subject:detail.includes('实控人') ? (controller || '待核身份') : report.name,
+                detail:kind + ' ' + count + '。' + detail
+            });
+        }
+        return result;
+    }
+    function readRiskState(key) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key));
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+                const demo = saved.demo;
+                return {...saved, demo:demo && typeof demo === 'object' && !Array.isArray(demo) ? demo : {}};
+            }
+        } catch {}
+        return {demo:{}};
+    }
     function addDiligence() {
         const host = id('ddReportBody');
         const title = host.querySelector('h2');
-        if (!title || host.querySelector('#ra-ownership')) return;
+        if (!title || host.querySelector('#ra-ownership') || typeof ddReports === 'undefined') return;
         const report = ddReports.find(item => title.textContent.includes(item.name));
         if (!report) return;
-        const fromPage = page => sourceLink('企业数据库 · 年报第' + page + '页', report.annualUrl + '#page=' + page);
-        const [ownership, inside] = reportSection('ra-ownership', '关联方穿透与最终受益人线索', '下表只列入年报可以确认的持股路径。表内比例按披露数相乘，股东名册与实际控制关系分别列示。');
-        inside.append(el('h4','年报披露的实际控制人：' + report.controller), fromPage(report.pages.controller));
+        title.nextElementSibling?.append(' · 示例档案');
+        const {controller, paths} = traceOwnership(report);
+        const [ownership, inside] = reportSection('ra-ownership', '关联方穿透与最终受益人线索', '示例资料按持股路径逐层相乘，同一自然人经不同路径持有的比例相加。控制协议、代持及未披露股东需另行核验。');
+        const sums = new Map();
+        let unknown = 0;
+        for (const p of paths) {
+            if (p.individual) {
+                const who = p.names[p.names.length-1];
+                sums.set(who, (sums.get(who) || 0) + p.total);
+            } else unknown += p.total;
+        }
+        const fmt = value => Number(value.toFixed(4)) + '%';
+        const summary = [...sums].map(([name,total]) => name + ' · 可识别权益 ' + fmt(total)).join('；');
+        inside.append(el('h4', summary || '自然人身份待核'), note('报告标注实控人：' + (controller || '待核') + '。暂未穿透权益 ' + fmt(unknown) + '。最终受益人身份须结合登记资料与实际控制证据复核。'));
         const only = select(['全部持股路径','已识别自然人','未穿透路径']);
         const pathGrid = el('div');
         function renderPaths() {
-            const subset = report.paths.filter(p => only.value === '全部持股路径' || (only.value === '已识别自然人' ? p.person : !p.person));
-            if (!subset.length) { pathGrid.replaceChildren(note('目前收录的年报资料中无符合筛选条件的持股路径。')); return; }
-            const rows = subset.map(p => {
-                const total = p.shares.reduce((v,share) => v*share/100,100);
-                return [[report.short,...p.owners].join(' → '), p.shares.map(value => value + '%').join(' × '), Number(total.toFixed(4)) + '%', p.person ? '已识别自然人' : '机构持股', fromPage(report.pages.ownership)];
-            });
-            pathGrid.replaceChildren(table(['持股路径','逐层股比','折算权益','终点状态','依据'],rows));
+            const subset = paths.filter(p => only.value === '全部持股路径' || (only.value === '已识别自然人' ? p.individual : !p.individual));
+            pathGrid.replaceChildren(table(['穿透路径','逐层股比','折算权益','终点状态','依据'], subset.map(p => [
+                p.names.join(' → '), p.shares.map(fmt).join(' × '), fmt(p.total), p.individual ? '已识别自然人（示例）' : '持有人身份待补',
+                '企业数据库'
+            ])));
         }
         only.addEventListener('change', renderPaths);
-        inside.append(group(field('路径筛选',only)),pathGrid);
+        inside.append(group(field('路径筛选', only)), pathGrid);
         renderPaths();
-        const [tracking, trackingBody] = reportSection('ra-risk-tracking','主体与实控人风险跟踪','范围为公司2025年度公开披露。子公司事项按所属集团归集，实际涉事主体见事项说明。');
-        const role = select(['全部对象','企业主体','实控人']);
-        const kind = select(['全部类型','诉讼与执行','行政处罚','股权质押','负面舆情','经营风险']);
+
+        const [tracking, trackingBody] = reportSection('ra-risk-tracking', '主体与实控人风险跟踪', '可按跟踪对象和风险类型查看诉讼、执行、行政处罚及舆情线索。');
+        const storageKey = 'invest-dd-tracking-v1/' + report.code;
+        const state = readRiskState(storageKey);
+        const records = eventRegister(report, controller);
+        const roles = controller ? ['企业主体','实控人'] : ['企业主体'];
+        const roleFilter = select(['全部对象', ...roles]);
+        const typeFilter = select(['全部类型','诉讼与执行','行政处罚','负面舆情','经营风险']);
+        const notices = note('');
+        notices.setAttribute('role','status');
         const events = el('div', null, 'ra-event-list');
         function renderEvents() {
-            const shown = report.risks.filter(([who,category]) => (role.value === '全部对象' || who === role.value) && (kind.value === '全部类型' || category === kind.value));
-            events.replaceChildren(shown.length ? table(['跟踪对象','类型','事项','信息来源'], shown.map(([who,category,detail,page]) => [who,category,detail,fromPage(page)])) : note('收录的年报资料中暂无符合条件的事项。'));
+            const simulated = roles.filter(role => Object.hasOwn(state.demo, role)).map(role => ({
+                role, category:'负面舆情', subject:role === '实控人' ? controller : report.name,
+                detail:'模拟舆情线索，原文与当事方回应待核。'
+            }));
+            const shown = [...simulated, ...records].filter(item =>
+                (roleFilter.value === '全部对象' || item.role === roleFilter.value) &&
+                (typeFilter.value === '全部类型' || item.category === typeFilter.value));
+            if (!shown.length) {
+                events.replaceChildren(note('当前条件下没有风险记录。'));
+                return;
+            }
+            const rows = shown.map(item => [
+                item.role + ' · ' + item.subject, item.category, item.detail, '企业数据库'
+            ]);
+            events.replaceChildren(table(['跟踪对象','类型','事项','信息来源'], rows));
         }
-        role.addEventListener('change',renderEvents);
-        kind.addEventListener('change',renderEvents);
-        trackingBody.append(group(field('跟踪对象',role),field('风险类型',kind)),events);
+        const simulate = action('演练舆情更新', () => {
+            const selected = roleFilter.value === '全部对象' ? roles : [roleFilter.value];
+            const incoming = selected.filter(role => !Object.hasOwn(state.demo, role));
+            for (const role of incoming) state.demo[role] = true;
+            notices.textContent = incoming.length ? '新增 ' + incoming.length + ' 条本地舆情演练记录。' : '已加载当前对象的全部演练事件。';
+            if (incoming.length) {
+                typeFilter.value = '负面舆情';
+                try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+                catch { notices.textContent = '浏览器存储不可用，本次修改仅在当前页面保留。'; }
+            }
+            renderEvents();
+        });
+        roleFilter.addEventListener('change', renderEvents);
+        typeFilter.addEventListener('change', renderEvents);
+        trackingBody.append(group(field('跟踪对象',roleFilter), field('风险类型',typeFilter), simulate), notices, events);
         renderEvents();
-        const grid = host.querySelector('.grid.grid-cols-1');
-        if (grid) grid.after(ownership,tracking); else host.append(ownership,tracking);
+        const oldGrid = host.querySelector('.grid.grid-cols-1.lg\\:grid-cols-2');
+        if (oldGrid) oldGrid.after(ownership, tracking); else host.append(ownership, tracking);
     }
     const reportHost = id('ddReportBody');
     if (reportHost) {

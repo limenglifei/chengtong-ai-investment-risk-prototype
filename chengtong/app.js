@@ -158,15 +158,15 @@ function escapeMarkup(value) {
             entry.onclick=()=>{go('monitoring');alert.click();};
             list.append(entry);
         }
-        if(!alerts.length) list.textContent='当前没有已触发的股价提醒。';
+        for (const [caption,route] of [['投资管理办法 · 查看批注报告','compliance/0'],['持仓监测与退出提醒','monitoring']]) {
+            const item=document.createElement('button');
+            const source=document.createElement('small');source.textContent='示例通知';
+            item.append(caption,source);item.onclick=()=>go(route);list.append(item);
+        }
         id('modalOverlay').classList.remove('hidden');
     };
-    const oldUserAccounts = new Map([
-        ['invest_manager','张投资经理'],['li_analyst','李分析'],['wang_pm','王经理'],['chen_research','陈研究'],
-        ['zhao_phd','赵博士'],['liu_compliance','刘合规'],['sun_risk','孙风控'],['zhou_admin','周行政']
-    ]);
-    const savedUsers=read('users',null);
-    if(Array.isArray(savedUsers)) usersData=savedUsers.filter(u=>u && (u.entered || u.email || oldUserAccounts.get(u.account)!==u.name) && ['name','account','dept','role'].every(k=>typeof u[k]==='string'));
+    usersData=restoreSampleRows('ct.platform.users',usersData,u=>u?.account)
+        .filter(u=>u && ['name','account','dept','role'].every(key=>typeof u[key]==='string'));
     const originalRender=renderUserTable;
     window.renderUserTable=()=>{
         originalRender();

@@ -1,4 +1,4 @@
-/* Browser-local interactions for the investment research workspace. */
+/* Browser-local interactions for the static investment research demo. */
 (() => {
     'use strict';
     const id = name => document.getElementById(name);
@@ -80,92 +80,18 @@
 
     const ruleTable = id('settingsRulesTable');
     const monitorTable = document.querySelector('#setting-monitor-tasks tbody');
-    const legacySettings = {
-  "rules": [
-    [
-      "单一标的投资集中度限制",
-      "投资限制",
-      "单项目投资金额 / 基金净资产",
-      "≤ 20%",
-      "高"
-    ],
-    [
-      "单一行业投资集中度限制",
-      "投资限制",
-      "单一行业投资金额 / 基金净资产",
-      "≤ 30%",
-      "高"
-    ],
-    [
-      "禁止投资领域检查",
-      "禁止性规定",
-      "投资标的行业分类",
-      "房地产/ P2P / 虚拟货币",
-      "高"
-    ],
-    [
-      "关联交易投资限制",
-      "关联交易",
-      "关联方投资金额 / 基金净资产",
-      "≤ 10%",
-      "中"
-    ],
-    [
-      "关联交易审批流程完整性",
-      "流程合规",
-      "关联交易项目审批记录",
-      "需风控+合规双签",
-      "中"
-    ],
-    [
-      "投资协议必备条款检查",
-      "合同合规",
-      "项目投资协议文本",
-      "对赌/回购/优先清算",
-      "中"
-    ],
-    [
-      "投后报告提交及时性",
-      "投后管理",
-      "投后报告提交时间",
-      "季度≤15工作日",
-      "低"
-    ]
-  ],
-  "monitors": [
-    [
-      "持仓股异动监控",
-      "股价,成交量",
-      "实时",
-      "行情终端"
-    ],
-    [
-      "宏观指标跟踪",
-      "GDP,CPI",
-      "每日",
-      "宏观数据库"
-    ],
-    [
-      "政策舆情监控",
-      "政策发布,舆情情感",
-      "实时",
-      "舆情系统,政策库"
-    ]
-  ]
-};
-    function matchesOldSetting(kind, row) {
-        if (!row || row.entered || row.description || row.attachments?.length || row.customSource || row.target && kind === 'monitors') return false;
-        const values = kind === 'rules'
-            ? [row.name,row.type,row.target,row.condition,row.level]
-            : [row.name,(row.indicators||[]).join(','),row.freq,(row.sources||[]).join(',')];
-        return legacySettings[kind].some(old => old.every((value, i) => value === values[i]));
-    }
-    const rules = activeSettings('rules'), monitors = activeSettings('monitors');
-    function activeSettings(kind) {
-        return load(kind, []).filter(row => row && !matchesOldSetting(kind,row));
-    }
-    const ruleRow = id('rulesRowTemplate').content.querySelector('tr');
-    const monitorRow = id('monitorsRowTemplate').content.querySelector('tr');
+    const ruleSeed = Array.from(ruleTable.rows).map(row => {
+        const [name, type, target, condition, level] = Array.from(row.cells, cell => cell.textContent.trim());
+        return { name, type, target, condition, level, icon: row.querySelector('i').className, enabled: row.querySelector('input').checked };
+    });
+    const monitorSeed = Array.from(monitorTable.rows).map(row => ({
+        name: row.cells[0].textContent.trim(), indicators: all('span', row.cells[1]).map(el => el.textContent),
+        freq: row.cells[2].textContent.trim(), sources: row.cells[3].textContent.trim().split('、'),
+        enabled: row.querySelector('input').checked, tags: []
+    }));
+    const rules = restoreSampleRows(storagePrefix+'rules',ruleSeed,r=>r?.name);
+    const monitors = restoreSampleRows(storagePrefix+'monitors',monitorSeed,r=>r?.name);
+    const ruleRow = ruleTable.rows[0].cloneNode(true), monitorRow = monitorTable.rows[0].cloneNode(true);
     function renderSettings(kind) {
         const isRule = kind === 'rules';
         const table = isRule ? ruleTable : monitorTable;
@@ -244,7 +170,7 @@
         }
         const idx = id('newRuleName').dataset.index;
         const record = {
-            ...rules[idx], entered:true, name: value('newRuleName'), type: value('newRuleType'), target: value('newRuleTarget'),
+            ...rules[idx], name: value('newRuleName'), type: value('newRuleType'), target: value('newRuleTarget'),
             condition: [value('newRuleOperator'), value('newRuleValue')].filter(Boolean).join(' '),
             level: value('newRuleLevel'), enabled: rules[idx]?.enabled ?? true
         };
@@ -332,7 +258,6 @@
         const idx = id('newTaskName').dataset.index;
         const original = idx === undefined ? null : monitors[idx];
         const record = Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]));
-        record.entered = true;
         record.freq ||= '实时';
         record.indicators = checks('taskIndicatorGroup');
         if (!record.indicators.length) { alert('请选择至少一项监控指标'); return; }
@@ -356,7 +281,7 @@
             if (!field.isConnected || id('modalOverlay').classList.contains('hidden')) {
                 cleanAttachments(pending.map(file => file.id)); return;
             }
-            const next = activeSettings('monitors');
+            const next = load('monitors', monitors).slice();
             if (original) {
                 const equal = item => JSON.stringify(item) === JSON.stringify(original);
                 const pos = next[idx] && equal(next[idx]) ? Number(idx) : next.findIndex(equal);
@@ -386,72 +311,49 @@
     renderSettings('monitors');
 
     const exits = load('exits', []);
-    const exitGrid = id('monitorExitList');
-    const stockDate = '2026-12-14';
-    // Unadjusted closes in fen, daily percent change and round lots from Sohu's dated historical record.
+    const exitGrid = document.querySelector('#page-monitoring button[onclick*="addExitTask"]').parentElement.nextElementSibling;
     const holdings = [
-        ['宁德时代', '300750.SZ', 20784, 0.73, 366643],
-        ['比亚迪', '002594.SZ', 7715, 5.17, 767590],
-        ['迈瑞医疗', '300760.SZ', 18502, -1.11, 57793],
-        ['贵州茅台', '600519.SH', 153980, -0.14, 27609],
-        ['中芯国际', '688981.SH', 12075, 1.18, 357775],
-        ['汇川技术', '300124.SZ', 5710, 3.63, 395716],
-        ['招商银行', '600036.SH', 4285, 0.80, 786286],
-        ['中国平安', '601318.SH', 5480, -0.33, 385160],
-        ['长江电力', '600900.SH', 3060, -0.13, 791042],
-        ['美的集团', '000333.SZ', 9381, 0.54, 225345],
-        ['立讯精密', '002475.SZ', 4542, 1.50, 707783],
-        ['紫金矿业', '601899.SH', 2500, 0.97, 1428818],
-        ['中国移动', '600941.SH', 10500, -0.33, 75474],
-        ['恒瑞医药', '600276.SH', 4890, 0.51, 398325],
-        ['隆基绿能', '601012.SH', 1082, 2.56, 985246],
-        ['三一重工', '600031.SH', 1869, 0.48, 423715],
-        ['万华化学', '600309.SH', 7041, 0.86, 185925],
-        ['中信证券', '600030.SH', 2544, 0.55, 555407],
-        ['海尔智家', '600690.SH', 2367, -0.80, 438385],
-        ['中国中车', '601766.SH', 685, 0.59, 1480954],
-        ['京东方A', '000725.SZ', 440, 1.38, 4718198],
-        ['中兴通讯', '000063.SZ', 2711, 0.41, 362197],
-        ['海康威视', '002415.SZ', 3530, 1.50, 415496],
-        ['宝钢股份', '600019.SH', 614, 0.99, 890695]
-    ].map(([name, symbol, cents, change, lots]) => ({name, symbol, cents, change, lots}));
-    const positionsKey = 'positions';
-    const scopeButtons = all('[data-stock-scope]');
-    let stockScope = 'all';
+        // 标的名称、证券代码、示例价（元/股）、涨跌幅（%）、成交量（万股）、预警状态。
+        ['宁德时代', '300750.SZ', 185.60, -5.23, 128.5, '异常放量下跌'],
+        ['比亚迪', '002594.SZ', 245.80, 2.15, 85.3],
+        ['迈瑞医疗', '300760.SZ', 298.50, -3.12, 42.1, '跌破均线'],
+        ['贵州茅台', '600519.SH', 1680.00, 0.85, 15.8],
+        ['中芯国际', '688981.SH', 52.35, 1.82, 68.4],
+        ['汇川技术', '300124.SZ', 62.45, 0.35, 28.6],
+        ['招商银行', '600036.SH', 36.82, 1.04, 2580.6],
+        ['中国平安', '601318.SH', 48.76, -1.33, 3145.2],
+        ['长江电力', '600900.SH', 26.48, 0.68, 4392.8],
+        ['美的集团', '000333.SZ', 66.18, 2.81, 1864.3, '放量上涨'],
+        ['立讯精密', '002475.SZ', 33.27, -1.54, 3752.1],
+        ['紫金矿业', '601899.SH', 17.62, 3.28, 9473.5, '放量上涨'],
+        ['中国移动', '600941.SH', 104.36, -0.46, 986.7],
+        ['恒瑞医药', '600276.SH', 42.58, 1.72, 2287.4],
+        ['隆基绿能', '601012.SH', 17.36, -3.45, 6835.9, '跌破均线'],
+        ['三一重工', '600031.SH', 16.84, 0.96, 4263.8],
+        ['万华化学', '600309.SH', 76.90, -1.18, 845.3],
+        ['中信证券', '600030.SH', 22.46, 2.37, 5190.6],
+        ['海尔智家', '600690.SH', 28.68, 0.00, 1551.2],
+        ['中国中车', '601766.SH', 6.82, 1.19, 7588.9],
+        ['京东方A', '000725.SZ', 4.18, -0.95, 12640.7],
+        ['中兴通讯', '000063.SZ', 29.34, 2.02, 1041.8],
+        ['海康威视', '002415.SZ', 31.26, -0.67, 2332.6],
+        ['宝钢股份', '600019.SH', 6.54, 1.08, 3846.9]
+    ].map(([name, symbol, price, change, volume, status = '正常']) => ({
+        name, symbol, cents: Math.round(price * 100), change, volume, status
+    }));
+    const positionsKey='positions';
+    const scopeButtons=all('[data-stock-scope]');
+    let stockScope='all';
     const stockTable = document.querySelector('#monitorHoldingsCard table');
     const priceFormat = new Intl.NumberFormat('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
     const stockColors = ['bg-blue-100 text-blue-700', 'bg-green-100 text-green-700', 'bg-purple-100 text-purple-700',
         'bg-orange-100 text-orange-700', 'bg-red-100 text-red-700', 'bg-cyan-100 text-cyan-700'];
-    function stockStatus(stock) {
-        const rules = exits.map(item => item.priceRule).filter(rule => rule?.symbol === stock.symbol);
-        if (!rules.length) return '未设提醒';
-        for (const rule of rules) {
-            const [state, label] = priceState(rule, observation(rule).cents);
-            if (state !== 'watch') return label;
-        }
-        return '监测中';
-    }
-    function stockDetail(stock, price, change, volume) {
-        const selected = load(positionsKey, []).includes(stock.symbol);
-        details(stock.name + ' · 行情详情', [
-            ['证券代码', stock.symbol], ['交易日', stockDate], ['收盘价', price + ' 元/股'],
-            ['涨跌幅', change], ['成交量', volume], ['预警状态', stockStatus(stock)]
-        ], '数据来源：搜狐证券历史日行情');
-        const panel = modal.firstElementChild;
-        const code = stock.symbol.split('.')[0];
-        const link = node('a', '查看当日行情原始记录 ↗', 'text-sm text-primary-600');
-        link.href = 'https://q.stock.sohu.com/hisHq?code=cn_' + code + '&start=20261214&end=20261214';
-        link.target = '_blank'; link.rel = 'noopener noreferrer';
-        const action = button(selected ? '从我的持仓移除' : '登记为我的持仓', () => {
-            const current = new Set(load(positionsKey, []));
-            if (selected) current.delete(stock.symbol);
-            else current.add(stock.symbol);
-            if (save(positionsKey, [...current])) { renderStocks(); closeModal(); }
-        });
-        const options = node('div', null, 'flex items-center gap-3 flex-wrap');
-        options.append(link, action);
-        panel.insertBefore(options, panel.lastElementChild);
-    }
+    const stockStatusColors = {
+        '正常': 'bg-success-100 text-success-700',
+        '异常放量下跌': 'bg-danger-100 text-danger-700',
+        '跌破均线': 'bg-warning-100 text-warning-700',
+        '放量上涨': 'bg-warning-100 text-warning-700'
+    };
     function holdingRow(stock, index) {
         const row = node('tr', null, 'table-row-hover');
         const label = node('div', null, 'flex items-center gap-2');
@@ -465,10 +367,9 @@
         const price = priceFormat.format(stock.cents / 100);
         const change = (stock.change > 0 ? '+' : '') + stock.change.toFixed(2) + '%';
         const changeColor = stock.change < 0 ? 'text-danger-600' : stock.change > 0 ? 'text-success-600' : 'text-secondary-500';
-        const volume = (stock.lots / 100).toLocaleString('zh-CN', {maximumFractionDigits:2}) + '万股';
+        const volume = stock.volume.toFixed(1) + '万股';
         const status = node('td', null, 'px-4 py-3 text-center');
-        const labelText = stockStatus(stock);
-        status.append(node('span', labelText, 'px-2 py-0.5 rounded-full text-xs ' + (labelText.startsWith('已触发') ? 'bg-warning-100 text-warning-700' : 'bg-secondary-100 text-secondary-600')));
+        status.append(node('span', stock.status, 'px-2 py-0.5 rounded-full text-xs ' + stockStatusColors[stock.status]));
         const action = node('td', null, 'px-4 py-3 text-center');
         const detail = node('button', null, 'text-primary-600 hover:text-primary-700 text-xs');
         detail.type = 'button';
@@ -476,7 +377,20 @@
         const eye = node('i', null, 'fas fa-eye mr-1');
         eye.setAttribute('aria-hidden', 'true');
         detail.append(eye, '查看');
-        detail.onclick = () => stockDetail(stock, price, change, volume);
+        detail.onclick = () => {
+            details(stock.name + ' · 持仓异动详情', [
+            ['证券代码', stock.symbol], ['最新价', price + ' 元/股'], ['涨跌幅', change],
+            ['成交量', volume], ['预警状态', stock.status]
+            ], '示例持仓行情快照');
+            const selected=load(positionsKey,[]).includes(stock.symbol);
+            const toggle=button(selected?'从我的持仓移除':'登记为我的持仓',()=>{
+                const current=new Set(load(positionsKey,[]));
+                if(selected) current.delete(stock.symbol); else current.add(stock.symbol);
+                if(save(positionsKey,[...current])) {renderStocks();closeModal();}
+            });
+            const panel=modal.firstElementChild;
+            panel.insertBefore(toggle,panel.lastElementChild);
+        };
         action.append(detail);
         row.append(first, node('td', price, 'px-4 py-3 text-right dark:text-white'),
             node('td', change, 'px-4 py-3 text-right font-medium ' + changeColor),
@@ -492,12 +406,18 @@
             const message = row.insertCell();
             message.colSpan = 6;
             message.className = 'px-4 py-3 text-sm text-secondary-500';
-            message.textContent = '尚未登记持仓。可在公开行情详情中登记持有的股票。';
+            message.textContent = '尚未登记持仓。可在股票详情中登记。';
         }
-        id('monitorStockCount').textContent = stockDate + ' 收盘 · ' + shown.length + ' 只';
+        id('monitorStockCount').textContent = shown.length + ' 只 · ' + (stockScope==='positions' ? '已登记 · 示例行情' : '示例持仓');
         scopeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.stockScope === stockScope)));
     }
     scopeButtons.forEach(button => button.onclick = () => { stockScope = button.dataset.stockScope; renderStocks(); });
+    renderStocks();
+    for (const card of exitGrid.children) {
+        const [name, condition] = all('p', card).map(el => el.textContent);
+        asClickable(card, () => details(name + ' · 退出提醒', [['提醒条件', condition], ['当前状态', card.querySelector('span').textContent]], '内置项目示例'));
+    }
+    const exitTemplate = exitGrid.firstElementChild.cloneNode(true);
     const priceCardUpdates = new Map();
     const quoteKey = symbol => storagePrefix + 'exit-quote:' + symbol;
     const money = cents => (cents / 100).toFixed(2);
@@ -514,7 +434,9 @@
                 return {cents:saved.cents, source:'手动更新 · ' + new Date(saved.time).toLocaleString('zh-CN')};
         } catch {}
         const holding = holdings.find(item => item.symbol === rule.symbol);
-        return holding ? {cents:holding.cents,source:'搜狐证券收盘价 · ' + stockDate} :
+        if (holding && rule.initialCents !== holding.cents)
+            return {cents:rule.initialCents,source:'创建任务时的观察价'};
+        return holding ? {cents:holding.cents,source:'内置持仓行情快照（示例）'} :
             {cents:rule.initialCents,source:'创建任务时填写的观察价'};
     }
     function triggerAt(rule, direction) {
@@ -555,7 +477,7 @@
             return null;
         };
         if (!symbol || (custom && !/^[A-Z0-9][A-Z0-9.-]{0,31}$/.test(symbol)))
-            return reject(code,'请选择股票，或填写有效的证券代码。');
+            return reject(code,'请选择持仓，或填写有效的证券代码。');
         if (!base) return reject(id('exitPriceBase'),'基准价须大于 0，最多保留两位小数。');
         const initialCents = holding ? holding.cents : asCents(id('exitInitialQuote'));
         if (!initialCents) return reject(id('exitInitialQuote'),'请填写大于 0 的当前观察价。');
@@ -576,7 +498,7 @@
         if (!type || type.dataset.ready) return;
         type.dataset.ready = 'true';
         const stock = id('exitStock'), unit = id('exitPriceUnit'), priceBox = id('exitPriceControls');
-        stock.add(new Option('请选择监测股票',''));
+        stock.add(new Option('请选择持仓股票',''));
         holdings.forEach(item => stock.add(new Option(item.name+' · '+item.symbol,item.symbol)));
         stock.add(new Option('自定义股票','custom'));
         const drafts = {};
@@ -585,7 +507,7 @@
             const price = type.value === '股价涨跌阈值';
             priceBox.hidden = !price;
             id('exitDateControls').hidden = price;
-            id('exitProjectName').placeholder = price ? '可选，默认使用股票名称或代码' : '填写实际项目名称';
+            id('exitProjectName').placeholder = price ? '可选，默认使用股票名称或代码' : '如：XX科技';
             if (!price) return;
             const custom = stock.value === 'custom';
             id('exitSymbolCustom').hidden = id('exitInitialQuoteField').hidden = !custom;
@@ -612,10 +534,9 @@
     }
     function refreshPriceCards(symbol) {
         for (const update of priceCardUpdates.get(symbol) || []) update();
-        renderStocks();
     }
     window.addEventListener('storage',event => {
-        if (!event.key || event.key === storagePrefix + positionsKey) renderStocks();
+        if (!event.key || event.key === storagePrefix+positionsKey) renderStocks();
         if (!event.key) {for(const symbol of priceCardUpdates.keys()) refreshPriceCards(symbol);}
         else if (event.key.startsWith(quoteKey(''))) refreshPriceCards(event.key.slice(quoteKey('').length));
     });
@@ -626,7 +547,7 @@
             ['监测股票',rule.symbol],['提醒条件',ruleConditions(rule).join(' 或 ')],['基准价',money(rule.base)+' 元/股'],
             ['当前观察价',money(latest.cents)+' 元/股（较基准 '+(change>0?'+':'')+change.toFixed(2)+'%）'],
             ['价格来源',latest.source],['当前状态',state[1]],['备注',item.note]
-        ],'按标注日期的收盘价或手动更新的观察价判断，提醒保存在当前浏览器。');
+        ],'根据持仓快照或手动更新的观察价判断，当前浏览器保存提醒。');
         const panel = modal.firstElementChild, form = node('form',null,'exit-price-observation');
         const label = node('label','新的观察价（元/股）');
         const input = node('input');
@@ -666,20 +587,18 @@
         update();exitGrid.prepend(card);
     }
     function appendExit(item) {
-        const empty = id('monitorExitEmpty');
-        if (empty) empty.hidden = true;
-        if (item.priceRule) { appendPriceExit(item); renderStocks(); return; }
-        const card = button('', () => details(item.name + ' · 退出提醒', [
+        if (item.priceRule) { appendPriceExit(item); return; }
+        const card = exitTemplate.cloneNode(true);
+        const [name, type] = all('p', card);
+        name.textContent = item.name;
+        type.textContent = item.type;
+        card.querySelector('span').textContent = item.date;
+        asClickable(card, () => details(item.name + ' · 退出提醒', [
             ['提醒类型', item.type], ['提醒日期', item.date], ['提前提醒', item.days + ' 天'], ['备注', item.note]
-        ], '录入的提醒保存在当前浏览器。'));
-        card.className = 'exit-price-card';
-        const summary = node('span');
-        summary.append(node('strong', item.name), node('span', item.type));
-        card.append(summary, node('span', item.date, 'exit-price-status'));
+        ], '本地演示提醒'));
         exitGrid.append(card);
     }
     exits.forEach(appendExit);
-    renderStocks();
     function saveExit() {
         const name=id('exitProjectName'), type=id('exitReminderType').value, note=id('exitReminderNote').value.trim();
         let item;
@@ -704,30 +623,39 @@
     }
 
     const ddTable = document.querySelector('#page-dueDiligence table tbody');
-    const ddTasks = load('diligence', []).filter(task => task && typeof task.name === 'string' && Array.isArray(task.dimensions));
+    const ddTasks = load('diligence', []);
     const ddCards = all('span', id('page-dueDiligence')).find(el => el.textContent.trim() === '尽调任务总数').parentElement.parentElement.parentElement;
     function refreshDdTotals() {
         const cards = ddCards.children;
-        cards[0].children[1].textContent = ddTasks.length;
-        cards[1].children[1].textContent = ddTasks.length;
-        cards[2].children[1].textContent = ddReports.length;
-        id('ddNoTasks').hidden = ddTasks.length > 0;
+        if (cards.length !== 4) return;
+        cards[0].children[1].textContent = 24 + ddTasks.length;
+        cards[0].children[2].textContent = '+6 本月新增' + (ddTasks.length ? ' · 本地登记 ' + ddTasks.length : '');
+        cards[1].children[1].textContent = 5 + ddTasks.length;
+        cards[3].children[2].textContent = '报告完成率 ' + Math.round(19 / (24 + ddTasks.length) * 100) + '%';
     }
-    function viewDdTask(task) {
-        details('尽调任务详情', [
-            ['企业名称',task.name],['尽调类型',task.type],['报告状态','已登记'],
-            ['关联业务',task.business],['尽调维度',task.dimensions.join('、')],['备注',task.note]
-        ], '本浏览器已登记任务，待补充企业资料。');
+    function viewDdTask(row, task) {
+        const fields = [
+            ['企业名称', row.cells[0].textContent], ['尽调类型', row.cells[2].textContent],
+            ['进度', row.cells[3].textContent], ['报告状态', row.cells[5].textContent]
+        ];
+        if (task) fields.push(['关联业务', task.business], ['尽调维度', task.dimensions.join('、')], ['备注', task.note]);
+        details('尽调任务详情', fields, task ? '本浏览器已登记任务，待补充企业资料。' : '内置任务示例');
+    }
+    for (const row of Array.from(ddTable.rows).slice(3)) {
+        const open = row.querySelector('button');
+        open.disabled = false;
+        open.textContent = '查看进度';
+        open.className = 'text-primary-600 hover:underline text-xs';
+        open.onclick = () => viewDdTask(row);
     }
     function appendDdTask(task) {
         const row = node('tr', null, 'table-row-hover');
-        const term = task.name.trim().toLowerCase();
-        const report = ddReports.find(r => [r.name,r.short,r.code,r.ticker,r.ticker.split('.')[0]].some(name => name.toLowerCase() === term));
-        for (const val of [task.name, report?.industry || '待补充', task.type, '待收集资料', '待评估', '已登记']) {
+        const report = ddReports.find(r => r.name === task.name || r.code.toLowerCase() === task.name.toLowerCase());
+        for (const val of [task.name, report?.industry || '待补充', task.type, '0%', '待评估', '已登记']) {
             row.append(node('td', val, 'px-4 py-3 text-sm dark:text-white'));
         }
         const action = node('td', null, 'px-4 py-3');
-        action.append(button('查看进度', () => viewDdTask(task)));
+        action.append(button('查看进度', () => viewDdTask(row, task)));
         row.append(action);
         ddTable.prepend(row);
     }
@@ -744,29 +672,32 @@
         refreshDdTotals();
         closeModal();
     };
-    function archiveCard(record, index) {
-        const card = node('article', null, 'p-3 border border-secondary-200 dark:border-secondary-700 rounded-lg space-y-2');
-        card.append(node('h4',record.name,'font-semibold dark:text-white'),
-            node('p',record.ticker + ' · ' + record.industry,'text-xs text-secondary-500'),
-            node('p','2025年年度报告 · 披露于 ' + record.disclosed,'text-xs text-secondary-500'),
-            button('查看尽调报告', () => showDdReport(index)));
-        return card;
-    }
-    id('ddPublicArchives').append(...ddReports.map(archiveCard));
     const ddResult = id('ddSearchResult');
+    const firstCompanyCard = Array.from(ddResult.children).map(el => el.cloneNode(true));
     window.searchEnterprise = function () {
         const input = id('ddSearchInput');
         ddResult.replaceChildren();
-        if (!must(input, '请输入企业名称、证券代码或统一社会信用代码')) { ddResult.classList.add('hidden'); return; }
+        if (!must(input, '请输入企业名称或统一社会信用代码')) { ddResult.classList.add('hidden'); return; }
         const term = value('ddSearchInput').toLowerCase();
-        const matches = ddReports.map((record,index) => ({record,index})).filter(({record}) =>
-            [record.name,record.short,record.code,record.ticker].some(text => text.toLowerCase().includes(term)));
+        const matches = ddReports.map((record, index) => ({record, index})).filter(({record}) =>
+            record.name.toLowerCase().includes(term) || record.code.toLowerCase().includes(term));
         ddResult.classList.remove('hidden');
         if (!matches.length) {
-            ddResult.append(node('p', '已归档企业中暂无匹配报告。', 'text-sm dark:text-white'));
+            ddResult.append(node('p', '样例企业库中没有匹配的报告。', 'text-sm dark:text-white'));
             ddResult.append(button('新建尽调任务', () => { showModal('addDdTask'); id('ddTaskName').value = input.value.trim(); }));
         }
-        for (const {record,index} of matches) ddResult.append(archiveCard(record,index));
+        for (const {record, index} of matches) {
+            if (index === 0) {
+                ddResult.append(...firstCompanyCard.map(el => el.cloneNode(true)));
+                continue;
+            }
+            const group = node('div', null, 'py-3 space-y-2');
+            group.append(node('h4', record.name + ' · ' + record.overview.status, 'font-semibold dark:text-white'),
+                node('p', [record.code, record.industry, record.risk].join(' · '), 'text-sm text-secondary-500'),
+                node('p', '注册资本 ' + record.overview.capital + ' · 参保人数 ' + record.overview.staff, 'text-sm dark:text-white'),
+                button('查看尽调报告', () => showDdReport(index)));
+            ddResult.append(group);
+        }
     };
 
     function printableReport(body) {
@@ -780,7 +711,7 @@
         const css = output.createElement('style');
         css.textContent = '@page { margin:16mm } body{font:12px/1.6 system-ui,sans-serif;color:#172338} h2{font-size:22px} h3,h4{margin:1em 0 .2em} p{margin:.25em 0} table{width:100%;border-collapse:collapse} td{padding:5px;border-bottom:1px solid #ccc} button,i{display:none} tr{break-inside:avoid}';
         output.head.append(css);
-        output.body.append(node('p', '投研风控平台 · 报告导出'), body.cloneNode(true));
+        output.body.append(node('p', '投研风控平台 · 报告'), body.cloneNode(true));
         for (const action of all('button', output)) {
             if (action.dataset.handled !== undefined) action.replaceWith(node('p', '处理状态：' + (action.dataset.handled === 'yes' ? '已处理' : '待处理')));
             else action.remove();
@@ -790,20 +721,66 @@
         frame.contentWindow.print();
     }
     const handled = new Set(load('annotations', []));
+    const originalSampleReport = window.showAnnotationReport;
+    let activeFile = null;
+    window.showAnnotationReport = index => {
+        activeFile = fileReports[index];
+        if (activeFile && Array.isArray(activeFile.checks)) return showUploadedReport(index);
+        return originalSampleReport(index);
+    };
+    function showUploadedReport(index) {
+        const file = fileReports[index];
+        if (!file) return backToCompliance();
+        const root = document.getElementById('annotationReportBody');
+        const make = (tag, text, cls) => {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            if (cls) el.className = cls;
+            return el;
+        };
+        const back = make('button', '返回合规核查', 'px-3 py-2 border rounded-lg text-sm');
+        back.onclick = () => window.backToCompliance();
+        const title = make('h2', '文件校验报告：《' + file.name + '》', 'text-xl font-bold my-3 dark:text-white');
+        const print = make('button', '导出报告', 'px-4 py-2 bg-primary-600 text-white rounded-lg mt-3');
+        root.replaceChildren(back, title, make('p', [file.category, file.department, file.when].filter(Boolean).join(' · '), 'text-sm text-secondary-500'), print);
+        const body = make('section', '', 'bg-white dark:bg-secondary-800 rounded-xl border p-5 mt-4 space-y-3');
+        body.append(make('h3','校验记录','font-semibold'), make('p','检查范围：' + file.checks.join('、')),
+            make('p', file.summary || '已登记文件名称与大小，正文待复核。'));
+        (file.annotations || []).forEach((a,i) => {
+            const card = make('article','','border rounded-lg p-3 space-y-2');
+            card.append(make('h4', (i+1) + '. ' + a.title, 'font-semibold'),
+                make('p', a.loc, 'text-xs text-secondary-500'), make('blockquote', a.quote),
+                make('p',a.note,'text-sm text-secondary-500'));
+            if (a.url && /^https:\/\//.test(a.url)) {
+                const link = make('a','查看制度原文','text-sm text-primary-600');
+                link.href = a.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link);
+            }
+            card.append(make('button','标记已处理','px-3 py-1 border rounded text-sm')); body.append(card);
+        });
+        root.append(body);
+        document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+        document.getElementById('page-annotationReport').classList.remove('hidden');
+        document.getElementById('pageTitle').textContent = '文件校验报告';
+    }
     function wireReport(root) {
         const title = root.querySelector('h2');
         if (!title) return;
-        const report = fileReports.find(r => title.textContent.includes('《' + r.name + '》'));
+        const report = root.id === 'annotationReportBody' ? activeFile : null;
         const exportBtn = all('button', root).find(el => el.textContent.trim() === '导出报告');
         if (exportBtn) {
             exportBtn.onclick = () => printableReport(root);
             exportBtn.title = '打印报告或保存为 PDF';
+            const caption = title.nextElementSibling;
+            if (caption && !report?.checks && !caption.dataset.demo) {
+                caption.prepend('演示样例 · ');
+                caption.dataset.demo = 'true';
+            }
 
         }
         if (!report) return;
         const actionButtons = all('button', root).filter(el => el.textContent.trim() === '标记已处理');
         actionButtons.forEach((el, index) => {
-            const key = (report.id || report.name + ':' + report.when) + ':' + index;
+            const key = (Array.isArray(report.checks) ? report.id || report.name + ':' + report.when : report.name) + ':' + index;
             function update() {
                 const isDone = handled.has(key);
                 el.dataset.handled = isDone ? 'yes' : 'no';
@@ -826,24 +803,36 @@
     }
 
     const fileList = document.querySelector('#page-compliance .divide-y');
+    const checkCards = Array.from(fileList.children);
+    const samples = fileReports.slice();
     const submissions = load('compliance-files', []).filter(item => item?.name && Array.isArray(item.checks));
+    const latestChecks = load('sample-checks', []);
     const now = () => new Date().toLocaleString('zh-CN', {hour12:false});
     const fileCount = fileList.previousElementSibling.querySelector('span');
-    const emptyFiles = node('p', '暂无上传校验记录。可通过右上方“合规稽查”选择实际文件。', 'p-5 text-sm text-secondary-500');
-    fileList.append(emptyFiles);
     function updateFileCount() {
-        const pending = fileReports.reduce((total, file) => total + (file.annotations || []).filter((_, i) =>
-            !handled.has((file.id || file.name + ':' + file.when) + ':' + i)).length, 0);
-        fileCount.textContent = '共 ' + fileReports.length + ' 个文件';
-        id('complianceUploadCount').textContent = fileReports.length;
-        id('complianceOpenCount').textContent = pending;
-        emptyFiles.hidden = fileReports.length > 0;
+        const sampleCount = samples.reduce((n,r) => n + r.annotations.length,0);
+        fileCount.textContent = '共 ' + fileReports.length + ' 个文件 · ' + sampleCount + ' 处示例批注' +
+            (submissions.length ? ' · 本机上传 ' + submissions.length + ' 份' : '');
+    }
+    for (const [index, card] of checkCards.entries()) {
+        const descriptor = card.querySelector('h4 + p');
+        if (!samples[index] || !descriptor) continue;
+        const refresh = () => {
+            if (latestChecks[index]) descriptor.textContent = '示例复核 · ' + latestChecks[index] + ' · 原有批注 ' + fileReports[index].annotations.length + ' 处';
+        };
+        refresh();
+        card.querySelectorAll('button')[1].onclick = () => {
+            latestChecks[index] = now();
+            save('sample-checks', latestChecks);
+            refresh();
+            showAnnotationReport(index);
+        };
     }
     function appendSubmission(item) {
         const index = fileReports.push(item) - 1;
         const card = node('div', null, 'p-5 space-y-2');
         card.append(node('h4', item.name, 'font-medium dark:text-white'),
-            node('p', item.category + ' · ' + item.department + ' · ' + item.when, 'text-sm text-secondary-500'),
+            node('p', '本机上传 · ' + item.category + ' · ' + item.department + ' · ' + item.when, 'text-sm text-secondary-500'),
             button('查看校验报告', () => window.showAnnotationReport(index)));
         fileList.prepend(card);
     }
@@ -867,12 +856,25 @@
         picker.id = 'workflowComplianceFile';
         picker.hidden = true;
         box.after(picker);
+        if (!id('complianceFileLibrary')) {
+            const label=node('label','归入制度知识库','block mt-3 text-xs text-secondary-500');
+            const library=node('select',null,'block mt-1 w-full px-3 py-2 border rounded-lg dark:bg-secondary-700 dark:text-white text-sm');
+            library.id='complianceFileLibrary';
+            for (const [title,key] of [['仅校验此文件',''],['母公司内部制度','parent'],['子公司制度','subsidiary']]) library.add(new Option(title,key));
+            label.append(library);
+            id('complianceDocCategory').closest('.grid').after(label);
+        }
+        function updateTypes() {
+            picker.accept = allowedFiles();
+            hint.textContent = '支持 ' + picker.accept.split(',').map(ext=>ext.slice(1).toUpperCase()).join('、') + ' · 单个文件最多 15 MB';
+        }
+        updateTypes();
         asClickable(box, () => picker.click());
         picker.onchange = () => {
             instruction.textContent = picker.files[0]?.name || '点击或拖拽文件至此处上传';
         };
         enableDrop(box, files => { picker.files = files; picker.onchange(); });
-        id('complianceDocCategory').addEventListener('change', () => { picker.accept = allowedFiles(); });
+        id('complianceDocCategory').addEventListener('change', updateTypes);
     }
     function reviewText(blocks, checks) {
         const annotations = [], numbered = new Map();
