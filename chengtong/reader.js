@@ -10,19 +10,25 @@
             ['进度与里程碑', '进度 里程碑 月 季度 周 截止 工期 交付日期'], ['预算与资源', '预算 万元 资源 人员 人月 配置 成本'],
             ['责任与验收', '负责 责任 验收 指标 通过率 达标 牵头'], ['依赖与风险', '依赖 风险 延期 前置 预案 应对 约束']
         ], sample: '示例材料｜园区能耗监测试点计划书\n目标：首期覆盖园区 3 栋办公楼，交付分项能耗看板。\n实施分为设备盘点、采集联调和试运行三个阶段。\n里程碑：3 月完成设备清单，5 月完成试运行。\n项目预算为 80 万元，配置实施工程师 2 人。\n验收由运营部牵头，连续 14 天数据完整率达到 98% 后签收。\n风险：旧表计协议不一致，需提前确认转换设备。' },
-        industry: { name: '行业分析', icon: 'chart-line', dims: [
-            ['行业与产业链', '行业定义 产业链 上游 中游 下游 细分 环节 供应链'], ['市场规模与增速', '规模 增速 增长率 复合增长 渗透率 市场容量 CAGR'],
-            ['竞争格局', '竞争 格局 市占率 份额 头部 厂商 集中度 龙头'], ['供需与驱动', '需求 供给 供需 产能 驱动 价格 政策 订单'],
-            ['趋势与机会', '趋势 机会 替代 未来 展望 新兴 国产化'], ['风险与假设', '风险 假设 口径 不确定 瓶颈 波动 样本 限制']
-        ], sample: '示例材料｜工业传感器细分行业观察\n产业链上游为敏感元件制造，下游主要为自动化设备厂商。\n本材料样本企业的销售增速为 12%，统计口径限于受访企业。\n竞争格局较分散，头部厂商在精度与寿命上具有优势。\n产线改造带动存量设备替换需求，交付周期影响采购节奏。\n国产化替代为本地售后服务商带来机会。\n风险包括原材料价格波动与样本覆盖不完整。' }
+        rdReport: { name: '研发研报', icon: 'flask', dims: [
+            ['研发目标与问题', '研发目标 研究目标 研究问题 技术难点 技术瓶颈 研究动机 待解决 设计目标'],
+            ['技术路线与创新', '技术路线 技术方案 工作原理 核心机制 关键技术 算法架构 改进方法 创新点'],
+            ['实验设计与样本', '实验设计 实验方案 试验设计 实验条件 测试环境 样本量 数据集 样本来源 测试集 验证集'],
+            ['结果与性能指标', '实验结果 测试结果 实测 检出率 召回率 准确率 误差 延迟 吞吐量 功耗 达标率'],
+            ['基线对照与改进', '基线 基准方法 对照组 对照实验 同条件 比现有方案 相较 对比实验 消融实验 提升幅度'],
+            ['局限与后续验证', '局限 局限性 尚未验证 失效条件 适用边界 后续验证 下一步 复测 泛化 失败样例']
+        ], sample: '示例材料｜工业表面缺陷检测原型研发研报\n研发目标是识别低对比度划痕，解决反光金属表面的弱纹理漏检问题。\n技术路线采用双曝光成像与特征融合，创新点是按反光强度动态调节两路特征权重。\n实验设计覆盖两条产线、三种照明条件；独立测试集包含 1,200 张图像，按批次与训练数据隔离。\n实验结果显示，划痕检出率为 94.6%，单件判定延迟为 38 毫秒。\n同批次基线方案的检出率为 90.1%，新方案提高 4.5 个百分点；关闭动态权重后的消融实验记录为 92.3%。\n当前局限是未覆盖油膜污染和高速振动工况；下一步将在第三条产线连续复测四周。' }
     };
     const el = id => document.getElementById(id);
     const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const maxChars = 400000;
     const key = 'ct-invest.reader.v1';
+    // Previously generated industry reports keep their original type in the results viewer.
+    const resultTypeName = type => type === 'industry' ? '行业分析（历史结果）' :
+        (Object.hasOwn(profiles, type) ? profiles[type].name : '');
     const reader = el('page-reader');
     let mode = 'bp', imported = null, result = null;
-    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && profiles[saved.mode] && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
+    try { const saved = JSON.parse(sessionStorage.getItem(key)); if (saved && resultTypeName(saved.mode) && Array.isArray(saved.blocks) && Array.isArray(saved.groups)) result = saved; } catch {}
     const chip = (k,p) => '<button type="button" data-mode="'+k+'" aria-pressed="false"><i class="fas fa-'+p.icon+'"></i>'+p.name+'</button>';
     reader.innerHTML = '<section class="rd-wrap research-workbench bg-white dark:bg-secondary-800 rounded-xl border border-secondary-100 dark:border-secondary-700 overflow-hidden mb-6"><header class="research-workbench-head px-5 py-4 border-b border-secondary-100 dark:border-secondary-700"><h2 class="research-workbench-title font-semibold dark:text-white">AI 伴读</h2><p class="research-workbench-description text-xs text-secondary-500 mt-1">按材料类型提取关键事实，逐条回到原文核对。</p></header><div class="p-5"><div class="rd-types" aria-label="材料类型">'+Object.entries(profiles).map(([k,p])=>chip(k,p)).join('')+'</div><div class="rd-layout"><section class="rd-card"><div class="rd-between"><h3>导入材料</h3><button type="button" class="rd-link" id="rdExample">使用示例</button></div><label class="rd-upload"><i class="fas fa-file-arrow-up"></i><span><b>选择本地文件</b><small>PDF、Word、PowerPoint、TXT 或 Markdown · 最大 15 MB</small></span><input type="file" id="rdFile" accept=".pdf,.docx,.pptx,.txt,.md"></label><label class="rd-caption" for="rdText">材料正文</label><textarea id="rdText" maxlength="400000" placeholder="也可将材料正文粘贴到这里…"></textarea><div class="rd-between rd-foot"><span id="rdCount">0 字</span><button id="rdRun" class="rd-primary"><i class="fas fa-list-check"></i> 提取要点</button></div><p id="rdStatus" role="status"></p></section><aside class="rd-card rd-guide"><div class="rd-between"><h3>提取维度</h3><button type="button" class="rd-link" id="rdEditDims" aria-haspopup="dialog"><i class="fas fa-sliders" aria-hidden="true"></i> 编辑维度</button></div><ul id="rdDims"></ul><p><i class="fas fa-laptop"></i> 在本浏览器按中文维度词、标题上下文和句间相似度排序，每个维度最多保留 3 条原文。可读取 PDF 文字层、Office 正文和纯文本；扫描页需先做 OCR。</p></aside></div></div></section>';
     const setStatus = msg => { el('rdStatus').textContent = msg; };
@@ -161,12 +167,12 @@
         '预算与资源': '经费 报价 拨款 工程师 编制 费用 人力 投入',
         '责任与验收': '签收 移交 评审 签字 检测标准 完整率 达到标准',
         '依赖与风险': '前提 兼容性 未到位 待审批 可能影响 阻塞 如期',
-        '行业与产业链': '原材料供应 终端应用 价值链 经销商 制造环节',
-        '市场规模与增速': '同比 环比 销售额 市场总量 年均增长 年复合 同期增长',
-        '竞争格局': '头部企业 排名 前五家 前三家 前三名 领先者 替代厂商 CR3 CR5 CR10',
-        '供需与驱动': '供不应求 库存 开工率 产量 扩产 采购 交付周期',
-        '趋势与机会': '有望 新增长点 放量 渗透加快 国产替代 增量市场',
-        '风险与假设': '敏感性 情景 样本范围 尚待 不足以 不代表 下行 不及预期'
+        '研发目标与问题': '拟解决 设计要求 研发任务 攻关 现有方法难以 应用痛点 研究目的',
+        '技术路线与创新': '原型设计 模型结构 系统架构 工艺流程 自研 传感融合 优化算法 关键改进',
+        '实验设计与样本': '试验台 采样 测试工况 实验设置 重复试验 测试协议 训练集 盲测 重复次数',
+        '结果与性能指标': '实验证明 测试显示 性能表现 精确率 良率 稳定性 定位精度 毫秒 能耗 峰值速度 测量结果',
+        '基线对照与改进': '原方案 传统方法 相比 基准模型 对标方案 参照组 百分点 消融 基准测试',
+        '局限与后续验证': '未覆盖 尚待验证 外部验证 样本偏差 技术风险 适用范围 后续工作 待改进 外推 复现'
     };
     const configKey = 'ct-invest.reader.dimensions.v1.';
     const activeDimensions = new Map();
@@ -481,7 +487,7 @@
     window.renderReaderResult = function() {
         if(!result) return false;
         const matches=result.groups.filter(g=>g.items.length);
-        detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+profiles[result.mode].name+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
+        detail.innerHTML='<section class="rd-wrap"><button class="rd-link" data-return><i class="fas fa-arrow-left"></i> 返回伴读</button><header class="rd-head rd-result-head"><div><p>'+resultTypeName(result.mode)+' · 伴读结果</p><h2>'+esc(result.title)+'</h2><p>共 '+result.blocks.length+' 段原文，'+matches.length+' / '+result.groups.length+' 个维度找到相关内容。引文保留原文措辞与数字，点击来源可核对上下文。</p></div><button class="rd-secondary" data-export><i class="fas fa-download"></i> 导出要点</button></header><div class="rd-result-layout"><div class="rd-groups">'+result.groups.map(g=>'<article class="rd-card"><h3>'+esc(g.label)+'</h3>'+(g.items.length?g.items.map(s=>'<div class="rd-extract"><p>'+esc(s.text)+'</p>'+(s.basis?'<small>'+esc(s.basis)+'</small> ':'')+'<button class="rd-link" data-source="'+s.pos+'"><i class="fas fa-quote-left"></i> '+esc(result.blocks[s.pos].loc)+'</button></div>').join(''):'<p class="rd-missing">原文未检出相关表述</p>')+'</article>').join('')+'</div><aside class="rd-card rd-source"><h3>原文对照</h3><div id="rdSourceBody" tabindex="-1">'+result.blocks.map((b,i)=>'<p id="rd-source-'+i+'"><small>'+esc(b.loc)+'</small>'+esc(b.text)+'</p>').join('')+'</div></aside></div></section>';
         return true;
     };
     detail.onclick = e => {
@@ -492,11 +498,17 @@
             const target=el('rd-source-'+b.dataset.source);target.classList.add('rd-highlight');target.scrollIntoView({block:'nearest'});el('rdSourceBody').focus({preventScroll:true});
         }
         if(b.hasAttribute('data-export')) {
-            const text=[result.title,profiles[result.mode].name,...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
+            const text=[result.title,resultTypeName(result.mode),...result.groups.map(g=>'\n'+g.label+'\n'+(g.items.map(s=>'• '+s.text+' ['+result.blocks[s.pos].loc+']'+(s.basis?'（'+s.basis+'）':'')).join('\n')||'原文未检出相关表述'))].join('\n');
             const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
             a.href=url;a.download='伴读要点-'+result.title.replace(/[\\/:*?"<>|]/g,'').slice(0,40)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
         }
     };
-    if (result) {mode=result.mode;imported={title:result.title,blocks:result.blocks};el('rdText').value=result.blocks.map(b=>b.text).join('\n');}
+    if (result?.mode === 'industry') {
+        mode = 'rdReport';
+    } else if (result) {
+        mode = result.mode;
+        imported = {title:result.title,blocks:result.blocks};
+        el('rdText').value = result.blocks.map(block => block.text).join('\n');
+    }
     setMode(mode);
 })();
