@@ -1201,11 +1201,7 @@
         archiveLabel.textContent = '已移出（'+removed+'）';
         drawArchive();
         updateFileCount();
-        for (const link of all('#complianceChat a[href^="#/compliance/"]')) {
-            const i = Number(link.hash.split('/').pop());
-            const passage = link.closest('.dg-chat-passage');
-            if (passage) passage.hidden = !fileReports[i];
-        }
+        id('complianceChat')?.dispatchEvent(new Event('compliance-files-changed'));
         if (activeFile?.checks && !submissions.some(item=>!item.archived && item.id===activeFile.id)) {
             activeFile = null;
             id('annotationReportBody').replaceChildren();

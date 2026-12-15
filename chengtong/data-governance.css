@@ -40,8 +40,8 @@ a.dg-cite{text-decoration:underline;text-underline-offset:2px}
 #complianceChat{min-height:0;overflow-wrap:anywhere;overscroll-behavior:contain}
 .dg-chat-intro,.dg-chat-a{background:#f3f7fa;color:#263c50;padding:12px;border-radius:10px;font-size:14px;line-height:1.65}
 .dg-chat-q{width:fit-content;max-width:92%;margin-left:auto;padding:8px 12px;border-radius:10px;background:#e2eff9;color:#18466b;font-size:14px}
-.dg-chat-passage{display:grid;gap:5px}
-.dg-chat-passage+.dg-chat-passage{border-top:1px solid #cbd5df;margin-top:10px;padding-top:10px}
+.dg-chat-passage:not([hidden]){display:grid;gap:5px}
+.dg-chat-passage:not([hidden])~.dg-chat-passage{border-top:1px solid #cbd5df;margin-top:10px;padding-top:10px}
 .dg-chat-passage strong,.dg-chat-scope{font-size:12px;color:#546a7d}
 #complianceQuickQuestions .dg-button{color:#345675;font-size:12px;font-weight:500;background:#f1f5f9;border:1px solid #dce4ed;padding:4px 8px}
 #complianceQuickQuestions .dg-button:hover{background:#e2edf8}

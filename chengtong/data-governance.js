@@ -302,6 +302,21 @@
     const sessions = new Map();
     let activeLibrary;
     for (const collection of collections) library.add(new Option(collection.name, collection.id));
+    function syncCitations() {
+      if (typeof fileReports === 'undefined') return;
+      for (const reply of chat.querySelectorAll('.dg-chat-a')) {
+        const links = reply.querySelectorAll('a[href^="#/compliance/"]');
+        if (!links.length) continue;
+        for (const link of links) {
+          const index = Number(link.hash.split('/').pop());
+          link.closest('.dg-chat-passage').hidden = !fileReports[index];
+        }
+        const note = reply.querySelector('.dg-removed-source');
+        if (reply.querySelector('.dg-chat-passage:not([hidden])')) note?.remove();
+        else if (!note) reply.append(node('p', '引用的文件已移出列表，可在「已移出」中恢复。', 'dg-removed-source'));
+      }
+    }
+    chat.addEventListener('compliance-files-changed', syncCitations);
     function switchLibrary() {
       if (activeLibrary) sessions.set(activeLibrary, { messages: [...chat.children], draft: input.value });
       activeLibrary = library.value;
@@ -312,6 +327,7 @@
         ? '可以询问关联董事表决、私募基金推介或内部投资集中度。'
         : '可以直接输入问题，或使用下方与本库相关的提问。';
       chat.replaceChildren(...(previous?.messages || [node('p', '已选择' + scope + '。' + hint, 'dg-chat-intro')]));
+      if (previous) syncCitations();
       input.value = previous?.draft || '';
       shortcuts.replaceChildren();
       for (const c of selected) {
