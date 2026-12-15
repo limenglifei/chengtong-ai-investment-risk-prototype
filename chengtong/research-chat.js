@@ -8,7 +8,7 @@
         '<div class="rc-panel"><header class="rc-header"><span class="rc-header-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span><h3>投研知识库</h3></header>',
         '<div class="rc-stage" id="rcStage"><div class="rc-empty" id="rcEmpty">',
         '<div class="rc-illustration" aria-hidden="true"><span class="rc-paper"></span><span class="rc-envelope"></span><span class="rc-bubble"><i></i></span></div>',
-        '<p>快来尝试对知识库进行提问～</p></div><div class="rc-log" id="rcLog" role="log" aria-label="知识库问答记录" aria-live="polite" hidden></div></div>',
+        '<p>你可以这样问</p><div id="rcExamples" role="group" aria-label="示例问题"></div></div><div class="rc-log" id="rcLog" role="log" aria-label="知识库问答记录" aria-live="polite" hidden></div></div>',
         '<form class="rc-composer"><label class="rc-library"><i class="fas fa-filter" aria-hidden="true"></i>',
         '<select id="rcLibrary" aria-label="问答知识库"></select><i class="fas fa-chevron-down" aria-hidden="true"></i></label>',
         '<div class="rc-input-box"><textarea id="rcQuestion" rows="2" maxlength="2000" aria-label="向投研知识库提问" placeholder="向知识库提问…"></textarea>',
@@ -24,6 +24,17 @@
     const send = get('rcSend');
     const log = get('rcLog');
     const stage = get('rcStage');
+    const marginQuestion = '2025 年宁德时代与德赛西威的归母净利率相差多少？';
+    const dupontQuestion = '如何用杜邦分析拆解 ROE？';
+    const complianceQuestion = '私募基金推介时能承诺最低收益吗？';
+    const examples = {
+        all: [marginQuestion, dupontQuestion, complianceQuestion],
+        finance: [marginQuestion, dupontQuestion, '净利润增长但经营现金流回落，应核查什么？'],
+        industry: ['动力电池行业要跟踪哪些指标？','宏观指标的预期差如何衡量？','离岸与在岸人民币汇率价差怎么计算？'],
+        policy: [complianceQuestion,'关联董事回避表决有哪些要求？','IPO 分析需要核对哪些材料？'],
+        risk: ['投后管理报告应复核哪些事项？','项目退出提醒需要核对哪些信息？','股权穿透时如何计算间接持股比例？'],
+        internal: ['项目台账可以关联哪些资料来源？','如何核对 OA 归档文件的正文摘录？','当前知识库有哪些资料？']
+    };
     const conversations = new Map();
     let following = true;
     let libraryId;
@@ -37,6 +48,35 @@
     function currentThread() {
         if (!conversations.has(libraryId)) conversations.set(libraryId, { turns: [], draft: '', pending: null });
         return conversations.get(libraryId);
+    }
+    function renderExamples() {
+        const prompts = examples[libraryId] || examples.all;
+        get('rcExamples').replaceChildren(...prompts.map(text => {
+            const button = node('button',text,'rc-example');
+            button.type = 'button';
+            button.title = '填入问题，可编辑后发送';
+            button.setAttribute('aria-controls',question.id);
+            button.addEventListener('click',() => {
+                question.value = text;
+                question.dispatchEvent(new Event('input',{bubbles:true}));
+                question.focus();
+                question.setSelectionRange(text.length,text.length);
+            });
+            return button;
+        }));
+    }
+    // Use the same consolidated figures as the peer comparison, computing the spread before rounding.
+    function marginSources(text,id) {
+        if (!['all','finance'].includes(id) || text !== marginQuestion) return null;
+        const companies = window.peerAnnual;
+        if (!Array.isArray(companies) || companies.length !== 2) return null;
+        const margins = companies.map(co => co.years[2025].profit/co.years[2025].revenue*100);
+        const spread = Math.abs(margins[0]-margins[1]).toFixed(2);
+        return companies.map((co,i) => ({
+            id:'margin-2025-'+co.code, kind:'local', libraryName:'公司与财务', url:co.url,
+            title:co.name+' 2025 年年度报告', source:'主要会计数据和财务指标 · 归母净利润 ÷ 营业收入',
+            excerpt:'2025 年'+co.name+'的归母净利率为 '+margins[i].toFixed(2)+'%'+(i?'，两家公司相差 '+spread+' 个百分点':'')+'。'
+        }));
     }
     function updateLibraryOptions() {
         const libraries = knowledge.libraries();
@@ -55,6 +95,7 @@
             if (libraryId !== undefined) currentThread().draft = question.value;
             libraryId = next;
             question.value = currentThread().draft;
+            renderExamples();
             renderThread();
         }
     }
@@ -225,7 +266,7 @@
         log.replaceChildren(...thread.turns.map(turnBody));
         updateInsertButtons();
         updateSend();
-        stage.scrollTop = stage.scrollHeight;
+        stage.scrollTop = populated ? stage.scrollHeight : 0;
     }
     function updateSend() {
         const pending = currentThread().pending;
@@ -252,7 +293,7 @@
         question.focus({preventScroll:true});
         let local = [], web = [];
         try {
-            local = knowledge.local(localQuery,{libraryId:id,limit:5}) || [];
+            local = marginSources(localQuery,id) || knowledge.local(localQuery,{libraryId:id,limit:5}) || [];
             if (useWeb) {
                 const lookup = await knowledge.online(text,{signal:controller.signal,limit:3});
                 if (!controller.signal.aborted) {

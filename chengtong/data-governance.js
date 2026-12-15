@@ -351,7 +351,7 @@
         });
         const matches = [];
         for (const [idx, file] of fileReports.entries()) {
-          if (!eligible.some(c => c.id === file.library)) continue;
+          if (!file || !eligible.some(c => c.id === file.library)) continue;
           for (const part of file.passages || []) {
             const score = keys.filter(w => part.text.includes(w)).length;
             if (score) matches.push({score, part, file, idx});

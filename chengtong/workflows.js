@@ -1126,10 +1126,18 @@
     const latestChecks = load('sample-checks', []);
     const now = () => new Date().toLocaleString('zh-CN', {hour12:false});
     const fileCount = fileList.previousElementSibling.querySelector('span');
+    const archive = node('details',null,'border-t p-4 text-sm dark:text-white');
+    archive.id = 'localReviewArchive';
+    const archiveLabel = node('summary',null,'cursor-pointer text-secondary-500');
+    const archiveList = node('div',null,'space-y-3 mt-3');
+    archiveList.id = 'localReviewArchiveList';
+    archive.append(archiveLabel,archiveList);
+    fileList.after(archive);
     function updateFileCount() {
         const sampleCount = samples.reduce((n,r) => n + r.annotations.length,0);
-        fileCount.textContent = '共 ' + fileReports.length + ' 个文件 · ' + sampleCount + ' 处示例批注' +
-            (submissions.length ? ' · 本机上传 ' + submissions.length + ' 份' : '');
+        const active = submissions.filter(item=>!item.archived).length;
+        fileCount.textContent = '共 ' + (samples.length + active) + ' 个文件 · ' + sampleCount + ' 处示例批注' +
+            (active ? ' · 本机上传 ' + active + ' 份' : '');
     }
     for (const [index, card] of checkCards.entries()) {
         const descriptor = card.querySelector('h4 + p');
@@ -1145,16 +1153,69 @@
             showAnnotationReport(index);
         };
     }
-    function appendSubmission(item) {
-        const index = fileReports.push(item) - 1;
-        const card = node('div', null, 'p-5 space-y-2');
+    function changeArchive(item, archived) {
+        const next = load('compliance-files', []);
+        const record = next.find(row=>item.id ? row?.id === item.id :
+            row?.name === item.name && row.when === item.when && row.bytes === item.bytes);
+        if (!record) { alert('该记录已更新，请刷新页面后重试。'); return; }
+        record.archived = archived;
+        if (save('compliance-files',next)) renderSubmissions(next);
+    }
+    function appendSubmission(item,index) {
+        const card = node('div', null, 'local-review-entry p-5 space-y-2');
+        const move = button('移出列表', () => changeArchive(item,true));
+        move.title = '移出后不再参与制度问答，可在列表下方恢复。电脑上的原件不受影响。';
+        const controls = node('div',null,'flex flex-wrap gap-2');
+        controls.append(button('查看校验报告', () => window.showAnnotationReport(index)),move);
         card.append(node('h4', item.name, 'font-medium dark:text-white'),
             node('p', '本机上传 · ' + item.category + ' · ' + item.department + ' · ' + item.when, 'text-sm text-secondary-500'),
-            button('查看校验报告', () => window.showAnnotationReport(index)));
+            controls);
         fileList.prepend(card);
     }
-    submissions.forEach(appendSubmission);
-    updateFileCount();
+    function drawArchive() {
+        archiveList.replaceChildren();
+        if (!archive.open) return;
+        archiveList.append(node('p','已移出的记录仅保存在此浏览器，恢复后可重新查看报告、用于制度问答。','text-xs text-secondary-500'));
+        for (const item of submissions.filter(x=>x.archived)) {
+            const entry = node('div',null,'flex flex-wrap gap-2 items-center justify-between');
+            const label = node('span',item.name+' · '+item.when);
+            label.style.overflowWrap = 'anywhere';
+            entry.append(label,button('恢复',()=>changeArchive(item,false)));
+            archiveList.append(entry);
+        }
+    }
+    archive.addEventListener('toggle',drawArchive);
+    function renderSubmissions(records) {
+        const valid = records.filter(item=>item?.name && Array.isArray(item.checks));
+        submissions.splice(0,submissions.length,...valid);
+        all('.local-review-entry',fileList).forEach(card=>card.remove());
+        // Keep report indices stable so existing links cannot point to a different file.
+        fileReports.length = samples.length;
+        for (const item of submissions) {
+            const index = fileReports.push(item.archived ? null : item) - 1;
+            if (!item.archived) appendSubmission(item,index);
+        }
+        const removed = submissions.filter(item=>item.archived).length;
+        archive.hidden = !removed;
+        if (!removed) archive.open = false;
+        archiveLabel.textContent = '已移出（'+removed+'）';
+        drawArchive();
+        updateFileCount();
+        for (const link of all('#complianceChat a[href^="#/compliance/"]')) {
+            const i = Number(link.hash.split('/').pop());
+            const passage = link.closest('.dg-chat-passage');
+            if (passage) passage.hidden = !fileReports[i];
+        }
+        if (activeFile?.checks && !submissions.some(item=>!item.archived && item.id===activeFile.id)) {
+            activeFile = null;
+            id('annotationReportBody').replaceChildren();
+            if (!id('page-annotationReport').classList.contains('hidden')) window.backToCompliance();
+        }
+    }
+    renderSubmissions(submissions);
+    window.addEventListener('storage',event=>{
+        if (event.key===storagePrefix+'compliance-files') renderSubmissions(load('compliance-files',[]));
+    });
     function allowedFiles() {
         return value('complianceDocCategory') === '会议纪要' ? '.pdf,.doc,.docx,.txt' : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md';
     }
@@ -1250,10 +1311,9 @@
         } catch { item.summary = '已核对文件格式及大小；正文读取未完成，请复核原文件或改用有文本层的版本。'; }
         if (!picker.isConnected) return;
         if (picker.files?.[0] !== file) { submit.disabled = false; return; }
-        submissions.push(item);
-        save('compliance-files', submissions);
-        appendSubmission(item);
-        updateFileCount();
+        const next = load('compliance-files', submissions).concat(item);
+        if (!save('compliance-files', next)) { submit.disabled=false; return; }
+        renderSubmissions(next);
         closeModal();
     };
 
