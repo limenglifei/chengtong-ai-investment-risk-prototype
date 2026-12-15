@@ -78,14 +78,18 @@
         summary.type = 'button';
         summary.setAttribute('aria-haspopup', 'dialog');
         summary.setAttribute('aria-controls', dialog.id);
-        summary.setAttribute('aria-label', '查看详情，' + event.title);
         summary.addEventListener('click', () => showEvent(event));
         const stamp = element('span', 'mev-stamp');
         const time = element('time', null, event.date);
         time.dateTime = event.date;
         stamp.append(time);
         const copy = element('span', 'mev-copy');
-        copy.append(element('strong', null, event.title), element('span', 'mev-brief', event.brief));
+        const headline = element('span', 'mev-headline');
+        const agency = event.source.split(/\s*·\s+/, 1)[0].trim();
+        const publisher = element('span', 'mev-publisher', agency);
+        publisher.title = '来源：' + event.source;
+        headline.append(element('strong', null, event.title), publisher);
+        copy.append(headline, element('span', 'mev-brief', event.brief));
         const object = element('span', 'mev-object', '关联 · ' + event.subject);
         const view = element('span', 'mev-view', '查看详情');
         const chevron = element('span', 'mev-chevron');
@@ -134,8 +138,28 @@
         feed.append(section);
         return {id, section, bar, rows};
     });
-    const rowLimit = 5;
+    const rowLimit = 3;
     let visibleRows = [];
+
+    // Publication dates follow Beijing time (UTC+8), even on overseas devices.
+    let midnightTimer;
+    function refreshToday() {
+        clearTimeout(midnightTimer);
+        const now = Date.now() + 8 * 3600000;
+        const today = new Date(now).toISOString().slice(0, 10);
+        for (const row of feed.querySelectorAll('.mev-row')) {
+            const stamp = row.querySelector('.mev-stamp');
+            const day = stamp.querySelector('time').dateTime;
+            const badge = stamp.querySelector('.mev-new');
+            if (day === today && !badge) stamp.append(element('span', 'mev-new', '新'));
+            if (day !== today && badge) badge.remove();
+            const title = row.querySelector('strong').textContent;
+            const agency = row.querySelector('.mev-publisher').textContent;
+            row.querySelector('.mev-summary').setAttribute('aria-label',
+                (day === today ? '今日发布，' : '') + title + '，来源：' + agency + '，' + day + '，查看详情');
+        }
+        midnightTimer = setTimeout(refreshToday, 86400000 - now % 86400000);
+    }
 
     function fitFeed() {
         if (visibleRows.length <= rowLimit) {
@@ -185,5 +209,8 @@
     select.addEventListener('change', () => showCategory(select.value));
     root.prepend(header);
     root.append(filters, feed, dialog);
+    refreshToday();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) refreshToday(); });
     showCategory(taxonomy[0].id);
 })();
