@@ -90,6 +90,66 @@
 .ra-extract summary { cursor: pointer; color: var(--ra-link); }
 .ra-extract[open] > :not(summary) { margin-top: .5rem; }
 .ra-sample-peer { display: block; padding: .45rem .75rem; font-size: .8rem; cursor: pointer; }
+#benchPeerDropdown { overflow-y:auto; max-height:17.5rem; }
+#benchPeerDropdown .ra-sample-peer { display:flex; align-items:center; gap:.5rem; font-size:.875rem; }
+#benchPeerDropdown .ra-sample-peer small { margin-left:auto; color:#8291a7; }
+#benchPeerDropdown label:hover { background-color:#648dca15; }
+#benchPeerDropdown label:has(input:disabled) { opacity:.5; }
+.peer-fill { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.6rem; align-items:center; margin-bottom:1rem; }
+.peer-fill strong { font-size:.925rem; }
+.peer-fill span,.peer-fill-status { margin-inline-start:.8rem; font-weight:400; color:#52647a; font-size:.8rem; }
+.peer-fill .ra-btn { color:#1e51bb; background:#fff; border-color:#b1caef; }
+.peer-fill .ra-btn:hover { background:#e8f1ff; }
+.ra-company h4 { display:flex; justify-content:space-between; align-items:center; }
+.ra-company h4 a, #reportEditor .peer-source a { color:#215abe; font-size:.8rem; font-weight:500; text-decoration:underline; text-underline-offset:.18rem; }
+#benchmark-form { container-type:inline-size; }
+@container (min-width:600px) {
+    #benchmark-form .peer-fill + .grid { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+}
+.ra-results .ra-table { font-variant-numeric:tabular-nums; }
+.ra-results .ra-table :is(th,td):not(:last-child) { white-space:nowrap; }
+.ra-results .ra-table td:last-child { min-width:9rem; }
+@container (max-width:960px) {
+    #ra-dupont .ra-results .ra-table { min-width:0; }
+    #ra-dupont .ra-results .ra-table tr > :is(:nth-child(2),:nth-child(3),:nth-child(9)) { display:none; }
+}
+@container (max-width:630px) {
+    #benchTitle { font-size:.875rem; }
+    #ra-dupont .ra-results .ra-table tr > :nth-child(8) { display:none; }
+    #ra-dupont .ra-results .ra-table :is(th,td) { padding:.4rem .2rem; font-size:.72rem; text-align:right; }
+    #ra-dupont .ra-results .ra-table :is(th,td):first-child { text-align:left; }
+    #ra-dupont .ra-results .ra-table th:not(:last-child) { white-space:normal; }
+    #ra-dupont .ra-results .ra-table th:nth-child(5) { max-width:4rem; }
+    #benchPoints { min-height:7rem; font-size:.875rem; }
+}
+#peerJump { padding:.35rem .6rem; border-radius:.45rem; background:#f5f8fe; color:#214f89; border:1px solid #c6d7ed; max-width:min(100%,21rem); font-size:.82rem; }
+#reportEditor.peer-report { overflow-wrap:anywhere; line-height:1.92; scroll-padding-top:.75rem; }
+#reportEditor .peer-chapter { padding-top:.7rem; }
+#reportEditor .peer-chapter h2 { font-size:1.16rem; line-height:1.55; }
+#reportEditor .peer-chapter h3 { margin:1.1rem 0 .5rem; font-size:1rem; font-weight:650; }
+#reportEditor .peer-chapter p { margin:.85rem 0; }
+#reportEditor .peer-chapter .peer-source, #reportEditor.peer-report>p:first-of-type { font-size:.8rem; color:#536880; }
+#reportEditor .peer-matrix { font-size:.84rem; line-height:1.6; font-variant-numeric:tabular-nums; }
+#reportEditor .peer-matrix th { background:#edf4fc; color:#214571; font-weight:600; }
+#reportEditor .peer-matrix td, #reportEditor .peer-matrix th { padding:.52rem .7rem; text-align:right; }
+#reportEditor .peer-matrix :is(td,th):first-child { text-align:left; }
+#reportEditor .peer-matrix tr:nth-child(even) { background:#8da5c40a; }
+#reportEditor .peer-matrix tr > :not(:first-child) { white-space:nowrap; }
+#reportEditor .ra-du-report td { white-space:normal; overflow-wrap:anywhere; }
+#reportEditor.peer-report .peer-scope { color:#435e79; border-left:3px solid #4277da; padding:.55rem .8rem; background:#6193ce0f; font-size:.9rem; }
+.dark #reportEditor.peer-report .peer-scope { color:#c0d6ed; }
+.dark #reportEditor .peer-matrix th, .dark #peerJump, .dark .peer-fill .ra-btn { background:#243954; color:#d6e8ff; border-color:#536783; }
+.dark .peer-fill span, .dark .peer-fill-status, .dark #reportEditor .peer-chapter .peer-source, .dark #reportEditor.peer-report>p:first-of-type { color:#b4c7dd; }
+.dark .ra-company h4 a, .dark #reportEditor .peer-source a { color:#9fc7ff; }
+@media(max-width:760px){
+    .peer-fill span, .peer-fill-status:not(:empty) { display:block; margin:.25rem 0 0; }
+    #reportEditor .peer-matrix { font-size:.75rem; min-width:27rem; }
+    #reportEditor .peer-matrix:not(:has(th:nth-child(4))) { min-width:0; }
+    #reportEditor .peer-matrix td,#reportEditor .peer-matrix th { padding:.4rem; }
+    #reportEditor.peer-report { padding:1rem; }
+    #ra-dupont .ra-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #ra-dupont .ra-field:nth-child(3) { grid-column:1/-1; }
+}
 .ra-scroll { overflow-x: auto; max-width: 100%; }
 .ra-table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; }
 .ra-table th, .ra-table td { padding: .5rem .62rem; vertical-align: top; border-bottom: 1px solid var(--ra-border,#cbd5e1); }

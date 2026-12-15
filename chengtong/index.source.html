@@ -501,6 +501,10 @@
                             <!-- 同行对标专属表单 -->
                             <div id="benchmark-form" class="mt-6 hidden">
                                 <div class="p-4 bg-secondary-50 dark:bg-secondary-700/30 rounded-xl">
+                                    <div class="peer-fill">
+                                        <div><strong>宁德时代 × 德赛西威</strong><span>2025 年报 · 杜邦分析与三年经营对比</span></div>
+                                        <button type="button" id="benchmarkFill" class="ra-btn">一键填入示例</button>
+                                    </div>
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                         <div><label class="block text-sm font-medium mb-1 dark:text-white">报告标题</label><input type="text" id="benchTitle" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代与同行企业对标分析"/></div>
                                         <div><label class="block text-sm font-medium mb-1 dark:text-white">标的公司</label><input type="text" id="benchTarget" class="w-full px-3 py-2 border border-secondary-200 dark:border-secondary-600 rounded-lg dark:bg-secondary-700 dark:text-white" placeholder="如：宁德时代"/></div>
@@ -512,6 +516,8 @@
                                             <i class="fas fa-chevron-down text-xs text-secondary-400 ml-auto"></i>
                                         </div>
                                         <div id="benchPeerDropdown" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-secondary-700 border border-secondary-200 dark:border-secondary-600 rounded-lg shadow-lg overflow-hidden">
+                                            <label class="ra-sample-peer"><input type="checkbox" value="德赛西威" onchange="updateBenchPeerTags()"/><span>德赛西威</span><small>002920.SZ</small></label>
+                                            <label class="ra-sample-peer"><input type="checkbox" value="宁德时代" onchange="updateBenchPeerTags()"/><span>宁德时代</span><small>300750.SZ</small></label>
                                             <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="比亚迪" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">比亚迪</span><span class="ml-auto text-xs text-secondary-400">002594.SZ</span></label>
                                             <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="亿纬锂能" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">亿纬锂能</span><span class="ml-auto text-xs text-secondary-400">300014.SZ</span></label>
                                             <label class="flex items-center gap-2 px-3 py-2 hover:bg-secondary-50 dark:hover:bg-secondary-600 cursor-pointer"><input type="checkbox" value="国轩高科" onchange="updateBenchPeerTags()" class="rounded text-primary-600"/><span class="text-sm dark:text-white">国轩高科</span><span class="ml-auto text-xs text-secondary-400">002074.SZ</span></label>
@@ -1935,7 +1941,9 @@ if (document.readyState === 'loading') {
 <script src="./monitoring.js?v=20261214-exit-price"></script>
 <script src="./monitoring-fx.js?v=20261214-convert"></script>
 <script src="./monitoring-events.js?v=20261214-event-stock"></script>
-<script src="./research-analysis.js?v=20261214-source-chat"></script>
+<script src="./peer-annual.js"></script>
+<script src="./peer-analysis.js"></script>
+<script src="./research-analysis.js?v=20261215-peer"></script>
 <script src="./research-chat.js?v=20261214-source-chat"></script>
 <script src="./data-governance.js?v=20261214-compliance-qa"></script>
 </body></html>

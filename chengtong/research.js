@@ -210,6 +210,11 @@
         return sections;
     }
     function updateReportCount() {
+        if (editor.classList.contains('peer-report')) {
+            const body = all('.peer-chapter > p:not(.peer-source)',editor).map(p => p.textContent).join('');
+            byId('reportStatus').textContent = '正文 ' + countHan(body).toLocaleString('zh-CN') + ' 字 · 不含表格与资料来源';
+            return;
+        }
         if (!editor.classList.contains('free-report')) return;
         const body = all('.free-report-section',editor).map(section =>
             Array.from(section.childNodes).filter(child => !child.matches?.('h2,.free-section-sources')).map(child => child.textContent).join('')).join('');
@@ -217,6 +222,7 @@
     }
     editor.addEventListener('input',updateReportCount);
     function renderFreeReport(report, inputs) {
+        removePeerTools();
         setEditorActions();
         smartStep(4);
         editor.classList.add('free-report');
@@ -356,7 +362,13 @@
         }
         return {groups,other};
     }
+    function removePeerTools() {
+        byId('peerJump')?.remove();
+        editor.classList.remove('peer-report');
+        editor.scrollTop = 0;
+    }
     function showReport(title, meta, sections, notes, peers, references) {
+        removePeerTools();
         setEditorActions();
         if (editorSource === 'smart') smartStep(4);
         else {
@@ -369,16 +381,47 @@
         editor.classList.remove('free-report');
         byId('reportStatus').textContent = '报告已生成，请编辑完善后导出';
         editor.replaceChildren(node('h1',title),node('p',meta));
+        if (peers) {
+            const standard = JSON.stringify(sections) === JSON.stringify(plans['peer-benchmark'].map((heading,i) => [heading,guidance['peer-benchmark'][i]]));
+            const rows = window.benchmarkInput();
+            const full = window.peerStudy.render(editor,rows,notes,standard ? null : sections);
+            const related = references.sources.filter(source => !full || rows.some(row =>
+                [source.title,source.source,source.excerpt].join(' ').includes(row.name)));
+            const refs = node('section',undefined,'rs-citations');
+            refs.append(node('h2','补充资料'),node('p','参考知识库：'+references.libraryName));
+            if (related.length) {
+                const list = node('ol');
+                list.append(...related.map(sourceEntry));
+                refs.append(list);
+            }
+            for (const text of references.messages) refs.append(node('p',text));
+            if (related.length || references.messages.length) {
+                const destination = full ? editor.querySelector('.rs-citations') : editor;
+                destination.append(refs);
+            }
+            if (full) {
+                editor.classList.add('peer-report');
+                const jump = node('select');
+                jump.id = 'peerJump';
+                jump.setAttribute('aria-label','跳转到报告章节');
+                jump.add(new Option('报告目录',''));
+                const chapters = all('h2',editor);
+                chapters.forEach((heading,i)=>jump.add(new Option(heading.textContent,String(i))));
+                jump.onchange = () => {
+                    if (jump.value === '') editor.scrollTop = 0;
+                    else editor.scrollTop += chapters[Number(jump.value)].getBoundingClientRect().top - editor.getBoundingClientRect().top - 12;
+                };
+                byId('reportStatus').parentElement.after(jump);
+                updateReportCount();
+            }
+            stage.scrollIntoView({block:'start'});
+            return;
+        }
         if (notes) editor.append(node('h2','研究要点'),node('p',notes));
         const sources = references?.sources || [];
         const excerpts = evidenceSections(sections,sources);
         sections.forEach(([heading, text], i) => {
             editor.append(node('h2',(i+1)+'. '+heading),node('p',text),...excerpts.groups[i]);
-            if (peers && i===Math.min(1,sections.length-1)) {
-                const table = createTable([['对标企业','比较维度','数据及来源'],...peers.map(peer => [peer,notes,'待补充'])]);
-                table.dataset.peerComparison = '';
-                editor.append(table);
-            }
         });
         if (excerpts.other.length) editor.append(node('h2','参考资料摘录'),...excerpts.other);
         if (references) {
@@ -405,6 +448,7 @@
         const peers = benchmark && all('#benchPeerDropdown input:checked').map(cb => cb.value);
         if (!title) { alert('请填写报告标题'); byId(titleId).focus(); return; }
         if (benchmark && (!subject || !peers.length || !points)) { alert('请填写标的公司、选择对标公司并说明比较维度'); return; }
+        if (benchmark && peers.includes(subject)) { alert('标的公司不能同时作为对标公司，请调整选择。'); return; }
         const name = templates.find(card=>card.dataset.template===key).querySelector('h4').textContent;
         cancelGeneration();
         const libraryName = library.selectedOptions[0].textContent;
@@ -557,7 +601,8 @@
     window.exportReport = format => {
         const clean = exportContent();
         const title = clean.querySelector('h1')?.textContent || '投研报告';
-        const css = 'body{font:12pt/1.7 Arial,"Microsoft YaHei",sans-serif;color:#17324f}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:6px}h1{font-size:22pt}h2{font-size:15pt}@page{margin:20mm}';
+        const css = 'body{font:12pt/1.7 Arial,"Microsoft YaHei",sans-serif;color:#17324f;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #cbd5df;padding:5px}th{background:#edf3fb}tr,li{break-inside:avoid}h1{font-size:18pt;line-height:1.35}h2{font-size:15pt}h1,h2,h3{break-after:avoid}p{widows:2;orphans:2}@page{margin:20mm}'
+            + (editor.classList.contains('peer-report') ? 'article>section:last-child{break-inside:avoid}td:not(:first-child){text-align:right;white-space:nowrap}' : '');
         if (format === 'pdf') {
             const view = window.open('','_blank');
             if (!view) { alert('请允许打开打印窗口后重试'); return; }

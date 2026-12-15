@@ -72,15 +72,15 @@
         return wrap;
     }
 
-    const [financePanel, financeBody] = fold('ra-dupont', '财报录入与杜邦分析', '按合并财报口径填写，金额单位为万元。总资产与股东权益取期初、期末均值。此处支持本地录入与财报摘录识别，外部财报接口待接入。');
+    const [financePanel, financeBody] = fold('ra-dupont', '财报录入与杜邦分析', '合并财报，金额单位为万元。请将归母净利润与归母权益配套使用。资产和权益取期初期末均值，测算结果与年报加权 ROE 的口径不同。');
     const benchmarkButton = id('benchmark-form').querySelector('button[onclick*="generateBenchmarkReport"]');
     (benchmarkButton.closest('.scenario-actions') || benchmarkButton).before(financePanel);
     const financeInputs = el('div', null, 'ra-company-list');
     const financeResult = el('div', null, 'ra-results');
     const accounts = new Map();
     const columns = [
-        ['revenue', '营业收入'], ['profit', '净利润'], ['openAssets', '期初总资产'], ['closeAssets', '期末总资产'],
-        ['openEquity', '期初股东权益'], ['closeEquity', '期末股东权益']
+        ['revenue', '营业收入'], ['profit', '归母净利润'], ['openAssets', '期初总资产'], ['closeAssets', '期末总资产'],
+        ['openEquity', '期初归母权益'], ['closeEquity', '期末归母权益']
     ];
     function companyNames() {
         return [id('benchTarget').value.trim(), ...[...document.querySelectorAll('#benchPeerDropdown input:checked')].map(box => box.value)];
@@ -95,18 +95,8 @@
         const n = Number(value);
         return Number.isFinite(n) ? n : null;
     }
-    function ratios(row) {
-        const mean = (a, b) => a !== null && b !== null ? (a + b) / 2 : null;
-        const ratio = (a, b) => a !== null && b !== null && b > 0 ? a / b : null;
-        const [revenue, profit, ab, ae, eb, ee] = columns.map(([key]) => number(row[key]));
-        const assets = mean(ab, ae);
-        const equity = mean(eb, ee);
-        const margin = ratio(profit, revenue);
-        const turn = ratio(revenue, assets);
-        const mult = ratio(assets, equity);
-        const roe = [margin, turn, mult].every(v => v !== null) ? margin * turn * mult : null;
-        return [margin, turn, mult, roe];
-    }
+    const study = window.peerStudy;
+    function ratios(row) { return study.dupont(columns.map(([key]) => number(row[key]))); }
     const pct = x => x == null ? '—' : (x * 100).toFixed(2) + '%';
     const times = x => x == null ? '—' : x.toFixed(2);
     function hasBasis(row) { return row.period.trim() && row.source.trim(); }
@@ -127,20 +117,28 @@
         });
     }
     function financialTable() {
-        return table(['公司','期间','币种','净利率','资产周转率（次）','权益乘数','杜邦 ROE','ROE 相对标的','数据来源'], financialRows());
+        return table(['公司','期间','币种','归母净利率','资产周转率','权益乘数','杜邦 ROE','ROE 相对标的','数据来源'], financialRows());
     }
     function refreshNumbers() {
         financeResult.replaceChildren();
         if (uniqueCompanies().length) {
-            financeResult.append(financialTable(), note('杜邦 ROE = 净利率 × 总资产周转率 × 权益乘数。缺少必需数值或分母非正时，该项显示“—”。期间和币种一致且双方注明来源时计算差额。'));
+            financeResult.append(financialTable(), note('杜邦 ROE = 归母净利率 × 总资产周转率 × 权益乘数。期间和币种一致且注明来源时计算差额。'));
         }
+        const rows = snapshot();
+        const verified = study.matches(rows);
+        const isPair = rows.length === 2 && rows.every(row => study.preset(row.name));
+        fillStatus.textContent = verified ? '两家公司年报数据已匹配 · 使用默认模板可生成万字报告' :
+            isPair ? '当前数据与年报预设不同，将按录入值分析。可重新填入恢复年报。' : '';
+        const pick = id('benchTarget').value.trim();
+        for (const box of document.querySelectorAll('#benchPeerDropdown input')) box.disabled = box.value === pick && !box.checked;
     }
     function importExtracts(row, raw) {
         let count = 0;
         for (const line of raw.split(/[\n；;]/)) {
-            const m = line.trim().match(/^(营业收入|净利润|期初总资产|期末总资产|期初股东权益|期末股东权益)\s*[：:=\t]\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(万元)?$/);
+            const m = line.trim().match(/^(营业收入|(?:归母)?净利润|期初总资产|期末总资产|期[初末](?:归母|股东)权益)\s*[：:=\t]\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(万元)?$/);
             if (!m) continue;
-            const key = columns.find(([, label]) => label === m[1])[0];
+            const normalized = m[1] === '净利润' ? '归母净利润' : m[1].replace('股东权益','归母权益');
+            const key = columns.find(([, label]) => label === normalized)[0];
             row[key] = m[2].replace(/,/g, '');
             count++;
         }
@@ -154,7 +152,10 @@
             const row = account(name);
             const card = el('section', null, 'ra-company');
             card.dataset.company = name;
-            card.append(el('h4', name));
+            const companyTitle = el('h4',name);
+            const preset = study.preset(name);
+            if (preset) companyTitle.append(study.link(preset.url,'年报原文 ↗'));
+            card.append(companyTitle);
             const fields = el('div', null, 'ra-grid');
             function bind(key, title, ctrl) {
                 ctrl.dataset.field = key;
@@ -190,29 +191,39 @@
         }
         refreshNumbers();
     }
-    financeBody.append(financeInputs, financeResult);
+    function snapshot() {
+        return uniqueCompanies().map(name => {
+            const row = account(name);
+            return { name, period:row.period.trim(), currency:row.currency, source:row.source.trim(),
+                amounts:columns.map(([key]) => number(row[key])), ratios:ratios(row) };
+        });
+    }
+    window.benchmarkInput = snapshot;
+    const fillStatus = el('span', '', 'peer-fill-status');
+    fillStatus.setAttribute('role','status');
+    financePanel.querySelector('summary').append(fillStatus);
+    financeBody.append(financeResult, financeInputs);
+    id('benchmarkFill').addEventListener('click', () => {
+        id('benchTarget').value = '宁德时代';
+        id('benchTitle').value = '宁德时代与德赛西威对比分析报告（2025）';
+        id('benchPoints').value = study.scope;
+        for (const box of document.querySelectorAll('#benchPeerDropdown input')) box.checked = box.value === '德赛西威';
+        for (const name of uniqueCompanies()) {
+            const {period,currency,source,amounts} = study.preset(name);
+            const row = {period,currency,source};
+            columns.forEach(([key],i) => row[key] = String(amounts[i]));
+            accounts.set(name,row);
+        }
+        id('benchPeerDropdown').classList.add('hidden');
+        id('benchTitle').dispatchEvent(new Event('input',{bubbles:true}));
+        window.updateBenchPeerTags();
+        financePanel.open = true;
+    });
     id('benchTarget').addEventListener('input', renderCompanies);
     const updatePeerTags = window.updateBenchPeerTags;
     window.updateBenchPeerTags = (...args) => { updatePeerTags(...args); renderCompanies(); };
     financePanel.addEventListener('toggle', () => { if (financePanel.open) renderCompanies(); });
     renderCompanies();
-
-    const generateBenchmark = window.generateBenchmarkReport;
-    window.generateBenchmarkReport = async () => {
-        if (!await generateBenchmark()) return;
-        const companies = uniqueCompanies();
-        if (!companies.some(name => {
-            const row = account(name);
-            return row.source || columns.some(([key]) => number(row[key]) !== null);
-        })) return;
-        const section = el('section', null, 'ra-du-report');
-        section.append(el('h2','财报与杜邦分解'), note('金额单位为万元，资产及权益使用期初期末均值。'), financialTable(),
-            table(['公司', ...columns.map(([,label]) => label + '（万元）')], companies.map(name => [name, ...columns.map(([key]) => number(account(name)[key]) ?? '待填')])));
-        const editor = id('reportEditor');
-        const placeholder = editor.querySelector('[data-peer-comparison]');
-        if (placeholder) placeholder.replaceWith(section);
-        else editor.append(section);
-    };
 
     // Only the first level comes from the existing demo reports. Deeper demo records
     // deliberately include undisclosed owners; their shares remain unresolved.
