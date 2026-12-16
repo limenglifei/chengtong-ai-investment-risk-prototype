@@ -90,7 +90,24 @@
         enabled: row.querySelector('input').checked, tags: []
     }));
     const rules = restoreSampleRows(storagePrefix+'rules',ruleSeed,r=>r?.name);
-    const monitors = restoreSampleRows(storagePrefix+'monitors',monitorSeed,r=>r?.name);
+    // Keep the three legacy market/indicator presets in Settings only.
+    // A pre-upgrade subscription gets a stable key on its next write.
+    function indexedTasks(rows) {
+        return rows.map((row,i) => row.feedId || !row.dateRange ? row : {...row,feedId:'saved-'+i});
+    }
+    const monitors = indexedTasks(restoreSampleRows(storagePrefix+'monitors',monitorSeed,r=>r?.name));
+    window.eventSubscriptions = () => monitors
+        .map((record,index) => ({record,index}))
+        .filter(({record}) => record.feedId && record.name && record.enabled !== false)
+        .reverse();
+    const updateFeed = selected => window.dispatchEvent(new CustomEvent('event-subscriptions-changed',{detail:selected}));
+    window.addEventListener('storage', event => {
+        if (event.key !== null && event.key !== storagePrefix+'monitors') return;
+        const next = indexedTasks(load('monitors',monitorSeed));
+        monitors.splice(0,monitors.length,...next);
+        renderSettings('monitors');
+        updateFeed();
+    });
     const ruleRow = ruleTable.rows[0].cloneNode(true), monitorRow = monitorTable.rows[0].cloneNode(true);
     function renderSettings(kind) {
         const isRule = kind === 'rules';
@@ -129,7 +146,11 @@
             checkbox.onchange = () => {
                 record.enabled = checkbox.checked;
                 row.style.opacity = record.enabled ? '1' : '0.6';
-                save(kind, items);
+                if (!save(kind,items)) {
+                    record.enabled = !checkbox.checked;
+                    checkbox.checked = record.enabled;
+                    row.style.opacity = record.enabled ? '1' : '0.6';
+                } else if (!isRule) updateFeed();
             };
             const [edit, remove] = all('button', row.lastElementChild);
             edit.title = '编辑' + record.name;
@@ -138,10 +159,10 @@
             remove.onclick = () => {
                 if (!confirm('确定删除「' + record.name + '」？')) return;
                 items.splice(index, 1);
-                const persisted = save(kind, items);
-                if (!isRule && record.attachments?.length) {
-                    if (persisted) cleanAttachments(record.attachments.map(file => file.id));
-                    else items.splice(index, 0, record);
+                if (!save(kind, items)) items.splice(index,0,record);
+                else if (!isRule) {
+                    if (record.attachments?.length) cleanAttachments(record.attachments.map(file => file.id));
+                    updateFeed();
                 }
                 renderSettings(kind);
             };
@@ -268,7 +289,10 @@
     function buildEventSelector(selected = []) {
         const menu = id('taskEventTypeGroup'), toggle = id('subEventToggle');
         const summary = id('subEventSummary'), chips = id('subEventSelected'), clear = id('subEventClear');
-        const checked = new Set(selected);
+        const retired = new Set(['原料短缺','物流中断','停产停工','供应商中断','需求变化','消费者维权','公众评价','舆情争议']);
+        const checked = new Set(selected.filter(name=>!retired.has(name)));
+        if (selected.some(name=>retired.has(name)))
+            id('taskSaveStatus').textContent='原订阅包含已下线的标签，请核对剩余标签后保存。';
         const choices = new Map(), families = [];
         const known = new Set(window.monitorEventTaxonomy.flatMap(group => group.types));
         const taxonomy = [...window.monitorEventTaxonomy];
@@ -441,6 +465,7 @@
         mountMonitorForm();
         modal.querySelector('h3').textContent = '编辑订阅';
         id('newTaskName').dataset.index = index;
+        id('newTaskName').originalTask = record;
         const frequency = id('newTaskFreq');
         if (record.freq && !Array.from(frequency.options).some(option => option.value === record.freq))
             frequency.add(new Option(record.freq, record.freq));
@@ -468,8 +493,9 @@
         if (editor.busy(field)) { status.textContent = '附件正在读取，请稍候再保存。'; return; }
         if (!validMonitorCriteria()) return;
         const idx = id('newTaskName').dataset.index;
-        const original = idx === undefined ? null : monitors[idx];
+        const original = id('newTaskName').originalTask || null;
         const record = {...original,...Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]))};
+        record.feedId ||= crypto.randomUUID?.() || Date.now()+'-'+Math.random().toString(36).slice(2);
         record.dateRange = value('newTaskDateRange');
         record.dateFrom = record.dateRange === 'custom' ? value('newTaskDateFrom') : '';
         record.dateTo = record.dateRange === 'custom' ? value('newTaskDateTo') : '';
@@ -499,7 +525,7 @@
             if (!field.isConnected || id('modalOverlay').classList.contains('hidden')) {
                 cleanAttachments(pending.map(file => file.id)); return;
             }
-            const next = load('monitors', monitors).slice();
+            const next = indexedTasks(load('monitors',monitors));
             if (original) {
                 const equal = item => JSON.stringify(item) === JSON.stringify(original);
                 const pos = next[idx] && equal(next[idx]) ? Number(idx) : next.findIndex(equal);
@@ -520,6 +546,7 @@
             delete field.dataset.saving;
         }
         renderSettings('monitors');
+        updateFeed(record.enabled ? record.feedId : null);
         details('订阅已保存',monitorFacts(record),'可在「系统设置 → 监控任务」中查看或编辑。本订阅及附件保存在当前浏览器。');
     };
     renderSettings('rules');

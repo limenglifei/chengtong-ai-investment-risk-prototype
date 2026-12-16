@@ -123,23 +123,67 @@
     feed.setAttribute('aria-labelledby', heading.id);
     select.setAttribute('aria-controls', feed.id);
 
-    const groups = taxonomy.map(({id,title}) => {
-        const section = element('section', 'mev-group');
-        section.dataset.eventGroup = id;
-        const label = element('h4', 'mev-group-heading', title);
-        label.id = 'mev-group-' + id;
-        section.setAttribute('aria-labelledby', label.id);
-        const rows = events.filter(event => event.category === id)
-            .sort((a,b) => b.date.localeCompare(a.date)).map(eventRow);
-        const bar = element('div', 'mev-group-bar');
-        bar.append(label, element('span','mev-group-count', rows.length+' 条'));
-        section.append(bar, ...rows);
-        if (!rows.length) section.append(element('p', 'mev-empty', '该分类暂无事件。'));
-        feed.append(section);
-        return {id, section, bar, rows};
-    });
+    // One row per published item, even when multiple subscriptions match it.
+    const section = element('section','mev-group');
+    const bar = element('div','mev-group-bar');
+    const label = element('h4','mev-group-heading');
+    label.id = 'mev-group-title';
+    section.setAttribute('aria-labelledby',label.id);
+    const groupCount = element('span','mev-group-count');
+    const edit = element('button','mev-edit','编辑订阅');
+    edit.type='button';
+    edit.setAttribute('aria-haspopup','dialog');
+    bar.append(label,groupCount,edit);
+    const empty = element('p','mev-empty');
+    const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+    const records = events.filter(event=>Object.hasOwn(dimensions,event.category))
+        .sort((a,b)=>b.date.localeCompare(a.date)).map(event=>{
+            const host = new URL(event.url).hostname;
+            const text = normalize([event.title,event.brief,event.subject,event.evidence,...event.industries].join('|'));
+            return {event,host,text,row:eventRow(event)};
+        });
+    section.append(bar,...records.map(r=>r.row),empty);
+    feed.append(section);
+    const siteNames = {
+        '中国政府网':'www.gov.cn', '证监会官网':'csrc.gov.cn', '商务部':'mofcom.gov.cn',
+        '新华社':'news.cn', '巨潮资讯网':'cninfo.com.cn', '财政部':'mof.gov.cn', '中国诚通':'cctgroup.com.cn'
+    };
+    function siteMatches(record,source) {
+        const term = normalize(source);
+        if (!term) return false;
+        if (normalize(record.event.source).includes(term)) return true;
+        const site = Object.hasOwn(siteNames,term) ? siteNames[term] : term;
+        if (!site.includes('.')) return false;
+        try {
+            const host = new URL(site.includes('://') ? site : 'https://'+site).hostname;
+            return record.host===host || record.host.endsWith('.'+host);
+        } catch { return false; }
+    }
+    const dayMs = 86400000;
+    const beijingDay = () => new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    function matchesTask(task, today) {
+        const span = {today:1,week:7,month:30,quarter:90}[task.dateRange];
+        const from = span ? new Date(Date.parse(today)-(span-1)*dayMs).toISOString().slice(0,10) :
+            task.dateRange==='custom' ? task.dateFrom : '';
+        const to = span ? today : task.dateRange==='custom' ? task.dateTo : '';
+        const sites = [...(task.sources || []), ...String(task.customSource || '').split(/[，,、；;\r\n]+/)].filter(s=>s.trim());
+        const objects = Object.values(task.objects || {}).filter(values=>Array.isArray(values) && values.length);
+        const matches = (values,test) => !values?.length || values.some(test);
+        return record => {
+            const {event,text} = record;
+            return (!from || event.date>=from) && (!to || event.date<=to) &&
+                matches(sites,site=>siteMatches(record,site)) &&
+                objects.every(values=>values.some(value=>text.includes(normalize(value)))) &&
+                matches(task.eventTypes,type=>event.types.includes(type)) &&
+                matches(task.impact,level=>event.levels.includes(level)) &&
+                matches(task.sentiment,tone=>tone===event.sentiment);
+        };
+    }
     const rowLimit = 3;
     let visibleRows = [];
+    let activeId = 'all';
+    let groups = [];
+    let renderedDay = '';
 
     // Publication dates follow Beijing time (UTC+8), even on overseas devices.
     let midnightTimer;
@@ -158,6 +202,7 @@
             row.querySelector('.mev-summary').setAttribute('aria-label',
                 (day === today ? '今日发布，' : '') + title + '，来源：' + agency + '，' + day + '，查看详情');
         }
+        if (renderedDay !== today) showCategory(activeId,true);
         midnightTimer = setTimeout(refreshToday, 86400000 - now % 86400000);
     }
 
@@ -174,43 +219,65 @@
         if (height > 0) feed.style.maxHeight = height + 'px';
     }
     const sizes = new ResizeObserver(fitFeed);
-    for (const {bar,rows} of groups) {
-        sizes.observe(bar);
-        for (const row of rows) sizes.observe(row);
-    }
+    sizes.observe(bar);
+    for (const {row} of records) sizes.observe(row);
 
-    function showCategory(category) {
-        const active = groups.find(group => group.id === category);
-        if (!active) return;
-        visibleRows = active.rows;
-        for (const group of groups) {
-            group.section.hidden = group !== active;
-            for (const row of group.rows) row.hidden = group.section.hidden;
+    function showCategory(category, preserveScroll=false) {
+        const active = groups.find(group=>group.id===category) || groups[0];
+        activeId = active.id;
+        renderedDay = beijingDay();
+        const matches = active.task ? matchesTask(active.task,renderedDay) :
+            ({event}) => activeId==='all' || event.category===activeId;
+        visibleRows = [];
+        for (const record of records) {
+            record.row.hidden = !matches(record);
+            if (!record.row.hidden) visibleRows.push(record.row);
         }
-        if (visibleRows.length > rowLimit) feed.tabIndex = 0;
+        section.dataset.eventGroup = activeId;
+        label.textContent = active.title;
+        groupCount.textContent = visibleRows.length+' 条';
+        edit.hidden = !active.task;
+        edit.onclick = active.task ? () => window.editMonitorTask(active.index) : null;
+        empty.hidden = visibleRows.length>0;
+        empty.textContent = active.task ? '暂无符合订阅条件的事件，可编辑订阅调整日期、信源或监控对象。' : '该分类暂无事件。';
+        if (visibleRows.length>rowLimit) feed.tabIndex = 0;
         else feed.removeAttribute('tabindex');
-        feed.scrollTop = 0;
+        if (!preserveScroll) feed.scrollTop = 0;
         fitFeed();
-        for (const button of buttons.children) {
-            button.setAttribute('aria-pressed', String(button.dataset.eventFilter === category));
-        }
-        select.value = category;
-        count.textContent = '共 ' + visibleRows.length + ' 条事件';
+        for (const button of buttons.children)
+            button.setAttribute('aria-pressed',String(button.dataset.eventFilter===activeId));
+        select.value = activeId;
+        count.textContent = '共 '+visibleRows.length+' 条事件';
     }
-    for (const {id,title} of taxonomy) {
-        const button = element('button', 'mev-filter', title);
-        button.type = 'button';
-        button.dataset.eventFilter = id;
-        button.setAttribute('aria-controls', feed.id);
-        button.addEventListener('click', () => showCategory(id));
-        buttons.append(button);
-        select.add(new Option(title, id));
+    function rebuildGroups(selected) {
+        const subscriptions = window.eventSubscriptions().map(({record,index}) => ({
+            id:'task-'+record.feedId, title:record.name, task:record, index
+        }));
+        groups = [{id:'all',title:'全部'},...subscriptions,...taxonomy];
+        buttons.replaceChildren();
+        select.replaceChildren();
+        for (const {id,title,task} of groups) {
+            const button = element('button','mev-filter',title);
+            button.type = 'button';
+            button.dataset.eventFilter = id;
+            if (task) {
+                button.classList.add('mev-subscription');
+                button.title = '订阅 · '+title;
+            }
+            button.setAttribute('aria-controls',feed.id);
+            button.addEventListener('click',()=>showCategory(id));
+            buttons.append(button);
+            select.add(new Option(title,id));
+        }
+        const target = selected ? 'task-'+selected : activeId;
+        showCategory(target, !selected && groups.some(g=>g.id===activeId));
     }
     select.addEventListener('change', () => showCategory(select.value));
     root.prepend(header);
-    root.append(filters, feed, dialog);
+    root.append(filters,feed,dialog);
+    rebuildGroups();
+    window.addEventListener('event-subscriptions-changed', e=>rebuildGroups(e.detail));
     refreshToday();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
     window.addEventListener('pageshow', e => { if (e.persisted) refreshToday(); });
-    showCategory(taxonomy[0].id);
 })();

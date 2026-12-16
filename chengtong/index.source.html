@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="./reader-settings.css">
     <link rel="stylesheet" href="./research-chat.css?v=20261214-source-chat">
     <link rel="stylesheet" href="./monitoring.css?v=20261214-exit-price">
-    <link rel="stylesheet" href="./monitoring-events.css?v=20261214-event-stock">
+    <link rel="stylesheet" href="./monitoring-events.css?v=20261216-subscriptions">
     <link rel="stylesheet" href="./task-description.css?v=20261214-minute-hint">
     <link rel="stylesheet" href="./writing-templates.css">
     <link rel="stylesheet" href="./research-analysis.css?v=20261214-source-chat">
@@ -1164,7 +1164,7 @@ function showModal(type) {
                     </div>
                     <div id="taskCustomDates" class="sub-grid" hidden><label class="sub-field" for="newTaskDateFrom"><span>开始日期</span><input type="date" id="newTaskDateFrom" placeholder=""></label><label class="sub-field" for="newTaskDateTo"><span>结束日期</span><input type="date" id="newTaskDateTo" placeholder=""></label></div>
                     <fieldset aria-describedby="subSourceHint"><legend>信源站点 <span class="sub-required">必填</span></legend>
-                        <div class="sub-chips" id="taskSourceGroup"><label><input type="checkbox" value="中国政府网"><span>中国政府网</span></label><label><input type="checkbox" value="商务部"><span>商务部</span></label><label><input type="checkbox" value="证监会官网"><span>证监会官网</span></label><label><input type="checkbox" value="新华社"><span>新华社</span></label><label><input type="checkbox" value="证券时报"><span>证券时报</span></label><label><input type="checkbox" value="36氪"><span>36氪</span></label><label><input type="checkbox" value="财新网"><span>财新网</span></label><label><input type="checkbox" value="TechCrunch"><span>TechCrunch</span></label><label><input type="checkbox" value="彭博社"><span>彭博社</span></label><label><input type="checkbox" value="Reuters"><span>Reuters</span></label><label><input type="checkbox" value="华尔街见闻"><span>华尔街见闻</span></label> </div>
+                        <div class="sub-chips" id="taskSourceGroup"><label><input type="checkbox" value="中国政府网"><span>中国政府网</span></label><label><input type="checkbox" value="商务部"><span>商务部</span></label><label><input type="checkbox" value="证监会官网"><span>证监会官网</span></label><label><input type="checkbox" value="新华社"><span>新华社</span></label><label><input type="checkbox" value="巨潮资讯网"><span>巨潮资讯网</span></label><label><input type="checkbox" value="中国诚通"><span>中国诚通</span></label><label><input type="checkbox" value="财政部"><span>财政部</span></label><label><input type="checkbox" value="证券时报"><span>证券时报</span></label><label><input type="checkbox" value="36氪"><span>36氪</span></label><label><input type="checkbox" value="财新网"><span>财新网</span></label><label><input type="checkbox" value="TechCrunch"><span>TechCrunch</span></label><label><input type="checkbox" value="彭博社"><span>彭博社</span></label><label><input type="checkbox" value="Reuters"><span>Reuters</span></label><label><input type="checkbox" value="华尔街见闻"><span>华尔街见闻</span></label> </div>
                         <p class="sub-help" id="subSourceHint">至少选择一个站点，也可添加自定义站点。</p>
                         <details class="sub-custom-source" id="subCustomSource"><summary>自定义信源站点</summary><label class="sub-field" for="newTaskCustomSource"><span>自定义站点</span><input type="text" id="newTaskCustomSource" placeholder="输入站点名称或网址，多个用逗号分隔"></label></details>
                     </fieldset>
@@ -1813,8 +1813,8 @@ if (document.readyState === 'loading') {
 </script>
 
 <script src="./assets/fflate.js"></script>
-<script src="./monitor-event-taxonomy.js"></script>
-<script src="./monitor-event-data.js"></script>
+<script src="./monitor-event-taxonomy.js?v=20261216-subscriptions"></script>
+<script src="./monitor-event-data.js?v=20261216-subscriptions"></script>
 <script src="./research-knowledge.js?v=20261214-source-chat"></script>
 <script src="./writing-templates.js"></script>
 <script src="./writing-byd.js"></script>
@@ -1825,12 +1825,12 @@ if (document.readyState === 'loading') {
 <script src="./stock-monitor.js?v=20261216-watch"></script>
 <script src="./compliance-library.js?v=20261216-basis"></script>
 <script src="./compliance-report.js?v=20261216-basis"></script>
-<script src="./workflows.js?v=20261216-basis"></script>
+<script src="./workflows.js?v=20261216-subscriptions"></script>
 <script src="./reader.js?v=20261214-industry-report"></script>
 <script src="./app.js?v=20261214-login-ready"></script>
 <script src="./monitoring.js?v=20261214-exit-price"></script>
 <script src="./monitoring-fx.js?v=20261214-convert"></script>
-<script src="./monitoring-events.js?v=20261214-event-stock"></script>
+<script src="./monitoring-events.js?v=20261216-subscriptions"></script>
 <script src="./peer-annual.js"></script>
 <script src="./peer-analysis.js"></script>
 <script src="./research-analysis.js?v=20261215-peer"></script>
