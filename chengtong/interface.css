@@ -182,7 +182,6 @@
 .watch-custom-link { color:var(--monitor-blue); text-align:left; padding:4px 0; }
 @media(max-width:520px) {
     .monitor-stock-header { gap:6px; }
-    #addWatchStock { padding-inline:9px; }
     .stock-toolbar { gap:6px; }
     .stock-toolbar .market-scope { gap:4px; }
     .stock-toolbar .market-scope button { padding:3px 6px; }
