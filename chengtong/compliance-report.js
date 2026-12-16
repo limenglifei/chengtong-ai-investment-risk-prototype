@@ -1,33 +1,14 @@
 // One view model for the built-in reviews, new local reviews and pre-upgrade records.
 window.complianceReports = (() => {
     'use strict';
-    const controls = 'https://www.amac.org.cn/fwdt/wyb/jgdjhcpbeian/smjjglrdjhcpba/xgzc/202001/t20200101_19787.html';
-    const regulation = 'https://fg.amac.org.cn/governmentrules_3854/flfg/xzfg/202307/t20230713_24639.html';
-    const company = 'https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html';
-    const registration = 'https://www.amac.org.cn/fwdt/wyb/jgdjhcpbeian/smjjglrdjhcpba/fwzn/jjbayw/202408/P020240823599200158810.pdf#page=20';
-    const sources = {
-        limits: ['《风险控制制度》v1.8 第8条', null, '单一标的投资比例不得超过20%。'],
-        controlLimit: ['《私募投资基金管理人内部控制指引》第20条', controls + '#:~:text=私募基金管理人应当建立健全投资业务控制'],
-        mandate: ['《私募投资基金管理人内部控制指引》第15条', controls + '#:~:text=授权控制应当贯穿于'],
-        reporting: ['《私募投资基金信息披露监督管理办法》第19–20、22–23、25–26条', 'https://www.csrc.gov.cn/csrc/c101953/c7616837/7616837/files/附件1：私募投资基金信息披露监督管理办法.pdf#page=6'],
-        relations: ['《公司法》第265条第4项', company + '#:~:text=关联关系，是指公司控股股东'],
-        resolution: ['《公司法》第182条', company + '#:~:text=第一百八十二条'],
-        avoid: ['《公司法》第185条', company + '#:~:text=第一百八十五条'],
-        transactions: ['《私募投资基金监督管理条例》第28条', regulation + '#:~:text=第二十八条'],
-        association: ['《私募投资基金登记备案办法》第38条', registration],
-        registration: ['《私募投资基金登记备案办法》第39条', registration],
-        deadline: ['《私募投资基金监督管理条例》第22条', regulation + '#:~:text=第二十二条'],
-        manager: ['《私募投资基金备案指引第3号——私募投资基金变更管理人》第4、6、7条', 'https://www.amac.org.cn/xwfb/tzgg/202510/P020251024606683240072.pdf#page=2'],
-        commitment: ['《私募投资基金监督管理条例》第20条', regulation + '#:~:text=第二十条'],
-        marketing: ['《私募投资基金募集行为管理办法》第24条第3项', 'https://fg.amac.org.cn/governmentrules_3854/zcgz_zlgz/zlgz_smjj/zlgz_smjj_cpl/201912/t20191222_24544.html#:~:text=以任何方式承诺投资者资金不受损失']
-    };
+    const library = window.complianceLibraryRecords;
     const guidance = {
         '条款编号重复': {
-            level:'中', type:'编号重复', refs:[],
+            level:'中', type:'编号重复', topic:'numbering', refs:[],
             suggestion:'对照目录与正文核实两处编号。若属不同条款，请连续重排条号并同步修改交叉引用。若为引文，补齐出处和引号。'
         },
         '同段含有许可和限制措辞': {
-            level:'高', type:'条款互斥', refs:[],
+            level:'高', type:'条款互斥', topic:'conflict', refs:[],
             note:'同一段落同时出现许可与禁止性表述。若主体、事项和审批阶段相同，经办人将无法判断是否可以执行。应先排除引文及例外条件。',
             suggestion:'逐项核对主体、行为和生效条件。对同一事项保留唯一执行口径，分列批准前后的操作权限，并写清例外的审批人和留痕要求。'
         },
@@ -47,7 +28,7 @@ window.complianceReports = (() => {
         const article = /^(第[一二三四五六七八九十百千零〇\d]+条)/.exec(a.quote || '')?.[1];
         const loc = [article, a.title || '待核对事项', a.loc].filter(Boolean).join(' · ');
         const caution = a.title === '收益承诺用语' && /(?:禁止|不得|不作|不予|不承诺|不保证|不提供|不保本)[^。；]{0,18}(?:保本|保底收益|最低收益|本金安全)|不保本/.test(a.quote);
-        return { ...a, loc, sourceLoc:a.loc, level:caution ? '中' : rule.level || '中', type:rule.type || '条款复核',
+        return { ...a, loc, topic:rule.topic, level:caution ? '中' : rule.level || '中', type:rule.type || '条款复核',
             note:rule.note || a.note || '需结合原文复核适用范围。',
             suggestion:rule.suggestion || a.suggestion || '请比对原文与适用制度，记录核对结论后重新校验。',
             refs:rule.refs || [] };
@@ -84,48 +65,26 @@ window.complianceReports = (() => {
         if (label != null) el.textContent = label;
         return el;
     };
-    function showSource(label, text, kind) {
-        const dialog = make('dialog','review-source-dialog');
-        dialog.id = 'reviewSourceDialog';
-        dialog.setAttribute('aria-labelledby','reviewSourceHeading');
-        const title = make('h3','font-semibold',label);
-        title.id = 'reviewSourceHeading';
-        const close = make('button','px-4 py-2 bg-primary-600 text-white rounded-lg text-sm','关闭');
-        close.type = 'button';
-        close.onclick = () => dialog.close();
-        dialog.append(make('p','text-xs text-secondary-500',kind), title, make('blockquote','',text), close);
-        dialog.onclose = () => dialog.remove();
-        document.body.append(dialog);
-        dialog.showModal();
-    }
-    window.addEventListener('hashchange', () => document.getElementById('reviewSourceDialog')?.close());
+    let currentReport;
     function bindSources(root,file) {
+        currentReport = file;
         root.querySelectorAll('.review-sources').forEach((row,i) => {
-            const a = file.annotations[i];
-            const origin = (label, text, kind) => {
-                const btn = make('button','review-link',label);
-                btn.type = 'button';
-                btn.setAttribute('aria-haspopup','dialog');
-                btn.dataset.excerpt = text;
-                btn.onclick = () => showSource(label, text, kind);
-                row.append(btn);
-            };
-            const position = file.local ? a.sourceLoc : a.loc;
-            origin('《'+file.name+'》'+(file.version || '')+' '+(position || '原文'), a.quote,
-                file.local ? '本机上传 · 原文摘录' : '内置制度 · 示例条款');
-            if (file.local && a.previousQuote) origin('同编号首次出现 · '+a.previousLoc,a.previousQuote,'本机上传 · 原文摘录');
-            for (const key of a.refs || []) {
-                const [label,url,text] = sources[key];
-                if (!url) { origin(label,text,'内置制度 · 示例条款'); continue; }
-                const link = make('a','review-link',label);
-                link.href = url;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.title = '在新窗口查看原文 · '+new URL(url).hostname;
-                row.append(link);
-            }
+            const label = make('span','', '来源依据');
+            label.prepend(make('i','fas fa-link mr-1'));
+            row.replaceChildren(label);
+            library.paint(row,library.sourcesFor(file,file.annotations[i]));
         });
     }
+    function refreshSources() {
+        const root = document.getElementById('annotationReportBody');
+        if (currentReport && root.childElementCount) bindSources(root,currentReport);
+    }
+    window.addEventListener('storage', e=>{
+        if (e.key===library.registerKey || !e.key) refreshSources();
+    });
+    document.addEventListener('visibilitychange',()=>{
+        if (!document.hidden) refreshSources();
+    });
     function listEntry(file, index, recheck, archive) {
         const count = file.annotations.length;
         const pending = file.local && !file.parsed;
@@ -193,6 +152,7 @@ window.complianceReports = (() => {
                     <div class="p-3 bg-secondary-50 dark:bg-secondary-700/30 rounded-lg border-l-4 border-secondary-300 dark:border-secondary-500">
                         <p class="text-xs text-secondary-400 mb-1"><i aria-hidden="true" class="fas fa-quote-left mr-1"></i>原文条款</p>
                         <p class="text-sm text-secondary-700 dark:text-secondary-200">${escape(a.quote)}</p>
+                        ${file.local && a.previousQuote ? '<p class="text-xs text-secondary-500 mt-2">同编号首处 · '+escape(a.previousLoc)+'</p><p class="text-sm text-secondary-700 dark:text-secondary-200">'+escape(a.previousQuote)+'</p>' : ''}
                     </div>
                     <div class="p-3 bg-warning-50 dark:bg-warning-900/10 rounded-lg border-l-4 border-warning-400">
                         <p class="text-xs text-warning-600 mb-1"><i aria-hidden="true" class="fas fa-highlighter mr-1"></i>AI 批注</p>
@@ -202,7 +162,7 @@ window.complianceReports = (() => {
                         <p class="text-xs text-primary-600 mb-1"><i aria-hidden="true" class="fas fa-lightbulb mr-1"></i>处理建议</p>
                         <p class="text-sm text-secondary-700 dark:text-secondary-200">${escape(a.suggestion)}</p>
                     </div>
-                    <div class="review-sources"><span><i aria-hidden="true" class="fas fa-link mr-1"></i>来源依据</span></div>
+                    <div class="review-sources"></div>
                     <div class="flex justify-end">
                         <button class="px-3 py-1.5 border border-secondary-200 dark:border-secondary-600 rounded-lg text-xs dark:text-white hover:bg-secondary-50">标记已处理</button>
                     </div>
@@ -247,6 +207,6 @@ window.complianceReports = (() => {
         document.getElementById('pageTitle').textContent = '合规批注报告';
         document.getElementById('contentArea').scrollTop = 0;
     }
-    return {model, listEntry, render};
+    return {model, listEntry, render, refreshSources};
 })();
 

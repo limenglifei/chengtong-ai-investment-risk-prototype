@@ -4,7 +4,7 @@
     <title>诚通深改智能体应用 - AI+投研风控一体化平台</title>
     <link rel="stylesheet" href="./assets/platform.css">
     <link rel="stylesheet" href="./assets/icons.css">
-    <link rel="stylesheet" href="./interface.css?v=20261216-button">
+    <link rel="stylesheet" href="./interface.css?v=20261216-basis">
     <link rel="stylesheet" href="./reader-settings.css">
     <link rel="stylesheet" href="./research-chat.css?v=20261214-source-chat">
     <link rel="stylesheet" href="./monitoring.css?v=20261214-exit-price">
@@ -718,7 +718,9 @@
                     </div>
                     <div class="knowledge-catalog-card bg-gradient-to-br from-success-500 to-success-700 rounded-xl p-4 text-white">
                         <div class="flex items-center justify-between mb-2"><span class="knowledge-card-title text-sm text-success-100">合规制度库</span><i class="fas fa-shield-alt text-success-200" aria-hidden="true"></i></div>
-                        <div class="knowledge-card-value text-xl font-bold">186</div>
+                        <div class="knowledge-card-value text-xl font-bold flex items-center justify-between flex-wrap gap-2">186
+                            <button type="button" id="openBasisRegister" aria-haspopup="dialog">稽查依据</button>
+                        </div>
                         <div class="knowledge-card-meta text-xs text-success-200 mt-1">内部制度 · 行业规范</div>
                         <div class="knowledge-card-meta text-xs text-success-300 mt-1">更新计划：每日</div>
                     </div>
@@ -990,9 +992,9 @@ const fileReports = [
     {
         name: '投资管理办法', version: 'v2.1', format: 'PDF · 2.8MB',
         uploadedBy: '张投资经理', checkedAt: '2小时前', rules: 23, duration: '46秒',
-        summary: '本次校验共执行 23 项合规规则，发现 3 处批注：1 处高风险条款互斥、2 处中风险提示。建议优先处理第12条条款互斥问题，修订后重新校验。',
+        summary: '本次校验共执行 23 项合规规则，发现 3 处批注：1 处高风险、2 处中风险。建议优先核对第12条投资集中度上限的适用口径及授权依据，修订后重新校验。',
         annotations: [
-            { level: '高', type: '条款互斥', loc: '第12条 投资集中度限制', quote: '投资于单一标的的金额不得超过基金资产净值的25%。', note: '本条允许单一标的占净值的 25%，内置《风险控制制度》规定上限为 20%。若两项制度适用同一基金、同一分母和同一计算时点，按本条执行可能突破风控限额。', suggestion: '核对基金合同与两项制度的适用范围。若口径一致，提请统一上限，同步修订投前测算表和交易拦截规则，再以临界值复测。', refs: ['limits', 'controlLimit'] },
+            { level: '高', type: '限额核对', loc: '第12条 投资集中度限制', quote: '投资于单一标的的金额不得超过基金资产净值的25%。', note: '本条拟将单一标的投资上限设为 25%，未说明适用的基金范围和净值计算时点。行业指引要求遵守基金合同约定的投资限制，仅凭本段无法判断该比例是否适用。', suggestion: '逐只比对生效基金合同及适用的正式风控制度，核实比例、计算分母和估值时点。将核对结果纳入投前测算和交易限额检查。', refs: ['controlLimit'] },
             { level: '中', type: '表述模糊', loc: '第15条 投资决策流程', quote: '重大投资项目由投资经理发起，报投资委员会审议。', note: '本条以“重大”决定审批路径，却没有列出金额、占比或事项类型。经办人难以判断一笔追加投资是否应再次报会。', suggestion: '对照授权清单列明单笔和累计口径、触发标准、审批层级及例外程序，补充追加投资的测算与留痕要求。', refs: ['mandate'] },
             { level: '中', type: '制度缺失', loc: '第21条 信息披露', quote: '定期向投资人披露基金运作情况。', note: '仅写“定期”无法确定报告范围和到期日。私募证券基金与股权基金的报告周期不同，创业投资基金另有安排。', suggestion: '按基金类型分别列明季度、半年度及年度报告的适用范围、期限和内容。核对基金合同及成立初期例外，指定编制与复核责任人。', refs: ['reporting'] }
         ]
@@ -1821,8 +1823,9 @@ if (document.readyState === 'loading') {
 <script src="./research.js?v=20261214-source-chat"></script>
 <script src="./task-description.js?v=20261214-minute-hint"></script>
 <script src="./stock-monitor.js?v=20261216-watch"></script>
-<script src="./compliance-report.js?v=20261216-review"></script>
-<script src="./workflows.js?v=20261216-review"></script>
+<script src="./compliance-library.js?v=20261216-basis"></script>
+<script src="./compliance-report.js?v=20261216-basis"></script>
+<script src="./workflows.js?v=20261216-basis"></script>
 <script src="./reader.js?v=20261214-industry-report"></script>
 <script src="./app.js?v=20261214-login-ready"></script>
 <script src="./monitoring.js?v=20261214-exit-price"></script>

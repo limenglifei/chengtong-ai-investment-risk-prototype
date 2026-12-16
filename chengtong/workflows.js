@@ -955,6 +955,7 @@
     };
 
     function printableReport(body) {
+        if (body.id === 'annotationReportBody') window.complianceReports.refreshSources();
         const frame = document.createElement('iframe');
         frame.title = '报告打印';
         frame.style.cssText = 'position:fixed;width:1px;height:1px;bottom:0;right:0;border:0;opacity:0';
@@ -968,7 +969,6 @@
         output.body.append(node('p', '投研风控平台 · 报告'), body.cloneNode(true));
         for (const action of all('button', output)) {
             if (action.dataset.handled !== undefined) action.replaceWith(node('p', '处理状态：' + (action.dataset.handled === 'yes' ? '已处理' : '待处理')));
-            else if (action.dataset.excerpt) action.replaceWith(node('p',action.textContent+'　'+action.dataset.excerpt));
             else action.remove();
         }
         frame.contentWindow.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 1000), {once:true});
@@ -1174,7 +1174,7 @@
         picker.hidden = true;
         box.after(picker);
         if (!id('complianceFileLibrary')) {
-            const label=node('label','归入制度知识库','block mt-3 text-xs text-secondary-500');
+            const label=node('label','归入制度知识库（仅供问答）','block mt-3 text-xs text-secondary-500');
             const library=node('select',null,'block mt-1 w-full px-3 py-2 border rounded-lg dark:bg-secondary-700 dark:text-white text-sm');
             library.id='complianceFileLibrary';
             for (const [title,key] of [['仅校验此文件',''],['母公司内部制度','parent'],['子公司制度','subsidiary']]) library.add(new Option(title,key));
