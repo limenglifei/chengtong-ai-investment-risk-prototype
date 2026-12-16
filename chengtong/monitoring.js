@@ -6,11 +6,27 @@
 
   // Quoted as CNY per unit of currency. The converter reads the same snapshot.
   const fx = Object.freeze({
-    asOf: '2026-12-11',
+    get asOf() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); },
     rates: Object.freeze({ CNY: 1, USD: 7.18, EUR: 7.56, HKD: 0.92 })
   });
   window.investMonitorFx = fx;
-  const snapshotLabel = '示例快照 · ' + fx.asOf;
+  // The snapshot date follows Beijing time. Monthly/quarterly observation periods stay fixed.
+  function snapshotLabel(tag, cls) {
+    const label = node(tag, '示例快照 · ' + fx.asOf, cls);
+    label.dataset.mwSnapshot = '';
+    return label;
+  }
+  let snapshotTimer;
+  function refreshSnapshot() {
+    clearTimeout(snapshotTimer);
+    const today = fx.asOf;
+    for (const label of page.querySelectorAll('[data-mw-snapshot]')) {
+      label.textContent = '示例快照 · ' + today;
+    }
+    const dailyPeriod = detailBox.querySelector('[data-mw-daily-period]');
+    if (dailyPeriod) dailyPeriod.textContent = today;
+    snapshotTimer = setTimeout(refreshSnapshot, Math.max(0, Date.parse(today + 'T00:00:00+08:00') + 86400000 - Date.now()));
+  }
   const quarter = '2026 年第三季度';
   const month = '2026 年 11 月';
   const macro = [
@@ -48,7 +64,7 @@
     return {
       id: code.toLowerCase(), title, indicator: title + '（' + pair + '）',
       value: rate.toFixed(4), reference: pair + ' · 元人民币/' + name,
-      period: fx.asOf, definition: '每 1 ' + name + '可兑换的人民币金额。' + pair + ' 的数值越高，兑换同额' + name + '所需的人民币越多。',
+      definition: '每 1 ' + name + '可兑换的人民币金额。' + pair + ' 的数值越高，兑换同额' + name + '所需的人民币越多。',
       unit: '元人民币 / 1 ' + name, reading: '按示例价，100 ' + name + ' × ' + rate.toFixed(4) + ' = ' + (100 * rate).toFixed(2) + ' 元人民币。',
       fields: [['换算方法','外币金额 × 汇率 = 人民币金额；人民币金额 ÷ 汇率 = 外币金额。']]
     };
@@ -57,7 +73,7 @@
     currencyMetric('USD', '美元'), currencyMetric('EUR', '欧元'), currencyMetric('HKD', '港元'),
     {
       id: 'dr', title: '七天资金利率', indicator: 'DR007 偏离度', value: '1.62%', reference: 'DR007 · 银行间资金成本',
-      period: fx.asOf, definition: 'DR007 是银行间市场存款类金融机构之间以利率债作质押、借入七天资金的成交加权平均利率。',
+      definition: 'DR007 是银行间市场存款类金融机构之间以利率债作质押、借入七天资金的成交加权平均利率。',
       unit: '年化百分比（%）。利差以基点（bp）表示，1 个基点等于 0.01 个百分点。',
       reading: '1.62% 为七天借款折算的年利率。利率上升通常表示短期资金变贵。外币换算使用旁边的币种汇率。',
       rule: 'DR007 与七天逆回购参考利率的差距绝对值大于 20 个基点时提醒。',
@@ -188,7 +204,7 @@
     const close = control('关闭', 'data-mw-close', '', 'mw-link');
     close.addEventListener('click', () => dialog.close());
     head.append(name, close);
-    const rows = [['观察期', metric.period], ['示例读数', metric.value], ...explanation(metric), ...(metric.fields || [])];
+    const rows = [['观察期', metric.period ?? fx.asOf], ['示例读数', metric.value], ...explanation(metric), ...(metric.fields || [])];
     if (metric.id === 'usd') {
       const priorRate = 7.16;
       rows.push(['项目折算示例', '假设美元兑人民币从 ' + priorRate.toFixed(4) + ' 升至 ' + fx.rates.USD.toFixed(4) + '。净美元敞口等于预计回款减采购支出和还债金额。']);
@@ -203,7 +219,9 @@
     const addTask = control('配置监控任务', 'data-mw-task', metric.id, 'mw-primary');
     addTask.addEventListener('click', () => { dialog.close(); configure(metric, group); });
     actions.append(addTask);
-    detailBox.replaceChildren(head, node('p', snapshotLabel, 'mw-byline'), notes(rows, 'mw-terms'), actions);
+    const terms = notes(rows, 'mw-terms');
+    if (!metric.period) terms.querySelector('dd').dataset.mwDailyPeriod = '';
+    detailBox.replaceChildren(head, snapshotLabel('p', 'mw-byline'), terms, actions);
     dialog.showModal();
     dialog.scrollTop = 0;
     close.focus({preventScroll:true});
@@ -233,7 +251,7 @@
     if (!host) return;
     host.classList.add('mw', 'mw-module');
     const tools = node('div', undefined, 'mw-tools');
-    tools.append(node('span', snapshotLabel));
+    tools.append(snapshotLabel('span'));
     const ledger = node('div', undefined, 'mw-ledger');
     ledger.setAttribute('data-mw-ledger', group.key);
     ledger.append(metricCards(group.metrics, group.key));
@@ -259,4 +277,7 @@
     byId('newTaskFreq').value = group === 'macro' ? '每周' : '每日';
   }
   modules.forEach(mount);
+  refreshSnapshot();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSnapshot(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) refreshSnapshot(); });
 })();

@@ -96,9 +96,29 @@
         return rows.map((row,i) => row.feedId || !row.dateRange ? row : {...row,feedId:'saved-'+i});
     }
     const monitors = indexedTasks(restoreSampleRows(storagePrefix+'monitors',monitorSeed,r=>r?.name));
+    // Only pre-upgrade subscriptions can inherit a hidden tab. Match locally
+    // by fingerprint so the two private project names stay out of the public build.
+    const legacyHiddenTabs = new Set();
+    const tabVisible = task => task.showInFeed ?? !legacyHiddenTabs.has(task.name);
+    async function restoreTabDefaults() {
+        if (!window.crypto?.subtle) return;
+        const hiddenKeys = new Set(["eAl5RX9WKkUn5Yfj0x1ZL4PlZYeO9gaxMLmy2tyrO9Y=", "JJtFn2ChyX2eH3ODnJpe8q59S7og/SsbCzrMo6+QIZ0="]);
+        const legacy = monitors.filter(task => task.feedId && task.showInFeed == null);
+        await Promise.all(legacy.map(async task => {
+            const bytes = new TextEncoder().encode(task.name.trim());
+            const hash = await crypto.subtle.digest('SHA-256', bytes);
+            if (hiddenKeys.has(btoa(String.fromCharCode(...new Uint8Array(hash))))) {
+                legacyHiddenTabs.add(task.name);
+            }
+        }));
+        if (legacyHiddenTabs.size) {
+            renderSettings('monitors');
+            updateFeed();
+        }
+    }
     window.eventSubscriptions = () => monitors
         .map((record,index) => ({record,index}))
-        .filter(({record}) => record.feedId && record.name && record.enabled !== false)
+        .filter(({record}) => record.feedId && record.name && record.enabled !== false && tabVisible(record))
         .reverse();
     const updateFeed = selected => window.dispatchEvent(new CustomEvent('event-subscriptions-changed',{detail:selected}));
     window.addEventListener('storage', event => {
@@ -130,6 +150,22 @@
                 const link = button(record.name,() => details('订阅详情',monitorFacts(record),'本订阅及附件保存在当前浏览器。'));
                 link.className='sub-task-link'; link.title='查看订阅详情';
                 cells[0].replaceChildren(link);
+                if (record.feedId) {
+                    const visible = tabVisible(record);
+                    const toggle = button(visible ? '隐藏页签' : '显示页签', () => {
+                        const next = {...record,showInFeed:!visible};
+                        const updated = items.slice();
+                        updated[index] = next;
+                        if (!save(kind,updated)) return;
+                        items[index] = next;
+                        renderSettings(kind);
+                        updateFeed();
+                    });
+                    toggle.className = 'block mt-1 text-xs text-primary-600 dark:text-primary-400 hover:underline';
+                    toggle.title = '只调整事件信息流页签，保留任务及启用状态';
+                    toggle.setAttribute('aria-label', toggle.textContent + ' · ' + record.name);
+                    cells[0].append(toggle);
+                }
                 const dimensions=monitorObjects(record).map(([label,text])=>label+' · '+text);
                 const criteria=[...dimensions,...(record.impact || []),...(record.sentiment || []),...(record.eventTypes || []),...(record.indicators || [])];
                 cells[1].replaceChildren(...criteria.slice(0,3).map(item=>node('span',item,'mr-1 px-2 py-0.5 bg-primary-50 text-primary-600 rounded text-xs')));
@@ -496,6 +532,7 @@
         const original = id('newTaskName').originalTask || null;
         const record = {...original,...Object.fromEntries(Object.entries(monitorFields).map(([key, name]) => [key, value(name)]))};
         record.feedId ||= crypto.randomUUID?.() || Date.now()+'-'+Math.random().toString(36).slice(2);
+        record.showInFeed = original ? tabVisible(original) : true;
         record.dateRange = value('newTaskDateRange');
         record.dateFrom = record.dateRange === 'custom' ? value('newTaskDateFrom') : '';
         record.dateTo = record.dateRange === 'custom' ? value('newTaskDateTo') : '';
@@ -546,11 +583,12 @@
             delete field.dataset.saving;
         }
         renderSettings('monitors');
-        updateFeed(record.enabled ? record.feedId : null);
+        updateFeed(record.enabled && record.showInFeed ? record.feedId : null);
         details('订阅已保存',monitorFacts(record),'可在「系统设置 → 监控任务」中查看或编辑。本订阅及附件保存在当前浏览器。');
     };
     renderSettings('rules');
     renderSettings('monitors');
+    restoreTabDefaults();
 
     const exits = load('exits', []);
     const exitGrid = document.querySelector('#page-monitoring button[onclick*="addExitTask"]').parentElement.nextElementSibling;
